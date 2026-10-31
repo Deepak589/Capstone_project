@@ -1,0 +1,144 @@
+"""Core domain models. No I/O, no third-party SDKs: only pydantic."""
+
+from __future__ import annotations
+
+from datetime import date
+from decimal import Decimal
+from enum import StrEnum
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+
+class Metric(StrEnum):
+    """Canonical metrics. Raw XBRL tags are mapped to these by an adapter."""
+
+    REVENUE = "revenue"
+    NET_INCOME = "net_income"
+    OPERATING_INCOME = "operating_income"
+    EPS_BASIC = "eps_basic"
+    EPS_DILUTED = "eps_diluted"
+    TOTAL_ASSETS = "total_assets"
+    TOTAL_LIABILITIES = "total_liabilities"
+    CASH = "cash"
+    OPERATING_CASH_FLOW = "operating_cash_flow"
+    RND_EXPENSE = "rnd_expense"
+
+
+class FiscalPeriod(StrEnum):
+    FY = "FY"
+    Q1 = "Q1"
+    Q2 = "Q2"
+    Q3 = "Q3"
+    Q4 = "Q4"
+
+
+class Label(StrEnum):
+    SUPPORTED = "supported"
+    REFUTED = "refuted"
+    NOT_ENOUGH_INFO = "not_enough_info"
+
+
+class ClaimType(StrEnum):
+    NUMERIC = "numeric"
+    QUALITATIVE = "qualitative"
+
+
+class CitationKind(StrEnum):
+    XBRL = "xbrl"
+    FILING = "filing"
+
+
+class _Frozen(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class Company(_Frozen):
+    cik: str = Field(description="SEC Central Index Key, zero-padded to 10 digits")
+    ticker: str | None = None
+    name: str
+
+    @field_validator("cik", mode="before")
+    @classmethod
+    def _pad_cik(cls, v: Any) -> str:
+        s = str(v).strip()
+        if not s.isdigit() or len(s) > 10:
+            raise ValueError(f"invalid CIK: {v!r}")
+        return s.zfill(10)
+
+
+class Period(_Frozen):
+    """A reporting period. Fiscal labels and calendar dates are both explicit."""
+
+    fiscal_year: int = Field(ge=1990, le=2100)
+    fiscal_period: FiscalPeriod
+    start: date | None = None  # None for instant facts (balance sheet)
+    end: date
+
+    @model_validator(mode="after")
+    def _check_dates(self) -> Period:
+        if self.start is not None and self.start > self.end:
+            raise ValueError("period start is after end")
+        return self
+
+
+class Fact(_Frozen):
+    """One reported value from SEC structured data."""
+
+    cik: str
+    metric: Metric
+    period: Period
+    value: Decimal
+    unit: str  # e.g. "USD", "USD/shares"
+    form: str  # e.g. "10-K", "10-Q"
+    accession: str
+    filed: date
+    source_concept: str  # raw XBRL tag, kept for the citation
+
+
+class Citation(_Frozen):
+    kind: CitationKind
+    accession: str
+    url: str | None = None
+    # XBRL citation
+    concept: str | None = None
+    value: Decimal | None = None
+    period: Period | None = None
+    # Filing-text citation
+    section: str | None = None
+    text_span: str | None = None
+
+    @model_validator(mode="after")
+    def _check_kind(self) -> Citation:
+        if self.kind is CitationKind.XBRL and (self.concept is None or self.value is None):
+            raise ValueError("XBRL citation needs concept and value")
+        if self.kind is CitationKind.FILING and not self.text_span:
+            raise ValueError("filing citation needs a text span")
+        return self
+
+
+class Claim(_Frozen):
+    id: str
+    text: str
+    claim_type: ClaimType
+    company: str | None = None  # name or ticker as written; resolved later
+    metric: Metric | None = None
+    period: Period | None = None
+    asserted_value: Decimal | None = None
+    char_start: int | None = None
+    char_end: int | None = None
+
+
+class Verdict(_Frozen):
+    claim_id: str
+    label: Label
+    confidence: float = Field(ge=0.0, le=1.0)
+    citations: tuple[Citation, ...] = ()
+    rationale: str = ""
+
+    @model_validator(mode="after")
+    def _evidence_required(self) -> Verdict:
+        # Core business rule: no citation, no Supported/Refuted.
+        if self.label is not Label.NOT_ENOUGH_INFO and not self.citations:
+            raise ValueError(f"{self.label} verdict requires at least one citation")
+        return self

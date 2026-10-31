@@ -1,0 +1,51 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - run: uv sync
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run mypy filingcheck
+
+  unit:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - run: uv sync
+      - run: uv run pytest -m "unit and not live" --cov=filingcheck --cov-fail-under=85
+
+  integration:
+    needs: unit
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: filingcheck
+          POSTGRES_PASSWORD: filingcheck
+          POSTGRES_DB: filingcheck
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U filingcheck" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://filingcheck:filingcheck@localhost:5432/filingcheck
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - run: uv sync
+      - run: uv run pytest -m "integration and not live"
+
+  smoke:
+    needs: integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - run: uv sync
+      - run: uv run pytest -m "smoke and not live"

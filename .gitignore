@@ -1,0 +1,14 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+data/*
+!data/.gitkeep
+filingcheck/eval/results/*
+!filingcheck/eval/results/.gitkeep
+.DS_Store
+.coverage
+.coverage.*
