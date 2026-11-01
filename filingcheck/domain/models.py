@@ -142,3 +142,12 @@ class Verdict(_Frozen):
         if self.label is not Label.NOT_ENOUGH_INFO and not self.citations:
             raise ValueError(f"{self.label} verdict requires at least one citation")
         return self
+
+
+class LabelledClaim(_Frozen):
+    """A test-set claim with its gold label and the facts that justify it."""
+
+    claim: Claim
+    label: Label
+    perturbation: str | None = None  # None = true claim; else how it was made false/unanswerable
+    evidence: tuple[Citation, ...] = ()

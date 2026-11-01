@@ -12,3 +12,6 @@ filingcheck/eval/results/*
 .DS_Store
 .coverage
 .coverage.*
+
+# graphify knowledge graph (regenerated from code)
+graphify-out/

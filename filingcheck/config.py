@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     log_json: bool = True
 
-    database_url: str = "postgresql://filingcheck:filingcheck@localhost:5432/filingcheck"
+    database_url: str = "postgresql://filingcheck:filingcheck@localhost:5433/filingcheck"
 
     langfuse_host: str = "http://localhost:3000"
     langfuse_public_key: str | None = None

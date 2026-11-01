@@ -123,3 +123,9 @@ Adapters translate third-party exceptions into `filingcheck.domain.errors`; SDK 
 - Write tests for the calculator, period resolver and citation checker before relying on them.
 - Secrets (`ANTHROPIC_API_KEY`, `SEC_USER_AGENT`, `LANGFUSE_*`, `DATABASE_URL`) come from `.env`, never hardcoded or committed.
 - Course rule: AI use must be transparent. Note in each progress report where AI tools helped and what was decided by hand.
+
+### Graphify (codebase knowledge graph)
+
+- The graph lives in `graphify-out/` (gitignored). Read `graphify-out/GRAPH_REPORT.md` before exploring or changing code.
+- **Refresh it every 24 hours.** At session start, if `graphify-out/` is missing or `GRAPH_REPORT.md` is older than 24 hours, run `graphify update .` (no API cost) before doing anything else. Check age with `find graphify-out/GRAPH_REPORT.md -mtime -1` (no output = stale).
+- Also run `graphify update .` after large code changes within a session.

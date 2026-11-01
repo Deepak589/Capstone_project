@@ -1,0 +1,50 @@
+# Scope: large US companies across sectors (CLAUDE.md: ~30-50). One ticker per line.
+# Banks/insurers are left out for now: their revenue tags differ and the normalizer covers non-financials first.
+# tech
+AAPL
+MSFT
+NVDA
+GOOGL
+AMZN
+META
+ORCL
+CRM
+INTC
+CSCO
+# healthcare
+JNJ
+PFE
+UNH
+MRK
+LLY
+ABBV
+# consumer
+WMT
+COST
+HD
+MCD
+NKE
+KO
+PEP
+PG
+SBUX
+TGT
+# industrial
+CAT
+BA
+GE
+HON
+UPS
+LMT
+# energy
+SLB
+CVX
+COP
+# media and telecom
+DIS
+NFLX
+T
+VZ
+# autos
+TSLA
+F

@@ -52,6 +52,18 @@ class FactSource(Protocol):
 
 
 @runtime_checkable
+class FactRepository(Protocol):
+    """Stores normalized facts. Also a `FactSource`, so stored facts can stand in for live SEC."""
+
+    def upsert(self, facts: Sequence[Fact]) -> None:
+        """Insert or update by (cik, metric, fiscal year, fiscal period). A fact from a
+        later filing replaces an earlier one; an older filing never overwrites a newer one."""
+        ...
+
+    def get_facts(self, cik: str, metric: Metric | None = None) -> list[Fact]: ...
+
+
+@runtime_checkable
 class Embedder(Protocol):
     def embed(self, texts: Sequence[str]) -> list[list[float]]: ...
 

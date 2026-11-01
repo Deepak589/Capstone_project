@@ -67,3 +67,24 @@ class RecordingFetcher:
             self._fail_left -= 1
             raise self._error()
         return self._responses.get(url, {})
+
+
+class InMemoryFactRepository:
+    """FactRepository fake: keeps the newest fact per (cik, metric, fiscal year, fiscal period)."""
+
+    def __init__(self) -> None:
+        self._rows: dict[tuple[str, str, int, str], object] = {}
+
+    def upsert(self, facts: Sequence[object]) -> None:
+        for f in facts:
+            k = (f.cik, f.metric.value, f.period.fiscal_year, f.period.fiscal_period.value)  # type: ignore[attr-defined]
+            old = self._rows.get(k)
+            if old is None or f.filed >= old.filed:  # type: ignore[attr-defined]
+                self._rows[k] = f
+
+    def get_facts(self, cik: str, metric: object = None) -> list[object]:
+        return [
+            f
+            for f in self._rows.values()
+            if f.cik == cik and (metric is None or f.metric == metric)  # type: ignore[attr-defined]
+        ]
