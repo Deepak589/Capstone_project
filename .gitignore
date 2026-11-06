@@ -7,8 +7,6 @@ __pycache__/
 .ruff_cache/
 data/*
 !data/.gitkeep
-filingcheck/eval/results/*
-!filingcheck/eval/results/.gitkeep
 .DS_Store
 .coverage
 .coverage.*

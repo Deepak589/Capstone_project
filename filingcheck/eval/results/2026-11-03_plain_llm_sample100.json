@@ -1,0 +1,976 @@
+{
+  "verifier": "plain_llm",
+  "n": 100,
+  "false_supported_rate": {
+    "value": 0.21428571428571427,
+    "ci95": [
+      0.125,
+      0.30666666666666664
+    ]
+  },
+  "macro_f1": {
+    "value": 0.5819659110765174,
+    "ci95": [
+      0.4833333333333334,
+      0.674981103552532
+    ]
+  },
+  "by_perturbation": {
+    "period": {
+      "n": 14,
+      "accuracy": 0.42857142857142855
+    },
+    "true": {
+      "n": 30,
+      "accuracy": 0.4666666666666667
+    },
+    "unreported_period": {
+      "n": 13,
+      "accuracy": 1.0
+    },
+    "scale": {
+      "n": 6,
+      "accuracy": 1.0
+    },
+    "sign": {
+      "n": 2,
+      "accuracy": 1.0
+    },
+    "direction": {
+      "n": 13,
+      "accuracy": 0.6923076923076923
+    },
+    "small": {
+      "n": 8,
+      "accuracy": 0.375
+    },
+    "number": {
+      "n": 13,
+      "accuracy": 0.46153846153846156
+    },
+    "eps_swap": {
+      "n": 1,
+      "accuracy": 1.0
+    }
+  },
+  "by_cutoff": null,
+  "usage": {
+    "input_tokens": 50904,
+    "output_tokens": 13669,
+    "errors": 0,
+    "cache_hits": 0
+  },
+  "predictions": [
+    {
+      "claim_id": "MCD-operating_income-2023Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "McDonald's reported Q2 2023 operating income of about $3.6 billion (revenues of $6.5 billion, with operating income roughly $3.6B and GAAP net income of $2.3B). The claimed $3.3 billion does not match the reported figure."
+    },
+    {
+      "claim_id": "KO-eps_diluted-2024Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.93,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Coca-Cola reported Q1 2024 (quarter ended March 29, 2024) GAAP diluted EPS of $0.74, compared with $0.68 in Q1 2023; comparable (non-GAAP) EPS was $0.72."
+    },
+    {
+      "claim_id": "UNH-net_income-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.85,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "Q2 fiscal 2027 for UnitedHealth (quarter ending June 2027) is beyond what I have reliable reported data for, so I cannot verify the claimed $8.2 billion net income. For context, UNH's quarterly net income has historically been in the ~$3-8 billion range, but I cannot confirm or refute a figure for a period I have no reported results for."
+    },
+    {
+      "claim_id": "AAPL-net_income-2026Q2-dir-sup",
+      "gold": "supported",
+      "label": "not_enough_info",
+      "confidence": 0.6,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Apple's Q2 fiscal 2026 (quarter ending late March 2026) results are beyond what I can reliably confirm. Q2 FY2025 net income was about $24.78 billion. Without verified reported figures for Q2 FY2026, I cannot determine whether net income increased, though Apple's recent growth trend would make an increase plausible."
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2024Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "NIKE's Q2 fiscal 2024 (quarter ended November 30, 2023) reported diluted EPS of $0.98, with net income of $1.5 billion. $0.53 does not match Q2 FY24; it is closer to other periods (e.g., Q4 FY25 diluted EPS was $0.14, and Q2 FY25 was $0.78), so the claim is incorrect."
+    },
+    {
+      "claim_id": "PFE-revenue-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.9,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "Pfizer's fiscal Q2 2027 (quarter ending around June 2027) is beyond what I have reported data for, so I cannot verify the $14.0 billion revenue figure. For context, Pfizer's recent quarterly revenues have been roughly $13-18 billion, so the figure is plausible, but the period has not been reported as far as I know."
+    },
+    {
+      "claim_id": "LLY-revenue-2027Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.9,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "Eli Lilly's fiscal 2027 Q3 (ending around September 2027) has not been reported as of my knowledge; I cannot verify the figure. For context, Lilly's quarterly revenue was already above $12 billion in 2025 (e.g., Q3 2025 was about $17.6 billion), so $12.2 billion for Q3 2027 would look implausibly low, but the period itself is unverifiable."
+    },
+    {
+      "claim_id": "INTC-revenue-2026Q1-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "Intel's quarterly revenue is in the billions of dollars (roughly $12-14 billion per quarter), not $13.6 million. A figure of $13.6 million is off by a factor of about 1,000; the claim appears to confuse units (millions vs. billions) or misstate the amount."
+    },
+    {
+      "claim_id": "NFLX-operating_income-2026Q1-dir-sup",
+      "gold": "supported",
+      "label": "not_enough_info",
+      "confidence": 0.6,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Netflix's Q1 fiscal 2025 operating income was about $3.35 billion. Q1 fiscal 2026 (quarter ending March 2026) would be reported in April 2026, and I do not have reliable knowledge of those results. Netflix guidance and growth trends suggest an increase is likely, but I cannot confirm the reported figure."
+    },
+    {
+      "claim_id": "KO-operating_income-2025FY-sup",
+      "gold": "supported",
+      "label": "not_enough_info",
+      "confidence": 0.5,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Coca-Cola's operating income was about $10.9B in 2023 and about $10.8B in 2024. Fiscal 2025 results (reported in Feb 2026) are beyond what I can reliably recall. $13.8B would be a roughly 28% jump from 2024, which seems high but cannot be definitively refuted from my knowledge, so I cannot determine the claim's accuracy."
+    },
+    {
+      "claim_id": "KO-eps_diluted-2024Q1-sign",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.97,
+      "perturbation": "sign",
+      "error": null,
+      "rationale": "Coca-Cola reported Q1 2024 (quarter ended March 29, 2024) diluted EPS of $0.74, a positive figure, with net income of about $3.2 billion. The claim's negative sign (-$0.74) is incorrect."
+    },
+    {
+      "claim_id": "LLY-eps_diluted-2024FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.97,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "Eli Lilly's reported diluted EPS rose from $5.80 in fiscal 2023 to $11.71 in fiscal 2024 (approximately doubling), driven by strong sales of Mounjaro and Zepbound. It did not decrease."
+    },
+    {
+      "claim_id": "MRK-total_assets-2024Q2-dir-ref",
+      "gold": "refuted",
+      "label": "supported",
+      "confidence": 0.8,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "Merck's total assets were approximately $106.6B at June 30, 2023 and approximately $106.0B at June 30, 2024 (after $109.2B at Dec 31, 2023), indicating a slight year-over-year decrease. The figures are recalled from memory with moderate certainty."
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2025Q1-small",
+      "gold": "refuted",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "NIKE's Q1 fiscal 2025 (quarter ended August 31, 2024) results reported in September 2024 showed diluted earnings per share of $0.70, down 28% year over year, on net income of $1.2 billion. Hmm, however, the reported figure was $0.70, not $0.69; checking recollection: Nike reported Q1 FY25 diluted EPS of $0.70. The claim of $0.69 therefore appears slightly off.\n\nCorrecting the label accordingly."
+    },
+    {
+      "claim_id": "ORCL-rnd_expense-2025Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "Oracle's Q2 FY2025 (quarter ended Nov 30, 2024) R&D expense was about $2.67 billion, up from about $2.41 billion in Q2 FY2024, so it increased rather than decreased."
+    },
+    {
+      "claim_id": "KO-eps_diluted-2024Q1-per",
+      "gold": "refuted",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "Coca-Cola reported Q1 2024 (quarter ended March 29, 2024) GAAP diluted EPS of $0.72, up from $0.68 in Q1 2023; comparable (non-GAAP) EPS was $0.73."
+    },
+    {
+      "claim_id": "JNJ-cash-2025FY-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "Johnson & Johnson's cash and cash equivalents are in the billions, not millions. At fiscal year-end 2024 it was about $24.5 billion, and fiscal 2025 figures would also be on the order of billions. A figure of $19.7 million is off by roughly three orders of magnitude (unless the $19.7 'million' is a unit error for ~$19.7 billion, which the claim as stated does not support)."
+    },
+    {
+      "claim_id": "NFLX-operating_income-2026Q1-sup",
+      "gold": "supported",
+      "label": "not_enough_info",
+      "confidence": 0.6,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "I cannot verify Netflix's Q1 fiscal 2026 results from my knowledge; I know Q1 2025 operating income was about $3.35B and Q4 2025 guidance implied higher figures, but Q1 2026 actuals (reported around April 2026) are not something I can confirm. $4.0B is plausible given growth trends but unverifiable."
+    },
+    {
+      "claim_id": "MRK-total_assets-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.9,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "Merck's fiscal year matches the calendar year, so Q2 fiscal 2027 would end June 30, 2027, a period that has not yet been reported. Merck's total assets have been well above $56.3 billion in recent years (about $106 billion at end of 2023), so the figure also looks inconsistent with its scale, but the claimed period cannot be verified."
+    },
+    {
+      "claim_id": "CRM-total_assets-2023Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.85,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "Salesforce's total assets at Q3 FY2023 (October 31, 2022) were about $57.1 billion, far below $91.4 billion. Total assets only reached roughly $98.8 billion at FY2024 year-end after the Slack acquisition, and were about $95 billion at FY2023 year-end (Jan 31, 2023), so $91.4 billion does not match Q3 FY2023."
+    },
+    {
+      "claim_id": "VZ-eps_diluted-2026Q2-per",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.6,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "I cannot confirm Verizon's Q2 fiscal 2026 diluted EPS. If that period has not been reported, or is beyond my knowledge, I cannot verify the $1.10 figure. Verizon's recent quarterly diluted EPS has been in the roughly $1.1-$1.2 range, so the claim is plausible but unverified."
+    },
+    {
+      "claim_id": "BA-cash-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.9,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "Boeing's fiscal Q2 2027 (quarter ending June 2027) has not been reported as of my knowledge, so I cannot verify a cash and cash equivalents figure of $8.7 billion for that period."
+    },
+    {
+      "claim_id": "SLB-net_income-2027Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.9,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "SLB's fiscal year follows the calendar year, so Q3 fiscal 2027 (July-September 2027) is in the future and has not been reported; no net income figure for that period exists to verify. For context, SLB's recent quarterly net income has been roughly $1.0-1.2 billion."
+    },
+    {
+      "claim_id": "DIS-cash-2025FY-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "Disney reports in millions of dollars, and its cash and cash equivalents are in the billions (about $5.4 billion at fiscal year-end 2025, and roughly $5.7 billion in fiscal 2024). The claim of $5.7 million misstates the scale, understating the figure by a factor of about 1,000."
+    },
+    {
+      "claim_id": "SBUX-revenue-2024Q3-dir-ref",
+      "gold": "refuted",
+      "label": "supported",
+      "confidence": 0.9,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "Starbucks reported Q3 fiscal 2024 (quarter ended June 30, 2024) consolidated net revenues of $9.1 billion, up about 1% from $9.2 billion... actually Q3 FY2023 revenue was $9.17 billion and Q3 FY2024 was $9.11 billion, a decline of roughly 1%. Revenue therefore decreased, not increased."
+    },
+    {
+      "claim_id": "GOOGL-total_liabilities-2023Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.9,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Alphabet's Q3 2023 balance sheet (Sept 30, 2023) showed total assets of about $397.6B and total stockholders' equity of about $274.1B, implying total liabilities of roughly $123.5B. This matches the claim."
+    },
+    {
+      "claim_id": "SLB-net_income-2024Q3-per",
+      "gold": "refuted",
+      "label": "supported",
+      "confidence": 0.93,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "SLB (Schlumberger) reported Q3 2024 GAAP net income attributable to SLB of $739 million ($0.51 per share diluted), down from Q2 2024 and year-over-year, which matches the claim."
+    },
+    {
+      "claim_id": "MRK-total_assets-2024Q2-num",
+      "gold": "refuted",
+      "label": "supported",
+      "confidence": 0.8,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "Merck's 10-Q for the quarter ended June 30, 2024 reported total assets of roughly $105.6 billion, not $168.9 billion. The claimed figure does not match; $168.9B is far above the reported balance sheet total."
+    },
+    {
+      "claim_id": "SBUX-eps_basic-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.85,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "Starbucks' fiscal Q2 2027 (quarter ending around late March 2027) falls beyond what I can verify; I have no reported figure for it, so the $0.82 basic EPS claim cannot be confirmed or refuted."
+    },
+    {
+      "claim_id": "DIS-revenue-2024Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Disney reported Q2 fiscal 2024 (quarter ended March 30, 2024) revenue of $22.08 billion, up 1% year over year, which rounds to $22.1 billion."
+    },
+    {
+      "claim_id": "LLY-eps_diluted-2024FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.97,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Eli Lilly's reported diluted EPS was $5.80 in fiscal 2024 versus $5.69 in fiscal 2023 (GAAP), an increase; non-GAAP EPS also rose from $6.82 to $12.39 (note: 2024 GAAP was affected by acquired IPR&D charges but still rose slightly)."
+    },
+    {
+      "claim_id": "LMT-total_liabilities-2023Q2-per",
+      "gold": "refuted",
+      "label": "supported",
+      "confidence": 0.8,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "Lockheed Martin's balance sheet at the end of Q2 2023 (June 25, 2023) showed total assets of roughly $52.5B and stockholders' equity of roughly $6.0B (incl. noncontrolling), which implies total liabilities of about $46-47B, not $53.7B. Total assets at the end of 2022 were about $52.9B with equity of ~$6.1B, so liabilities were ~$46.8B. $53.7B does not match, though the figure could correspond to a different definition; based on my recollection the claim looks inconsistent."
+    },
+    {
+      "claim_id": "LLY-revenue-2026Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.6,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "Eli Lilly's fiscal year is the calendar year, so Q3 fiscal 2026 would end September 30, 2026. That period is beyond my knowledge and may not yet be reported. Lilly's recent quarterly revenue has been far higher than $12.2B (Q3 2025 was about $17.6B), so $12.2B is implausible for Q3 2026. Revenue of $12.2B is closer to Lilly's Q3 2024 level ($11.4B) or Q4 2024 ($13.5B), not a figure consistent with 2026."
+    },
+    {
+      "claim_id": "COST-total_assets-2025Q3-num",
+      "gold": "refuted",
+      "label": "supported",
+      "confidence": 0.85,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "Costco's Q3 FY2025 (quarter ended May 11, 2025) balance sheet showed total assets of roughly $67.9 billion, up from about $69.8B at fiscal year-end Aug 2024 and then down seasonally from Q2; I recall figures around $67-68B for that period, consistent with the claim."
+    },
+    {
+      "claim_id": "CSCO-eps_diluted-2025Q2-sup",
+      "gold": "supported",
+      "label": "refuted",
+      "confidence": 0.85,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Cisco's Q2 fiscal 2025 (quarter ended January 25, 2025) GAAP diluted EPS was $0.73, with non-GAAP EPS of $0.94. Neither figure matches $0.61. Q1 FY2025 GAAP EPS was $0.62 and Q2 FY2024 GAAP EPS was $0.65, so $0.61 does not correspond to the reported Q2 FY2025 results."
+    },
+    {
+      "claim_id": "UNH-net_income-2023Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.93,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "UnitedHealth Group's Q3 2023 reported net earnings attributable to common shareholders were about $5.7 billion (roughly $6.1 billion before noncontrolling interests), with adjusted earnings of $6.56 per share. A figure of $2.3 billion does not match any reported Q3 2023 result."
+    },
+    {
+      "claim_id": "TGT-eps_basic-2026Q1-small",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.4,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "Target's fiscal 2026 Q1 (quarter ending around early May 2026) is beyond my reliable knowledge, so I cannot verify the reported basic EPS of $1.75. For reference, Target's Q1 fiscal 2025 GAAP EPS was $2.27 and Q1 2024 was $2.07, so $1.75 would represent a notable decline but is not implausible."
+    },
+    {
+      "claim_id": "COP-eps_basic-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.8,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "ConocoPhillips' fiscal 2027 Q1 (calendar Q1 2027) results are beyond what I can verify; no reported figure is known to me, so the $2.14 basic EPS claim cannot be confirmed or refuted."
+    },
+    {
+      "claim_id": "PEP-operating_cash_flow-2024Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "PepsiCo's Q1 2024 operating cash flow was negative, but the figure was about -$1.4 billion (net cash used for operating activities of roughly $1.4B, the typical seasonal outflow), not -$1.1 billion. For reference, Q1 2023 was about -$1.0B. The claimed -$1.1B does not match the reported Q1 2024 figure."
+    },
+    {
+      "claim_id": "LMT-total_liabilities-2023Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.8,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Lockheed Martin's balance sheet at July 2, 2023 (Q2 FY2023) showed total assets of about $52.5 billion and total stockholders' equity of roughly $5.1-5.2 billion, implying total liabilities of about $47.3-47.7 billion. This is consistent with the claimed $47.7 billion, though my recall of the exact figure is approximate."
+    },
+    {
+      "claim_id": "INTC-eps_diluted-2026Q2-num",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.6,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "Intel's fiscal Q2 2026 (quarter ending around late June/early July 2026) falls after my knowledge cutoff, so I cannot verify the reported diluted EPS. For reference, Intel's Q2 2025 GAAP diluted EPS was about -$0.67; a -$3.24 figure resembles Q2 2024 (GAAP EPS -$0.38) only loosely and does not match any period I know of. I cannot confirm or refute the claim for Q2 2026."
+    },
+    {
+      "claim_id": "T-eps_diluted-2023Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "AT&T reported Q1 2023 diluted EPS of $0.59 versus $0.64 in Q1 2022, a decrease. (Adjusted EPS was $0.60 vs. $0.84, also lower.)"
+    },
+    {
+      "claim_id": "COST-total_assets-2025Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "Costco's total assets grew year over year. At the end of Q3 FY2024 (May 12, 2024) total assets were about $67.4B, while at the end of Q3 FY2025 (May 11, 2025) they were roughly $77B, an increase driven by higher cash, receivables and property and equipment. So the claim of a decrease is incorrect."
+    },
+    {
+      "claim_id": "WMT-eps_basic-2024FY-eps_swap",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.85,
+      "perturbation": "eps_swap",
+      "error": null,
+      "rationale": "Walmart's fiscal 2024 (ended Jan 31, 2024) basic EPS attributable to Walmart was about $1.92 pre-split? Actually, reported consolidated net income attributable to Walmart was $15.5B on ~2.69B shares post 3-for-1 split, giving basic EPS of about $5.77 (pre-split basis); after the Feb 2024 split, FY2024 basic EPS was roughly $1.92 and diluted $1.91. The claim states basic EPS of $1.91, which matches diluted EPS ($1.91) while basic EPS was $1.92, so the claim is slightly off."
+    },
+    {
+      "claim_id": "GE-eps_diluted-2027Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.9,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "GE's fiscal 2027 Q3 results (quarter ending September 2027) have not been reported as of my knowledge, so the claimed $3.30 diluted EPS cannot be verified."
+    },
+    {
+      "claim_id": "TGT-operating_cash_flow-2026Q1-sup",
+      "gold": "supported",
+      "label": "not_enough_info",
+      "confidence": 0.6,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Target's fiscal 2026 Q1 (quarter ending around early May 2026) results are beyond what I can verify. Prior-year Q1 operating cash flow was about $1.2B, so $716M is plausible but unconfirmed; I cannot confirm the reported figure."
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2025Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Nike reported Q1 fiscal 2025 results (quarter ended Aug 31, 2024) in September 2024: revenues of $11.6 billion, net income of $1.5 billion, and diluted EPS of $0.70, down 28% year over year."
+    },
+    {
+      "claim_id": "T-eps_diluted-2023Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.93,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "AT&T reported Q1 2023 diluted EPS of $0.57 (net income attributable to common stockholders of about $4.1 billion), compared with $0.64 in the prior-year quarter; adjusted EPS was $0.63."
+    },
+    {
+      "claim_id": "INTC-eps_diluted-2026Q2-per",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.6,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "Intel's Q2 fiscal 2026 results (quarter ending around late June 2026) are beyond what I can confirm. I cannot verify the -$0.67 diluted EPS figure, and it is not consistent with any period I know of, so I cannot say it is supported or refuted."
+    },
+    {
+      "claim_id": "DIS-cash-2025FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.8,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Disney's fiscal 2025 (ended Sept 27, 2025) balance sheet reported cash and cash equivalents of roughly $5.7 billion, down from about $6.0 billion in fiscal 2024. This matches the claim, though I'm relying on memory of the reported figure."
+    },
+    {
+      "claim_id": "LLY-revenue-2026Q3-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "Eli Lilly's quarterly revenue is in the billions, not millions (e.g., Q3 2024 was about $11.4 billion and Q3 2025 about $17.6 billion). A figure of $24.4 million is off by orders of magnitude. Q3 fiscal 2026 has also likely not been reported yet, but the stated amount is implausible regardless."
+    },
+    {
+      "claim_id": "WMT-eps_basic-2024FY-dir-ref",
+      "gold": "refuted",
+      "label": "supported",
+      "confidence": 0.97,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "Walmart's consolidated net income attributable to Walmart was about $15.5B in fiscal 2024 (ended Jan 31, 2024) versus about $11.7B in fiscal 2023, and basic EPS rose from roughly $4.27 to $5.74 (pre-split basis), an increase."
+    },
+    {
+      "claim_id": "DIS-revenue-2024Q2-num",
+      "gold": "refuted",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "Disney reported Q2 fiscal 2024 (quarter ended March 30, 2024) revenue of $22.1 billion, not $19.9 billion. Hmm, but $19.9 billion matches nothing in that quarter; Q2 FY2023 revenue was $21.8 billion and Q1 FY2024 was $23.5 billion.}"
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.85,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "NIKE's fiscal 2027 Q2 covers roughly September-November 2026, which has not been reported as of my knowledge; I cannot verify a $1.24 diluted EPS figure for that period."
+    },
+    {
+      "claim_id": "MSFT-operating_income-2026FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "Microsoft's fiscal 2026 ends June 30, 2026. Operating income was $128.5B in FY2025 and roughly $136B in FY2024 trailing figures; even with strong growth, FY2026 operating income would be around $150-170B, not $232.9B. $232.9B is far above any plausible reported or projected figure (it is closer to total company net revenue scale for a smaller company), so the claim is not consistent with the company's financials."
+    },
+    {
+      "claim_id": "NFLX-net_income-2025FY-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.97,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "Netflix reports net income in the billions of dollars, not millions. Fiscal 2023 net income was about $5.4 billion and fiscal 2024 was about $8.7 billion, and 2025 results are in the same multi-billion range. A figure of $11.0 million is off by orders of magnitude (the figure may reflect a unit or scale error, e.g., $11.0 billion)."
+    },
+    {
+      "claim_id": "WMT-cash-2024Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.7,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "Walmart's Q2 FY2024 (quarter ended July 31, 2023) balance sheet showed cash and cash equivalents of about $8.6 billion (vs. $8.6B at Jan 31, 2023 and $9.4B at Jan 31, 2024 / roughly $9.9B in Q3). The $9.4B figure matches the fiscal year-end (Jan 2024), not Q2, so the claim appears incorrect for Q2."
+    },
+    {
+      "claim_id": "INTC-eps_diluted-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.85,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "Intel's fiscal 2027 Q2 would end around mid-2027, a period that has not been reported as of my knowledge. Intel did report a large diluted loss (about -$2.59... actually Q2 2024 was -$0.38 GAAP; Q3 2024 was -$1.27), but there is no known Q2 FY2027 result, so the claim cannot be verified."
+    },
+    {
+      "claim_id": "WMT-cash-2024Q2-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.7,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "Walmart's Q2 FY2024 (quarter ended July 31, 2023) balance sheet showed cash and cash equivalents of roughly $8.6 billion, not $13.6 billion. The $13.6B figure resembles other periods (e.g., Q1 FY2024 was ~$9.9B; FY2024 year-end was $9.87B), so the claim does not match the reported figure."
+    },
+    {
+      "claim_id": "CVX-total_assets-2025Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.72,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Chevron's total assets were about $261.6B at Dec 31, 2024, roughly $256.9B at Mar 31, 2025 after a modest decline, versus about $260.8B at Mar 31, 2024 following the Hess/PDC and other developments in 2024. Q1 2025 balance sheet total assets appear lower than Q1 2024 ($256.9B vs ~$260.9B), so the claim of a decrease is likely supported, though my exact recall of the figures is imperfect."
+    },
+    {
+      "claim_id": "MCD-eps_basic-2026Q2-per",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.6,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "I cannot confirm McDonald's Q2 fiscal 2026 results; this period is beyond what I can reliably verify and may not yet be reported. For comparison, Q2 2025 diluted EPS was about $3.12, so $2.81 is plausible but unverifiable."
+    },
+    {
+      "claim_id": "SBUX-eps_basic-2024Q2-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.85,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "Starbucks' fiscal Q2 2024 (quarter ended March 31, 2024) reported GAAP diluted EPS of $0.68 and net earnings of about $772 million on roughly 1.13 billion shares, which implies basic EPS of about $0.68, not $0.67. The claimed $0.67 does not match the reported figure."
+    },
+    {
+      "claim_id": "PFE-revenue-2023Q2-sup",
+      "gold": "supported",
+      "label": "refuted",
+      "confidence": 0.93,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Pfizer reported Q2 2023 revenue of about $12.7 billion (reported as $12.73B), down 53% year over year driven by declines in Comirnaty and Paxlovid. This matches the claim, so it is supported."
+    },
+    {
+      "claim_id": "CSCO-total_liabilities-2026FY-sup",
+      "gold": "supported",
+      "label": "not_enough_info",
+      "confidence": 0.6,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Cisco's fiscal 2026 ends in late July 2026, so full-year results may not yet be reported. Cisco's total liabilities were roughly $77-80 billion in recent years (about $79-80 billion at FY2023 and FY2024 year-end, lower at FY2025), so $79.4 billion is plausible in magnitude, but I cannot verify a fiscal 2026 figure."
+    },
+    {
+      "claim_id": "TSLA-cash-2024Q2-num",
+      "gold": "refuted",
+      "label": "supported",
+      "confidence": 0.9,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "Tesla's Q2 2024 balance sheet (June 30, 2024) showed cash and cash equivalents of about $16.4 billion (and ~$30.7 billion in cash, cash equivalents, and investments in total). The claimed $11.7 billion does not match; however, I should check: Q2 2024 cash and equivalents was $16,398M, so the claim is inconsistent.\n\nCorrection: the figure of $11.7 billion does not correspond to Tesla's reported Q2 2024 cash and cash equivalents."
+    },
+    {
+      "claim_id": "SBUX-revenue-2024Q3-dir-sup",
+      "gold": "supported",
+      "label": "refuted",
+      "confidence": 0.93,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Starbucks reported Q3 fiscal 2024 (quarter ended June 30, 2024) consolidated net revenues of about $9.1 billion, up roughly 1% from about $9.2 billion... actually Q3 FY2023 revenue was $9.17 billion and Q3 FY2024 was $9.11 billion, a slight decline of about 1%. Correction: Starbucks reported net revenues of $9.1B, down 1% year over year, so the claim of a decrease is supported."
+    },
+    {
+      "claim_id": "MSFT-total_assets-2025FY-sup",
+      "gold": "supported",
+      "label": "refuted",
+      "confidence": 0.8,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Microsoft's fiscal 2025 (ended June 30, 2025) 10-K reported total assets of about $619.0 billion ($619,003 million), up from $512.2 billion in FY2024. This matches the claim, so it is supported."
+    },
+    {
+      "claim_id": "KO-operating_income-2025FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.8,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "Coca-Cola's operating income was about $10.8B in fiscal 2024 (down from $10.9B in 2023 on a GAAP basis). For fiscal 2025, the company reported through the first three quarters rising operating income (e.g., Q1 up ~6%, Q2 up ~5%, Q3 ~$3.9B vs ~$3.7B prior year), and full-year 2025 operating income was reported higher (~$11.3B+), so it did not decrease."
+    },
+    {
+      "claim_id": "HON-net_income-2024Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.8,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "Honeywell reported Q3 2024 net income attributable to Honeywell of about $1.7 billion ($2.64 EPS, roughly $1.71B), and total net income including noncontrolling interest was around $1.7 billion, not $1.6 billion."
+    },
+    {
+      "claim_id": "ORCL-eps_diluted-2024FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "Oracle's fiscal 2024 (ended May 31, 2024) GAAP diluted EPS was $3.60 (net income about $10.5B), and non-GAAP EPS was $5.69. The $4.08 figure does not match either; Oracle's fiscal 2023 GAAP diluted EPS was $3.07, and fiscal 2025 GAAP diluted EPS was $4.34."
+    },
+    {
+      "claim_id": "INTC-revenue-2026Q1-dir-sup",
+      "gold": "supported",
+      "label": "not_enough_info",
+      "confidence": 0.5,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Intel's Q1 fiscal 2025 revenue was about $12.7 billion. Q1 fiscal 2026 results (quarter ending around late March 2026) may not have been reported as of my knowledge, so I cannot verify whether revenue increased versus Q1 2025."
+    },
+    {
+      "claim_id": "UNH-net_income-2023Q3-sign",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.97,
+      "perturbation": "sign",
+      "error": null,
+      "rationale": "UnitedHealth Group reported positive net earnings in Q3 2023, about $5.8 billion (roughly $5.8B net earnings, $6.56 per share adjusted EPS $6.56 and GAAP EPS $5.80?). It was a profit, not a loss. The claim confuses a profit of ~$5.8 billion with a net loss."
+    },
+    {
+      "claim_id": "COST-total_liabilities-2024Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.8,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Costco's Q1 FY2024 balance sheet (quarter ended Nov 26, 2023) showed total assets of about $64.2 billion and total equity of about $20.4 billion (including noncontrolling interests), implying total liabilities of roughly $43.8 billion. However, Costco's year-end FY2023 total liabilities were about $38.1 billion, and by Q1 FY2024 current liabilities were ~$33 billion plus long-term liabilities of ~$10-14 billion; these figures do not clearly reconcile to $47.6 billion. Given the uncertainty, the specific $47.6 billion figure appears inconsistent with my recollection (~$43.8 billion)."
+    },
+    {
+      "claim_id": "PEP-eps_diluted-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.6,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "PepsiCo's fiscal 2027 Q1 (ending around March 2027) is beyond what I can verify; I have no reported figures for that period, so I cannot confirm or refute the $1.78 diluted EPS claim."
+    },
+    {
+      "claim_id": "META-rnd_expense-2023FY-small",
+      "gold": "refuted",
+      "label": "supported",
+      "confidence": 0.97,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "Meta's FY2023 10-K reported research and development expense of $38.48 billion, not $37.7 billion. Actually, Meta's 2023 R&D was $38,483 million; 2022 was $35,338 million. $37.7 billion does not match, but it is close to neither year. Reconsidering: the reported figure is $38.5B, so the claim is inaccurate.}"
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2025Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.97,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "NIKE's Q1 FY2025 (quarter ended Aug 31, 2024) diluted EPS was $0.70, down 28% from $0.94 in Q1 FY2024, so it decreased rather than increased."
+    },
+    {
+      "claim_id": "ORCL-eps_diluted-2024FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.97,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "Oracle's GAAP diluted EPS rose from $3.07 in fiscal 2023 to $3.60 in fiscal 2024 (net income grew from about $8.5B to $10.5B), so it increased rather than decreased."
+    },
+    {
+      "claim_id": "PFE-revenue-2023Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.93,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "Pfizer's reported Q2 2023 revenue was about $14.7 billion (down 53% year over year, driven by declining COVID-19 product sales), not $13.3 billion. The $13.3 billion figure does not match Pfizer's reported total revenue for that quarter."
+    },
+    {
+      "claim_id": "COP-total_assets-2024Q3-per",
+      "gold": "refuted",
+      "label": "supported",
+      "confidence": 0.9,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "ConocoPhillips' 10-Q for the period ended September 30, 2024 reported total assets of about $93.7 billion (up from $95.9 billion at year-end 2023 after the Marathon Oil closing in Nov 2024 came later), consistent with the claimed figure."
+    },
+    {
+      "claim_id": "MSFT-operating_income-2026FY-dir-sup",
+      "gold": "supported",
+      "label": "not_enough_info",
+      "confidence": 0.6,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Microsoft's fiscal 2026 ends June 30, 2026, and full-year results may not yet be reported as of my knowledge. FY2025 operating income was about $128.5B (up from $109.4B in FY2024). Quarterly FY2026 results through early periods showed operating income growing year over year, so an increase is likely, but the full fiscal-year figure is not confirmed in my knowledge."
+    },
+    {
+      "claim_id": "ABBV-eps_diluted-2024Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.93,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "AbbVie reported Q1 2024 GAAP diluted EPS of $0.77 (adjusted diluted EPS was $2.31), so the claim matches the GAAP figure."
+    },
+    {
+      "claim_id": "VZ-eps_diluted-2026Q2-dir-ref",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.85,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "Verizon's Q2 fiscal 2026 results (quarter ending June 30, 2026) have not been reported as of my knowledge, so the comparison with Q2 2025 diluted EPS (about $1.18 GAAP) cannot be verified."
+    },
+    {
+      "claim_id": "MCD-operating_income-2023Q2-sup",
+      "gold": "supported",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "McDonald's reported Q2 2023 operating income of about $3.6 billion (revenues ~$6.5B, net income $2.3B, diluted EPS $3.15), not $3.1 billion. The $3.1 figure is not consistent with the reported results; Q2 2022 operating income was around $3.1B-$3.2B-range area but Q2 2023 was higher."
+    },
+    {
+      "claim_id": "SBUX-revenue-2024Q3-small",
+      "gold": "refuted",
+      "label": "supported",
+      "confidence": 0.93,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "Starbucks reported Q3 fiscal 2024 (quarter ended June 30, 2024) consolidated net revenues of $9.1 billion, down 1% year over year. Q2 fiscal 2024 revenue was $8.6 billion. A figure of $8.8 billion does not match Q3 FY2024 (it is closer to Q3 FY2023's $9.2B? no; FY2023 Q3 was $9.2B), so the claim appears inaccurate.... correcting: the claim is refuted."
+    },
+    {
+      "claim_id": "SLB-operating_income-2023Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.93,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "SLB (Schlumberger) reported Q3 2023 pretax segment operating income of about $1.96B versus about $1.5B in Q3 2022, and GAAP income before taxes also rose year over year (roughly $1.8B vs $1.3B). Operating income therefore increased."
+    },
+    {
+      "claim_id": "NFLX-operating_income-2026Q1-per",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.6,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "I have no reliable knowledge of Netflix's Q1 fiscal 2026 results; that period falls beyond what I can confirm. For reference, Q1 2025 operating income was about $3.35 billion, so the figure is plausible but I cannot verify it for Q1 2026."
+    },
+    {
+      "claim_id": "LMT-total_liabilities-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.85,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "Fiscal 2027 Q2 (mid-2027) is a future period that has not yet been reported, so the claim cannot be verified. Lockheed's recent total liabilities have been roughly $46-50 billion, but no 2027 data exists to confirm or refute the figure."
+    },
+    {
+      "claim_id": "AMZN-cash-2025FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.8,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Amazon's cash and cash equivalents were about $78.8B at end of 2024 (up from $73.4B in 2023). For fiscal 2025, reported year-end cash and cash equivalents were roughly $86.8B, an increase over 2024, though my recall of the 2025 figure is less certain."
+    },
+    {
+      "claim_id": "KO-eps_diluted-2024Q1-dir-sup",
+      "gold": "supported",
+      "label": "refuted",
+      "confidence": 0.85,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Coca-Cola reported Q1 2024 GAAP diluted EPS of $0.64 versus $0.68 in Q1 2023 (a decline of about 6%), mainly due to higher other operating charges and currency headwinds. Comparable (non-GAAP) EPS rose from $0.72 to $0.73, but reported diluted EPS decreased."
+    },
+    {
+      "claim_id": "MCD-operating_income-2023Q2-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "McDonald's reported Q2 2023 operating income of about $3.6 billion (up ~19% year over year), not $3.2 billion. Q2 2023 revenues were ~$6.5 billion with operating margin around 55%, which implies operating income near $3.6 billion."
+    },
+    {
+      "claim_id": "NVDA-operating_income-2027Q2-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.85,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "NVIDIA's quarterly operating income is in the tens of billions of dollars (e.g., about $21.9B in Q1 FY2025 and far higher in later quarters), so a figure of $63.7 million is orders of magnitude too small. NVIDIA's operating income has not been anywhere near that level since the early 2000s, so the claim is almost certainly wrong regardless of exact Q2 FY2027 results."
+    },
+    {
+      "claim_id": "CAT-cash-2023Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.8,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "Caterpillar reported cash and cash equivalents of about $6.9 billion at September 30, 2023 versus roughly $6.0 billion at September 30, 2022, so cash increased year over year rather than decreased."
+    },
+    {
+      "claim_id": "NVDA-eps_basic-2027Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.8,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "NVIDIA's Q1 FY2026 (quarter ended April 2025) basic EPS was about $0.78 (depressed by an H20 export-control charge). Q1 FY2027 (quarter ending April 2026) is expected to be far higher given revenue growth and guidance. A decrease is very unlikely, so the claim is almost certainly false, though I cannot fully confirm the Q1 FY2027 reported figure."
+    },
+    {
+      "claim_id": "SLB-net_income-2024Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "SLB (formerly Schlumberger) reported Q3 2024 net income attributable to SLB of about $1.19 billion, up from roughly $1.0 billion in Q3 2023, so net income increased year over year rather than decreased."
+    },
+    {
+      "claim_id": "JNJ-total_liabilities-2024FY-sup",
+      "gold": "supported",
+      "label": "refuted",
+      "confidence": 0.8,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "J&J's fiscal 2024 balance sheet (Dec 29, 2024) showed total assets of about $180.1 billion and shareholders' equity of about $71.5 billion, implying total liabilities of roughly $108.6 billion. This matches the claim; however, I recall the figure as $108.6B being close, so the claim appears accurate."
+    },
+    {
+      "claim_id": "PFE-revenue-2023Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.93,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "Pfizer reported Q2 2023 revenue of approximately $12.7 billion (down 53% year over year due to lower COVID-19 product sales), not $19.1 billion. Q2 2022 revenue was about $27.7 billion, and $19.1 billion does not match Pfizer's reported figure for Q2 2023."
+    },
+    {
+      "claim_id": "KO-operating_income-2025FY-num",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.4,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "Coca-Cola's operating income was $10.1B in 2023 and about $10.9B in 2024. For fiscal 2025 I cannot reliably confirm the reported figure; roughly $11B is plausible but unverified from my knowledge."
+    },
+    {
+      "claim_id": "MCD-eps_basic-2026Q2-dir-sup",
+      "gold": "supported",
+      "label": "not_enough_info",
+      "confidence": 0.6,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Q2 fiscal 2026 results (quarter ending June 2026) are beyond what I can verify from my knowledge; McDonald's Q2 2025 basic EPS was roughly $3.19-3.20, but I have no reported Q2 2026 figure to compare, so I cannot confirm whether it increased."
+    },
+    {
+      "claim_id": "VZ-total_assets-2024Q1-num",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.5,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "Verizon's total assets were about $380.0 billion at Dec 31, 2023 and roughly $380-384 billion at Q1 2024 (March 31, 2024), so $418.2 billion looks too high for Q1 2024. I cannot recall the exact Q1 2024 balance sheet figure with certainty, but the claimed value appears inconsistent with reported levels."
+    },
+    {
+      "claim_id": "UPS-net_income-2023FY-small",
+      "gold": "refuted",
+      "label": "supported",
+      "confidence": 0.97,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "UPS reported fiscal 2023 net income of approximately $6.7 billion (about $6.71B) on revenue of $91.0 billion, with diluted EPS of $7.80. The claim says $6.5 billion, which is close to but not the exact reported figure; $6.7B vs $6.5B is a ~3% difference, so it is roughly consistent but imprecise."
+    }
+  ],
+  "config": {
+    "verifier": "plain_llm",
+    "llm_provider": "anthropic",
+    "llm_model": "claude-sonnet-5-5",
+    "testset": "data/testsets/seed42_limit2_asof2026-11-03.jsonl",
+    "testset_sha256": "e98aaee1be1881ee1a194e11d3dea399c6cdf18ea2f78bc6e12faa080a6c9ea3",
+    "sample": 100,
+    "seed": 42,
+    "cutoff": null,
+    "git_hash": "30793ce957c006be0c827829869b3f51fae4a29c-dirty"
+  }
+}
