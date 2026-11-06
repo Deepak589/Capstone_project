@@ -144,6 +144,22 @@ class Verdict(_Frozen):
         return self
 
 
+class Prediction(_Frozen):
+    """What a `Verifier` asserts about one claim, as scored by the eval. Unlike `Verdict` it
+    allows Supported/Refuted without a citation: baselines answer without evidence, and the eval
+    must score that answer. The product only ever shows a `Verdict`."""
+
+    claim_id: str
+    label: Label
+    confidence: float = Field(ge=0.0, le=1.0)
+    citations: tuple[Citation, ...] = ()
+    rationale: str = ""
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cached: bool = False  # answer came from the LLM cache (cost 0)
+    error: str | None = None  # exception class name when the verifier failed and abstained
+
+
 class LabelledClaim(_Frozen):
     """A test-set claim with its gold label and the facts that justify it."""
 

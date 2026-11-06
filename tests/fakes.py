@@ -13,6 +13,7 @@ class FakeLLM:
     def __init__(self, reply: str = "ok") -> None:
         self.reply = reply
         self.calls: list[list[Message]] = []
+        self.thinking: list[bool] = []
 
     def complete(
         self,
@@ -20,8 +21,10 @@ class FakeLLM:
         *,
         schema: type[BaseModel] | None = None,
         max_tokens: int = 1024,
+        thinking: bool = True,
     ) -> LLMResult:
         self.calls.append(list(messages))
+        self.thinking.append(thinking)
         parsed = schema.model_validate_json(self.reply) if schema else None
         return LLMResult(text=self.reply, parsed=parsed, model="fake")
 
@@ -88,3 +91,30 @@ class InMemoryFactRepository:
             for f in self._rows.values()
             if f.cik == cik and (metric is None or f.metric == metric)  # type: ignore[attr-defined]
         ]
+
+
+class FakeCache:
+    """KeyValueCache fake: a dict."""
+
+    def __init__(self) -> None:
+        self.data: dict[str, str] = {}
+
+    def get(self, key: str) -> str | None:
+        return self.data.get(key)
+
+    def set(self, key: str, value: str) -> None:
+        self.data[key] = value
+
+
+class RecordingTracer:
+    """Tracer fake: keeps every event and generation."""
+
+    def __init__(self) -> None:
+        self.events: list[tuple[str, dict[str, object]]] = []
+        self.generations: list[dict[str, object]] = []
+
+    def event(self, name: str, **data: object) -> None:
+        self.events.append((name, data))
+
+    def generation(self, name: str, **data: object) -> None:
+        self.generations.append({"name": name, **data})

@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import random
+import subprocess
 import sys
 from collections import Counter
+from datetime import date
 from importlib.metadata import version
 from pathlib import Path
 
@@ -14,14 +18,16 @@ from filingcheck.adapters.sec.endpoints import companyfacts_url, submissions_url
 from filingcheck.adapters.sec.fact_source import SecFactSource
 from filingcheck.application.build_test_set import build_test_set
 from filingcheck.application.ingest import ingest, load_tickers
-from filingcheck.bootstrap import build_sec_fetcher, default_llm_factory
+from filingcheck.bootstrap import build_sec_fetcher, default_llm_factory, default_verifier_factory
 from filingcheck.config import Settings
 from filingcheck.domain.errors import ConfigurationError
-from filingcheck.domain.models import Company, Fact
-from filingcheck.domain.ports import FactRepository, JsonFetcher
+from filingcheck.domain.models import Company, Fact, LabelledClaim
+from filingcheck.domain.ports import FactRepository, JsonFetcher, Verifier
+from filingcheck.eval.runner import run_eval, save_result
 from filingcheck.observability import configure_logging
 
 DEFAULT_COMPANIES = Path("config/companies.txt")
+RESULTS_DIR = Path("filingcheck/eval/results")
 
 
 def _health(settings: Settings) -> dict[str, object]:
@@ -33,12 +39,17 @@ def _health(settings: Settings) -> dict[str, object]:
         ),
         "llm_provider_known": settings.llm_provider in default_llm_factory().names(),
     }
+    optional = {  # off is allowed: no cache = full price, no tracing = no Langfuse traces
+        "llm_cache": bool(settings.redis_url),
+        "tracing": bool(settings.langfuse_public_key and settings.langfuse_secret_key),
+    }
     return {
         "status": "ok" if all(checks.values()) else "degraded",
         "version": version("filingcheck"),
         "llm_provider": settings.llm_provider,
         "llm_providers": default_llm_factory().names(),
         "checks": checks,
+        "optional": optional,
     }
 
 
@@ -65,23 +76,63 @@ def _build_testset(
         stored = repo.get_facts(company.cik) if company else []
         if company and stored:
             facts[company] = stored
-    claims = build_test_set(facts, seed=args.seed, per_company=args.limit)
+    claims = build_test_set(facts, seed=args.seed, per_company=args.limit, as_of=args.as_of)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w") as f:
         for c in claims:
             f.write(c.model_dump_json() + "\n")
     by_label = Counter(c.label.value for c in claims)
+    by_kind = Counter(c.perturbation or "true" for c in claims)
     print(
         json.dumps(
             {
                 "out": str(args.out),
                 "seed": args.seed,
+                "as_of": args.as_of.isoformat() if args.as_of else None,
                 "companies": len(facts),
                 "claims": len(claims),
                 "by_label": dict(by_label),
+                "by_perturbation": dict(by_kind),
             }
         )
     )
+    return 0
+
+
+def _git_hash() -> str | None:
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+        ).stdout.strip()
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain"], capture_output=True, text=True, check=True
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return out + ("-dirty" if dirty else "")
+
+
+def _eval(args: argparse.Namespace, settings: Settings, verifier: Verifier) -> int:
+    raw = args.testset.read_bytes()
+    claims = [LabelledClaim.model_validate_json(line) for line in raw.decode().splitlines() if line]
+    if args.sample and args.sample < len(claims):
+        claims = random.Random(args.seed).sample(claims, args.sample)
+    cutoff = args.cutoff or settings.llm_training_cutoff
+    result = run_eval(claims, verifier, cutoff=cutoff)
+    result["config"] = {
+        "verifier": verifier.name,
+        "llm_provider": settings.llm_provider,
+        "llm_model": settings.llm_model,
+        "testset": str(args.testset),
+        "testset_sha256": hashlib.sha256(raw).hexdigest(),
+        "sample": args.sample,
+        "seed": args.seed,
+        "cutoff": cutoff.isoformat() if cutoff else None,
+        "git_hash": _git_hash(),
+    }
+    path = save_result(result, args.results_dir, args.name or verifier.name, today=date.today())
+    summary = {k: v for k, v in result.items() if k != "predictions"}
+    print(json.dumps({"result_file": str(path), **summary}, indent=2, default=str))
     return 0
 
 
@@ -90,8 +141,9 @@ def main(
     *,
     fetcher: JsonFetcher | None = None,
     repo: FactRepository | None = None,
+    verifier: Verifier | None = None,
 ) -> int:
-    """`fetcher` and `repo` are injection points for tests; the CLI leaves them unset."""
+    """`fetcher`, `repo` and `verifier` are test injection points; the CLI leaves them unset."""
     parser = argparse.ArgumentParser(prog="filingcheck")
     parser.add_argument(
         "--version", action="version", version=f"filingcheck {version('filingcheck')}"
@@ -113,12 +165,37 @@ def main(
             p.add_argument("--limit", type=int, default=10, help="facts sampled per company")
             p.add_argument("--seed", type=int, default=42)
             p.add_argument("--out", type=Path, default=None)
+            p.add_argument(
+                "--as-of",
+                type=date.fromisoformat,
+                default=None,
+                help="YYYY-MM-DD; use only facts filed by then, so labels can't go stale",
+            )
+    ev = sub.add_parser("eval", help="run a verifier on a test set and save a result file")
+    ev.add_argument("--testset", type=Path, required=True)
+    ev.add_argument("--verifier", default="plain_llm", choices=default_verifier_factory().names())
+    ev.add_argument("--sample", type=int, default=None, help="random claims to check (seeded)")
+    ev.add_argument("--seed", type=int, default=42)
+    ev.add_argument("--name", default=None, help="result file suffix; default is the verifier")
+    ev.add_argument("--results-dir", type=Path, default=RESULTS_DIR)
+    ev.add_argument(
+        "--cutoff",
+        type=date.fromisoformat,
+        default=None,
+        help="YYYY-MM-DD LLM training cutoff for the before/after split",
+    )
     args = parser.parse_args(argv)
 
     settings = Settings()
     configure_logging(settings.log_level, settings.log_json)
     if args.command == "health":
         print(json.dumps(_health(settings), indent=2))
+    elif args.command == "eval":
+        try:
+            verifier = verifier or default_verifier_factory().create(args.verifier, settings)
+        except ConfigurationError as e:
+            parser.error(str(e))
+        return _eval(args, settings, verifier)
     elif args.command == "sec-urls":
         try:
             out = {
@@ -142,7 +219,8 @@ def main(
             )
             print(json.dumps([r.__dict__ for r in results], indent=2))
             return 1 if any(r.error for r in results) else 0
-        args.out = args.out or Path(f"data/testsets/seed{args.seed}_limit{args.limit}.jsonl")
+        snap = f"_asof{args.as_of.isoformat()}" if args.as_of else ""
+        args.out = args.out or Path(f"data/testsets/seed{args.seed}_limit{args.limit}{snap}.jsonl")
         return _build_testset(args, resolver, repo or _repo(settings))
     return 0
 

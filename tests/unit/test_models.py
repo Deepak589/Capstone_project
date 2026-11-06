@@ -67,3 +67,10 @@ def test_xbrl_citation_needs_concept_and_value() -> None:
 def test_filing_citation_needs_text_span() -> None:
     with pytest.raises(ValidationError):
         Citation(kind=CitationKind.FILING, accession="a", section="Item 1A")
+
+
+def test_prediction_may_be_supported_without_citation_so_baselines_can_be_scored() -> None:
+    from filingcheck.domain.models import Prediction
+
+    p = Prediction(claim_id="c1", label=Label.SUPPORTED, confidence=0.9)
+    assert p.citations == () and p.error is None

@@ -12,7 +12,7 @@ from typing import Any, Protocol, runtime_checkable
 from pydantic import BaseModel
 
 from filingcheck.domain.llm import LLMResult, Message
-from filingcheck.domain.models import Claim, Company, Fact, Metric, Verdict
+from filingcheck.domain.models import Claim, Company, Fact, Metric, Prediction
 from filingcheck.domain.retrieval import RetrievalFilter, RetrievedChunk
 
 
@@ -24,7 +24,10 @@ class LLMPort(Protocol):
         *,
         schema: type[BaseModel] | None = None,
         max_tokens: int = 1024,
+        thinking: bool = True,
     ) -> LLMResult: ...
+
+    """`thinking=False` asks for a direct answer with no reasoning step (cheaper, faster)."""
 
 
 JsonDict = dict[str, Any]
@@ -78,13 +81,30 @@ class Retriever(Protocol):
 
 @runtime_checkable
 class Verifier(Protocol):
-    """Checks one claim. Implemented by the full system and by each baseline."""
+    """Checks one claim. Implemented by the full system and by each baseline, so the eval
+    treats them the same (business question 3)."""
 
     name: str
 
-    def verify(self, claim: Claim) -> Verdict: ...
+    def verify(self, claim: Claim) -> Prediction: ...
+
+
+@runtime_checkable
+class KeyValueCache(Protocol):
+    """String key/value store for caches. Never raises: a broken cache behaves as a miss,
+    because caching only saves money and must never fail a check."""
+
+    def get(self, key: str) -> str | None: ...
+
+    def set(self, key: str, value: str) -> None: ...
 
 
 @runtime_checkable
 class Tracer(Protocol):
+    """Observability sink. Never raises: losing a trace must not fail a check."""
+
     def event(self, name: str, **data: object) -> None: ...
+
+    def generation(self, name: str, **data: object) -> None:
+        """One LLM call: model, input, output, input/output tokens, latency, cache flag, error."""
+        ...

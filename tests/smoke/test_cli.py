@@ -27,6 +27,7 @@ def test_health_reports_config_without_calling_apis() -> None:
     assert report["status"] in {"ok", "degraded"}
     assert "anthropic" in report["llm_providers"]
     assert report["checks"]["sec_user_agent"] is False
+    assert set(report["optional"]) == {"llm_cache", "tracing"}
 
 
 def test_sec_urls_command() -> None:

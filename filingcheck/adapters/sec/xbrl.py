@@ -58,8 +58,14 @@ def normalize_companyfacts(raw: dict[str, Any]) -> list[Fact]:
 
 
 def _latest_end_per_filing(concepts: dict[str, Any]) -> dict[str, str]:
+    """A filing's own period end = the latest end among the concepts we map. Untracked
+    concepts are ignored: subsequent-event facts (dividends declared, debt issued after
+    year end) carry later dates and would otherwise hide the filing's current period."""
+    tracked = {tag for tags in TAGS.values() for tag in tags}
     latest: dict[str, str] = {}
-    for concept in concepts.values():
+    for name, concept in concepts.items():
+        if name not in tracked:
+            continue
         for entries in concept["units"].values():
             for e in entries:
                 latest[e["accn"]] = max(latest.get(e["accn"], ""), e["end"])
@@ -87,7 +93,7 @@ def _to_fact(
 ) -> Fact | None:
     fp = _PERIODS.get(e.get("fp") or "")
     fy = e.get("fy")
-    if fp is None or not isinstance(fy, int) or e["end"] != latest_end[e["accn"]]:
+    if fp is None or not isinstance(fy, int) or e["end"] != latest_end.get(e["accn"]):
         return None  # unlabelled, or a comparative from an earlier period
     start = date.fromisoformat(e["start"]) if e.get("start") else None
     end = date.fromisoformat(e["end"])

@@ -9,7 +9,7 @@ MSc Data Science capstone, Winter 2026/27.
 ```bash
 cp .env.example .env      # fill in SEC_USER_AGENT and ANTHROPIC_API_KEY
 make install              # Python 3.11 venv + dev dependencies
-make up                   # Postgres (pgvector) + Langfuse
+make up                   # Postgres (pgvector) + Redis (LLM cache) + Langfuse
 make test
 ```
 

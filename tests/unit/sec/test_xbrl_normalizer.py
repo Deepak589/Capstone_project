@@ -124,3 +124,14 @@ def test_eps_keeps_its_unit_and_decimal_value() -> None:
     raw = _raw("EarningsPerShareDiluted", _annual("a1", 6.08), unit="USD/shares")
     [fact] = normalize_companyfacts(raw)
     assert fact.unit == "USD/shares" and fact.value == Decimal("6.08")
+
+
+def test_untracked_concept_dated_after_period_end_does_not_drop_the_filing() -> None:
+    # A subsequent-event fact (e.g. a dividend declared after year end) carries a later
+    # end date in the same accession. It must not hide the filing's real current period.
+    raw = _raw("Revenues", _annual("a1", 500))
+    raw["facts"]["us-gaap"]["DividendsPayableCurrentAndNoncurrent"] = {
+        "units": {"USD": [_entry("a1", 2025, "FY", None, "2025-11-15", 7)]}
+    }
+    facts = normalize_companyfacts(raw)
+    assert [f.value for f in facts] == [Decimal(500)]

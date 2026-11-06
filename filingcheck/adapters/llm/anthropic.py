@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from collections.abc import Sequence
 from typing import Any
 
@@ -24,19 +23,27 @@ class AnthropicLLM:
         *,
         schema: type[BaseModel] | None = None,
         max_tokens: int = 1024,
+        thinking: bool = True,
     ) -> LLMResult:
         system = "\n\n".join(m.content for m in messages if m.role == "system")
         chat = [{"role": m.role, "content": m.content} for m in messages if m.role != "system"]
+        extra: dict[str, Any] = {}
         if schema is not None:
-            system += "\n\nRespond with JSON only, matching this schema:\n" + json.dumps(
-                schema.model_json_schema()
-            )
+            # API structured outputs: the response is constrained to the schema. Asking for JSON
+            # in the prompt failed live: with thinking off, the model wrote reasoning first.
+            extra["output_format"] = schema
+        if not thinking:
+            # Sonnet 5.5's "thinking off" (`disabled` is a 400 there). Other models reject this
+            # with a non-retryable 400, so a model switch fails loudly instead of silently.
+            extra["thinking"] = {"type": "between_tools"}
+        call = self._client.messages.parse if schema is not None else self._client.messages.create
         try:
-            resp = self._client.messages.create(
+            resp = call(
                 model=self._model,
                 max_tokens=max_tokens,
                 system=system or anthropic.NOT_GIVEN,
                 messages=chat,
+                **extra,
             )
         except anthropic.RateLimitError as e:
             raise RateLimitedError(str(e)) from e
@@ -46,14 +53,17 @@ class AnthropicLLM:
             raise LLMError(f"API error {e.status_code}: {e}", retryable=e.status_code >= 500) from e
         except anthropic.APIError as e:
             raise LLMError(str(e)) from e
+        except ValidationError as e:  # SDK validates the structured output against `schema`
+            raise LLMOutputInvalidError(f"response did not match {schema}") from e
 
         text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
         parsed = None
         if schema is not None:
-            try:
-                parsed = schema.model_validate_json(_strip_fences(text))
-            except ValidationError as e:
-                raise LLMOutputInvalidError(f"response did not match {schema.__name__}") from e
+            parsed = resp.parsed_output
+            if parsed is None:  # e.g. stop_reason max_tokens or refusal
+                raise LLMOutputInvalidError(
+                    f"no {schema.__name__} in response (stop_reason={resp.stop_reason})"
+                )
         return LLMResult(
             text=text,
             parsed=parsed,
@@ -61,11 +71,3 @@ class AnthropicLLM:
             input_tokens=resp.usage.input_tokens,
             output_tokens=resp.usage.output_tokens,
         )
-
-
-def _strip_fences(text: str) -> str:
-    t = text.strip()
-    if t.startswith("```"):
-        t = t.split("\n", 1)[1] if "\n" in t else ""
-        t = t.rsplit("```", 1)[0]
-    return t.strip()

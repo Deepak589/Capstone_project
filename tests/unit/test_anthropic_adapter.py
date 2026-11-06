@@ -18,19 +18,37 @@ class _Out(BaseModel):
 
 
 class _FakeClient:
-    def __init__(self, text: str = "ok", error: Exception | None = None) -> None:
+    """`create` for free text, `parse` for structured output (like the SDK)."""
+
+    def __init__(
+        self, text: str = "ok", error: Exception | None = None, no_parsed: bool = False
+    ) -> None:
         self.kwargs: dict[str, Any] = {}
-        self._text, self._error = text, error
+        self.method = ""
+        self._text, self._error, self._no_parsed = text, error, no_parsed
         self.messages = self
 
-    def create(self, **kwargs: Any) -> Any:
-        self.kwargs = kwargs
-        if self._error is not None:
-            raise self._error
+    def _response(self, parsed: Any = None) -> Any:
         return SimpleNamespace(
             content=[SimpleNamespace(type="text", text=self._text)],
             usage=SimpleNamespace(input_tokens=10, output_tokens=5),
+            parsed_output=parsed,
+            stop_reason="end_turn",
         )
+
+    def create(self, **kwargs: Any) -> Any:
+        self.kwargs, self.method = kwargs, "create"
+        if self._error is not None:
+            raise self._error
+        return self._response()
+
+    def parse(self, **kwargs: Any) -> Any:
+        self.kwargs, self.method = kwargs, "parse"
+        if self._error is not None:
+            raise self._error
+        if self._no_parsed:  # e.g. stop_reason max_tokens or refusal
+            return self._response(None)
+        return self._response(kwargs["output_format"].model_validate_json(self._text))
 
 
 def _user(text: str = "hi") -> list[Message]:
@@ -44,16 +62,31 @@ def test_system_messages_go_to_system_param() -> None:
     assert client.kwargs["messages"] == [{"role": "user", "content": "hi"}]
 
 
-def test_fenced_json_is_parsed() -> None:
-    client = _FakeClient('```json\n{"label": "refuted"}\n```')
+def test_schema_requests_use_api_structured_outputs_not_prompt_wording() -> None:
+    # Prompt-only JSON failed live: with thinking off, Sonnet 5.5 wrote reasoning before the JSON.
+    client = _FakeClient('{"label": "refuted"}')
     out = AnthropicLLM(client, "m").complete(_user(), schema=_Out)
+    assert client.method == "parse"
+    assert client.kwargs["output_format"] is _Out
+    assert "system" not in client.kwargs or "schema" not in str(client.kwargs["system"])
     assert out.parsed == _Out(label="refuted")
     assert out.input_tokens == 10
 
 
-def test_invalid_json_raises_domain_error() -> None:
+def test_free_text_requests_use_create() -> None:
+    client = _FakeClient("hello")
+    assert AnthropicLLM(client, "m").complete(_user()).text == "hello"
+    assert client.method == "create"
+
+
+def test_output_that_fails_the_schema_raises_domain_error() -> None:
     with pytest.raises(LLMOutputInvalidError):
         AnthropicLLM(_FakeClient("not json"), "m").complete(_user(), schema=_Out)
+
+
+def test_missing_parsed_output_raises_domain_error() -> None:
+    with pytest.raises(LLMOutputInvalidError):
+        AnthropicLLM(_FakeClient(no_parsed=True), "m").complete(_user(), schema=_Out)
 
 
 def test_rate_limit_maps_to_retryable_error() -> None:
@@ -91,3 +124,11 @@ def test_sdk_exceptions_never_escape() -> None:
         AnthropicLLM(_FakeClient(error=err), "m").complete(_user())
     assert not isinstance(exc.value, anthropic.APIError)
     assert isinstance(exc.value.__cause__, anthropic.APIError)
+
+
+def test_thinking_is_left_to_the_model_default_unless_turned_off() -> None:
+    client = _FakeClient()
+    AnthropicLLM(client, "m").complete(_user())
+    assert "thinking" not in client.kwargs
+    AnthropicLLM(client, "m").complete(_user(), thinking=False)
+    assert client.kwargs["thinking"] == {"type": "between_tools"}

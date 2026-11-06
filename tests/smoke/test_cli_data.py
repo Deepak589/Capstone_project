@@ -60,3 +60,26 @@ def test_build_testset_writes_deterministic_jsonl(
     assert {r["label"] for r in rows} == {"supported", "refuted", "not_enough_info"}
     summary = json.loads(capsys.readouterr().out.splitlines()[-1])
     assert summary["claims"] == len(rows) and summary["seed"] == 42
+
+
+def test_build_testset_as_of_freezes_the_snapshot_and_reports_it(
+    fetcher: RecordingFetcher, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo = InMemoryFactRepository()
+    assert main(["ingest", "--tickers", "AAPL"], fetcher=fetcher, repo=repo) == 0
+    capsys.readouterr()
+
+    out = tmp_path / "snap.jsonl"
+    args = ["build-testset", "--tickers", "AAPL", "--as-of", "2024-06-01", "--out", str(out)]
+    assert main(args, fetcher=fetcher, repo=repo) == 0
+    summary = json.loads(capsys.readouterr().out.splitlines()[-1])
+    assert summary["as_of"] == "2024-06-01"
+    assert sum(summary["by_perturbation"].values()) == summary["claims"]
+    rows = [json.loads(line) for line in out.read_text().splitlines()]
+    # Apple's FY2024 10-K was filed in Nov 2024, so on 2024-06-01 FY2024 can't be Supported
+    supported = [r for r in rows if r["label"] == "supported"]
+    assert supported
+    assert all(
+        (r["claim"]["period"]["fiscal_year"], r["claim"]["period"]["fiscal_period"]) != (2024, "FY")
+        for r in supported
+    )

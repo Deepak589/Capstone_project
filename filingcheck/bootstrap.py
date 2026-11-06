@@ -17,7 +17,7 @@ import httpx
 from filingcheck.adapters.tracing.null import NullTracer
 from filingcheck.config import Settings
 from filingcheck.domain.errors import ConfigurationError
-from filingcheck.domain.ports import JsonFetcher, LLMPort, Tracer, Verifier
+from filingcheck.domain.ports import JsonFetcher, KeyValueCache, LLMPort, Tracer, Verifier
 
 T = TypeVar("T")
 Builder = Callable[[Settings], T]
@@ -66,9 +66,71 @@ def default_llm_factory() -> ProviderFactory[LLMPort]:
     return factory
 
 
+def build_tracer(settings: Settings) -> Tracer:
+    """Langfuse when both keys are set, else a tracer that records nothing."""
+    secret = settings.langfuse_secret_key
+    if not (settings.langfuse_public_key and secret and secret.get_secret_value()):
+        return NullTracer()
+    from langfuse import Langfuse
+
+    from filingcheck.adapters.tracing.langfuse import LangfuseTracer
+
+    client = Langfuse(
+        public_key=settings.langfuse_public_key,
+        secret_key=secret.get_secret_value(),
+        host=settings.langfuse_host,
+    )
+    return LangfuseTracer(client)
+
+
+def build_cache(settings: Settings) -> KeyValueCache | None:
+    """Redis when REDIS_URL is set. Short timeouts: a slow cache must not slow a check."""
+    if not settings.redis_url:
+        return None
+    import redis
+
+    from filingcheck.adapters.cache.redis import RedisCache
+
+    client = redis.Redis.from_url(
+        settings.redis_url,
+        decode_responses=True,
+        socket_connect_timeout=0.5,
+        socket_timeout=0.5,
+    )
+    return RedisCache(client)
+
+
+def build_llm(
+    settings: Settings,
+    *,
+    llm_factory: ProviderFactory[LLMPort] | None = None,
+    tracer: Tracer | None = None,
+    cache: KeyValueCache | None = None,
+) -> LLMPort:
+    """traced(cached(retrying(provider))). Tracing outermost so cache hits are traced; the cache
+    sits outside retry so a hit never waits on a backoff. No cache layer when `cache` is None."""
+    from filingcheck.adapters.llm.decorators import CachedLLM, RetryingLLM, TracedLLM
+
+    llm: LLMPort = RetryingLLM(
+        (llm_factory or default_llm_factory()).create(settings.llm_provider, settings)
+    )
+    if cache is not None:
+        llm = CachedLLM(llm, cache, model=f"{settings.llm_provider}:{settings.llm_model}")
+    return TracedLLM(llm, tracer or NullTracer())
+
+
+def _build_plain_llm(settings: Settings) -> Verifier:
+    from filingcheck.eval.baselines import PlainLLMVerifier
+
+    llm = build_llm(settings, tracer=build_tracer(settings), cache=build_cache(settings))
+    return PlainLLMVerifier(llm)
+
+
 def default_verifier_factory() -> ProviderFactory[Verifier]:
-    """Full system and baselines register here as they are built (Sprint 1+)."""
-    return ProviderFactory("verifier")
+    """Full system and baselines register here as they are built."""
+    factory: ProviderFactory[Verifier] = ProviderFactory("verifier")
+    factory.register("plain_llm", _build_plain_llm)
+    return factory
 
 
 def build_sec_fetcher(
@@ -107,9 +169,6 @@ def build_container(
     *,
     llm_factory: ProviderFactory[LLMPort] | None = None,
 ) -> Container:
-    llms = llm_factory or default_llm_factory()
-    return Container(
-        settings=settings,
-        llm=llms.create(settings.llm_provider, settings),
-        tracer=NullTracer(),
-    )
+    tracer = build_tracer(settings)
+    llm = build_llm(settings, llm_factory=llm_factory, tracer=tracer, cache=build_cache(settings))
+    return Container(settings=settings, llm=llm, tracer=tracer)

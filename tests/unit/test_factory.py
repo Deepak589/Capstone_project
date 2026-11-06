@@ -40,3 +40,12 @@ def test_default_factory_has_anthropic_and_needs_key() -> None:
     assert "anthropic" in factory.names()
     with pytest.raises(ConfigurationError, match="ANTHROPIC_API_KEY"):
         factory.create("anthropic", Settings(anthropic_api_key=None))
+
+
+def test_default_verifier_factory_has_plain_llm_and_needs_key() -> None:
+    from filingcheck.bootstrap import default_verifier_factory
+
+    factory = default_verifier_factory()
+    assert "plain_llm" in factory.names()
+    with pytest.raises(ConfigurationError, match="ANTHROPIC_API_KEY"):
+        factory.create("plain_llm", Settings(anthropic_api_key=None))

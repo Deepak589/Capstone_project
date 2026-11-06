@@ -6,3 +6,6 @@ from __future__ import annotations
 class NullTracer:
     def event(self, name: str, **data: object) -> None:
         return None
+
+    def generation(self, name: str, **data: object) -> None:
+        return None

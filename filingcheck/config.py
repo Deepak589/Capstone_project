@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
@@ -21,11 +22,16 @@ class Settings(BaseSettings):
     llm_model: str = "claude-sonnet-5-5"
     anthropic_api_key: SecretStr | None = None
     llm_timeout_s: float = Field(default=60.0, gt=0)
+    # Eval splits results at this date: the model may remember numbers published before it.
+    llm_training_cutoff: date | None = None
 
     log_level: str = "INFO"
     log_json: bool = True
 
     database_url: str = "postgresql://filingcheck:filingcheck@localhost:5433/filingcheck"
+
+    # LLM answer cache. Unset = no cache. Compose publishes Redis on 6380.
+    redis_url: str | None = None
 
     langfuse_host: str = "http://localhost:3000"
     langfuse_public_key: str | None = None

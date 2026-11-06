@@ -15,3 +15,7 @@ filingcheck/eval/results/*
 
 # graphify knowledge graph (regenerated from code)
 graphify-out/
+
+# session summary written by SessionEnd hook
+.claude/session-summary.md
+.claude/session-summary.md

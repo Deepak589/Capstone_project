@@ -12,17 +12,32 @@ services:
       interval: 5s
       retries: 10
 
+  redis:  # LLM answer cache: bounded memory, least-recently-used entries evicted, persisted
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    ports: ["6380:6379"]  # 6380: avoids clashing with a local Redis on 6379
+    volumes: [redis_data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
   langfuse-db:
-    image: postgres:16
+    image: pgvector/pgvector:pg16  # same image as db: no second Postgres image on disk
     environment:
       POSTGRES_USER: langfuse
       POSTGRES_PASSWORD: langfuse
       POSTGRES_DB: langfuse
     volumes: [langfuse_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U langfuse"]
+      interval: 5s
+      retries: 10
 
   langfuse:
     image: langfuse/langfuse:2
-    depends_on: [langfuse-db]
+    depends_on:
+      langfuse-db: {condition: service_healthy}  # migrations fail if the DB isn't ready yet
     ports: ["3000:3000"]
     environment:
       DATABASE_URL: postgresql://langfuse:langfuse@langfuse-db:5432/langfuse
@@ -32,4 +47,5 @@ services:
 
 volumes:
   db_data:
+  redis_data:
   langfuse_data:

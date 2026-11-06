@@ -22,3 +22,4 @@ class LLMResult(BaseModel):
     model: str
     input_tokens: int = 0
     output_tokens: int = 0
+    cached: bool = False  # served from the LLM cache: tokens are the original call's, cost was 0

@@ -28,7 +28,7 @@ Dependency rule: `domain` imports nothing from `adapters`, `api` or third-party 
 | **Adapter (anti-corruption layer)** | `adapters/sec/xbrl_normalizer.py` | Companies report the same metric under different us-gaap tags (`Revenues`, `RevenueFromContractWithCustomerExcludingAssessedTax`, ...). One adapter maps them to canonical `Metric.REVENUE` so the domain never sees raw tags. |
 | **Factory** | `bootstrap.py`: `LLMFactory`, `RetrieverFactory`, `VerifierFactory` | Builds the right implementation from config (`llm.provider=anthropic`, `retrieval.mode=hybrid`, `verifier=full`). |
 | **Factory for baselines** | `VerifierFactory.create("plain_llm" \| "plain_rag" \| "full")` | All three systems implement one `Verifier` port, so the eval runner treats them the same. This is business question 3. |
-| **Strategy** | Chunking (`recursive`, `section_aware`, `table_aware`), retrieval (`dense`, `sparse`, `hybrid_rrf`), claim perturbation (`number`, `period`, `direction`) | Interchangeable algorithms behind one interface; ablations become a config change. |
+| **Strategy** | Chunking (`recursive`, `section_aware`, `table_aware`), retrieval (`dense`, `sparse` = BM25-style keyword search, `hybrid_rrf`), claim perturbation (`number`, `period`, `direction`) | Interchangeable algorithms behind one interface; ablations become a config change. |
 | **Registry** | `tools/registry.py`, with tools registered by a `@tool` decorator | The router asks the registry for tool specs. Adding a tool is a new file, with no edits to the router (open/closed). |
 | **Decorator** | `CachedSource`, `RateLimitedSource` (SEC, under 10 requests per second), `RetryingLLM`, `TracedLLM` | Cross-cutting behaviour wraps a port without changing it. Wrapping order is set in `bootstrap.py`. |
 | **Chain of responsibility** | `domain/guards.py`: `CitationExistsGuard -> PeriodMatchGuard -> ConfidenceGuard` | Each guard can downgrade a verdict to Not Enough Info. New safety rules plug in without touching the verdict agent. |
@@ -114,6 +114,7 @@ Filings repeat a lot of text year to year, so plain semantic search often return
 - **Section filter:** set by the router from the claim type: risk claims go to `risk_factors`, performance claims to `mdna`, segment claims to `notes`. It's relaxable.
 - **Relaxation ladder:** when fewer than `k` hits come back, filters loosen one step at a time: drop the section, then widen the years by one, then drop the fiscal period. The company is never dropped. The level used is logged on every result, which shows how often filters are too strict.
 - **Same filters on both search legs:** dense (BGE-M3) and sparse/keyword search get identical filters *before* RRF fusion. Otherwise fusion mixes in unfiltered results.
+- **Keyword leg = BM25-style search in Postgres.** Filings are full of exact terms (concept names, segment names, "Item 1A", product names) that dense embeddings blur. v1 uses Postgres full-text search (`tsvector` column + GIN index, ranked with `ts_rank_cd`): no new dependency. `ts_rank_cd` is close to BM25 but not the same (no IDF term saturation). If Recall@k shows the keyword leg is weak, swap in true BM25 via the `pg_search` extension (ParadeDB) behind the same `sparse` strategy.
 
 ### Postgres / pgvector implementation
 
@@ -150,9 +151,9 @@ Filings repeat a lot of text year to year, so plain semantic search often return
 - SEC adapters: company resolver (ticker to CIK), submissions, companyfacts, all wrapped in `RateLimitedSource(CachedSource(...))`.
 - XBRL normalizer for about 10 core metrics: revenue, net income, operating income, EPS (basic and diluted), total assets, total liabilities, cash, operating cash flow, R&D.
 - `FactRepository` and ingestion of 30 to 50 companies over 3 fiscal years.
-- Test-set builder with perturbation strategies, producing labelled claims (Supported, Refuted, Not Enough Info) with a fixed seed.
+- Test-set builder with perturbation strategies, producing labelled claims (Supported, Refuted, Not Enough Info) with a fixed seed and an `as_of` snapshot date (only facts filed by then), so labels can't go stale. Besides the easy 0.5–1.5x number errors, every sampled fact gets one hard negative: a 2–3% error, a million/billion slip, a flipped sign, or basic EPS stated as diluted.
 - `Verifier` port, plus the `PlainLLMVerifier` baseline created through `VerifierFactory`.
-- Eval runner v0: macro-F1 and false-supported rate, results saved with config and git hash.
+- Eval runner v0: false-supported rate and macro-F1, each with a 95% bootstrap interval, plus accuracy per perturbation kind (`eval/metrics.py`). Verifiers get `blind(claim)` (id, text, type only), never the gold metric, period or value. Results are split into periods before and after the LLM's training cutoff, because a plain LLM may simply remember a famous company's past numbers. Results saved with config, `as_of` and git hash.
 - **Done when:** one command runs the baseline on the test set and writes a result file. Report 1 shows the dataset statistics and the first baseline numbers.
 
 ### Sprint 2: numeric checking (to 23 Nov, progress report 2)
@@ -162,12 +163,17 @@ Filings repeat a lot of text year to year, so plain semantic search often return
 - Tool registry, with `xbrl_lookup`, `company_resolver`, `period_resolver` and `calculator` as registered tools.
 - Numeric verdict path, plus the guard chain: citation exists, period match, confidence.
 - Contract tests shared by all `Verifier` implementations.
+- Confidence comes from evidence, not the LLM's self-report: exact XBRL match, period match, relaxation level used, number of agreeing sources. `ConfidenceGuard` thresholds on that score.
+- **Real-claim set v1:** 50–100 claims from real earnings articles and press coverage, labelled by hand, frozen with an `as_of` date. Every sprint report shows synthetic and real numbers side by side.
+- **Paraphrase layer:** an LLM rewrites each synthetic claim in news style ("about $95B", "up 6%"), keeping the gold label; 10% checked by hand. Reported separately from template claims.
+- Number tolerance rule (rounding: "$94.9 billion" matches 94,930,000,000; "about"/"nearly") written in `docs/decisions.md` and unit-tested.
 - **Done when:** numeric claims get verdicts with XBRL citations, beating the plain LLM on the false-supported rate, with numbers in report 2.
 
 ### Sprint 3: retrieval and agents (to 7 Dec, progress report 3)
 
+- **8-K earnings releases (Exhibit 99.1)** as a second source, with `source_kind` (`8k_release`, `10q`, `10k`) on every chunk and citation. Articles are written on results day from the press release, 1–5 weeks before the 10-Q/10-K and its XBRL exist, and most of their headline numbers are non-GAAP ("adjusted EPS"), which XBRL never has. Without this source, the system answers Not Enough Info exactly when a checker is needed. Release figures are cited as text spans; XBRL stays first when both exist.
 - Filing text ingestion for 10-K and 10-Q, split into sections (Item 1A risk factors, Item 7 MD&A, and so on), with full chunk metadata stored on every chunk.
-- Chunking strategies (recursive, section-aware, table-aware) and the BGE-M3 hybrid search strategy ported from RAG_pipeline, with metadata filtering as described in section 5 (filter first, then exact search; relaxation ladder; same filters on both search legs) and query rewriting.
+- Chunking strategies (recursive, section-aware, table-aware) and the hybrid search strategy (BGE-M3 dense + BM25-style keyword search, fused with RRF) ported from RAG_pipeline, with metadata filtering as described in section 5 (filter first, then exact search; relaxation ladder; same filters on both search legs) and query rewriting.
 - `filing_search`, `section_reader` (paginated) and `table_parser` tools.
 - LangGraph graph: extract, then route (numeric or qualitative), then tools, then verdict, then guards, then report or human queue. Uses typed state, with step and budget caps per claim.
 - `PlainRAGVerifier` baseline. Failure taxonomy counted from Langfuse traces.
@@ -177,15 +183,15 @@ Filings repeat a lot of text year to year, so plain semantic search often return
 
 - FastAPI endpoints: `POST /check` (draft in, report out), `GET /runs/{id}`, and a human review queue.
 - Reviewer UI with highlighted claims, a verdict per claim, a source link and an approve/override action.
-- Docker deployment to a cloud host, with a cost and latency logger.
+- Docker deployment to a cloud host, with a cost and latency logger. (Cut before the UI if behind: a local Docker demo plus a recorded video is enough for grading.)
 - Full eval run and ablations: no metadata filters, fewer tools, single agent vs multi-agent, chunking strategies.
-- Stretch goals: MCP server exposing `xbrl_lookup` and `filing_search`; an A2A endpoint.
+- Stretch goal: MCP server exposing `xbrl_lookup` and `filing_search`. (A2A dropped: no business or grading value.)
 - **Done when:** a public URL accepts a draft and returns a checked report, and report 4 includes the full results table.
 
 ### Final report (to 4 Jan)
 
 - Test on 20 to 30 real earnings articles, checking every flag by hand.
-- Timed reviewer test with 3 to 5 people, by hand vs with the tool.
+- Timed reviewer test with 3 to 5 people, by hand vs with the tool. Participants recruited and dates fixed by 23 Nov, since the test falls over the holidays.
 - Cost per document and a pricing estimate (business question 4).
 - About 5,000 words, answering the five business questions.
 
@@ -193,7 +199,7 @@ Filings repeat a lot of text year to year, so plain semantic search often return
 
 - Deck, 15 to 20 minute video and 1 to 2 minute pitch, plus a LinkedIn post.
 
-**Cut order if behind:** A2A, then MCP, then qualitative claims, then the React UI (fall back to Streamlit). Numeric checking with citations always ships.
+**Cut order if behind:** MCP, then public cloud deployment (local Docker demo instead), then qualitative claims, then the React UI (fall back to Streamlit). Numeric checking with citations, the real-claim set and the 8-K release source always ship.
 
 ## 7. Testing strategy: test-driven development
 
@@ -230,7 +236,7 @@ Layers are applied automatically by folder (`tests/conftest.py`), so `pytest -m 
 | Test-set builder (S1) | Each perturbation strategy; labels correct; fixed seed means the same output | Builds from facts in Postgres | `filingcheck build-testset --limit 10` |
 | Calculator, period resolver (S2) | Exhaustive cases incl. fiscal vs calendar, negatives, zero division | n/a (pure) | n/a |
 | Guard chain (S2) | Each guard alone + chain order; Supported without citation impossible | Guards on verdicts built from stored facts | `filingcheck check fixture.txt` with fake LLM |
-| Retrieval + filters (S3) | Filter builder, relaxation ladder, RRF fusion | SQL filters on real pgvector; wrong-company leakage = 0; exact vs HNSW path | Search returns cited chunks |
+| Retrieval + filters (S3) | Filter builder, relaxation ladder, RRF fusion, keyword-leg ranking (exact term beats paraphrase) | SQL filters on real pgvector; wrong-company leakage = 0; exact vs HNSW path | Search returns cited chunks |
 | Agent graph (S3) | Each node with fake ports; step/budget caps; routing decisions | Graph run against Postgres fixtures with fake LLM | End-to-end check with fake LLM |
 | API + UI (S4) | Request/response models, auth, input limits | API against Postgres; background job lifecycle | `GET /v1/health`, `POST /v1/check` on the deployed URL |
 
@@ -288,6 +294,22 @@ Prompt injection can't be fully prevented with prompts. The design limits what a
 - Type hints everywhere, with mypy in strict mode for `domain/`.
 - Test-driven: red, green, refactor; unit + integration + smoke tests for every feature (section 7). `make check` before every commit.
 - One line in `docs/decisions.md` per design choice.
+
+## 11. Evaluation validity (red-team review, 2 Nov 2026)
+
+The risks that could make good-looking numbers meaningless, and what answers each one.
+
+| Risk | Why it matters | Answer | Sprint |
+| --- | --- | --- | --- |
+| Circular eval | Claims are generated from XBRL and checked against XBRL, so the full system beating a plain LLM proves little | Real-claim set from articles; paraphrased claims; report all three side by side | S2 |
+| Answer leak | `LabelledClaim.claim` carries gold metric, period and value | `blind()` strips them before any verifier sees the claim | S1 (done) |
+| Easy negatives | 0.5–1.5x errors are trivial; real mistakes are 2% or a unit slip | Hard negatives per fact; accuracy per perturbation kind | S1 (done) |
+| Stale labels | A Not Enough Info claim turns Supported once the next filing lands | `as_of` snapshot on every test set | S1 (done) |
+| Timing gap | Articles appear before the 10-Q/10-K; headline numbers are non-GAAP | 8-K Exhibit 99.1 as a source | S3 |
+| Model already knows the answers | A plain LLM may know Apple's 2023 revenue from training | Report before vs after the model's training cutoff | S1 |
+| Small sample | ~40 companies; differences may be noise | 95% bootstrap intervals on every headline metric | S1 (done) |
+| Restatements | Comparatives are dropped, so direction claims use the original prior-year value while articles quote the restated one | Known limitation in the report; revisit if the real-claim set shows it | S2 |
+| Loss wording | "Net income increased" from a $5B to a $3B loss is ambiguous | Losses worded as "net loss of"; no direction claims on negative values | S1 (done) |
 
 ## Sources
 
