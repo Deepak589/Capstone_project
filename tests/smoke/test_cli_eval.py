@@ -68,3 +68,22 @@ def test_eval_without_api_key_exits_with_a_clear_message(
         main(["eval", "--testset", str(_testset(tmp_path)), "--results-dir", str(tmp_path)])
     assert exc.value.code == 2
     assert "ANTHROPIC_API_KEY is not set" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("flags", "model"), [([], "claude-haiku-5-5"), (["--sonnet"], "claude-sonnet-5-5")]
+)
+def test_eval_defaults_to_haiku_and_sonnet_flag_switches_model(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    flags: list[str],
+    model: str,
+) -> None:
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    results = tmp_path / "results"
+    args = ["eval", "--testset", str(_testset(tmp_path)), "--results-dir", str(results), *flags]
+    assert main(args, verifier=_Echo()) == 0
+    capsys.readouterr()
+    (path,) = results.iterdir()
+    assert json.loads(path.read_text())["config"]["llm_model"] == model

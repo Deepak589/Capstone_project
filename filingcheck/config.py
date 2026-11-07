@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     sec_timeout_s: float = Field(default=30.0, gt=0)
 
     llm_provider: str = "anthropic"
-    llm_model: str = "claude-sonnet-5-5"
+    llm_model: str = "claude-haiku-5-5"
     anthropic_api_key: SecretStr | None = None
     llm_timeout_s: float = Field(default=60.0, gt=0)
     # Eval splits results at this date: the model may remember numbers published before it.

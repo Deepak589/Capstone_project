@@ -33,9 +33,10 @@ class AnthropicLLM:
             # in the prompt failed live: with thinking off, the model wrote reasoning first.
             extra["output_format"] = schema
         if not thinking:
-            # Sonnet 5.5's "thinking off" (`disabled` is a 400 there). Other models reject this
-            # with a non-retryable 400, so a model switch fails loudly instead of silently.
-            extra["thinking"] = {"type": "between_tools"}
+            # Sonnet 5.5 rejects `disabled` (400) and needs `between_tools`; Haiku 5.5 takes
+            # `disabled`. Unsupported values are a non-retryable 400, so a bad switch fails loudly.
+            off = "between_tools" if self._model.startswith("claude-sonnet-5-5") else "disabled"
+            extra["thinking"] = {"type": off}
         call = self._client.messages.parse if schema is not None else self._client.messages.create
         try:
             resp = call(

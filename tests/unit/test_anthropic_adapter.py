@@ -130,5 +130,13 @@ def test_thinking_is_left_to_the_model_default_unless_turned_off() -> None:
     client = _FakeClient()
     AnthropicLLM(client, "m").complete(_user())
     assert "thinking" not in client.kwargs
-    AnthropicLLM(client, "m").complete(_user(), thinking=False)
-    assert client.kwargs["thinking"] == {"type": "between_tools"}
+    AnthropicLLM(client, "claude-sonnet-5-5").complete(_user(), thinking=False)
+    assert client.kwargs["thinking"] == {"type": "between_tools"}  # `disabled` 400s on Sonnet 5.5
+
+
+def test_thinking_off_uses_disabled_on_haiku() -> None:
+    # Haiku 5.5 takes `disabled` (at effort high or below; its default is medium).
+    # It rejects `between_tools`, which only Sonnet 5.5 accepts.
+    client = _FakeClient()
+    AnthropicLLM(client, "claude-haiku-5-5").complete(_user(), thinking=False)
+    assert client.kwargs["thinking"] == {"type": "disabled"}

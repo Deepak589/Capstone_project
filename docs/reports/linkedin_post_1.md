@@ -1,4 +1,4 @@
-DRAFT. Fill in [TODO] after the first baseline run.
+DRAFT. Number is from the 100-claim sample run (3 Nov); update after the full run.
 
 ---
 
@@ -17,7 +17,9 @@ What I built this sprint:
 - Defined one headline metric: how often does the system say "Supported" when the claim is
   false? For a compliance reviewer, that is the error that matters.
 
-First result: a plain LLM, asked without sources, wrongly approved [TODO]% of false claims.
+First result: a plain LLM, asked without sources, wrongly approved 21% of false or
+unanswerable claims in a 100-claim sample. It caught million/billion slips, but missed most
+wrong-year numbers and small 2–3% errors.
 
 Next: checking numbers against the filings in code (the LLM never does arithmetic), with a citation on every verdict.
 

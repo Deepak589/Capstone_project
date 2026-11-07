@@ -184,6 +184,9 @@ def main(
         default=None,
         help="YYYY-MM-DD LLM training cutoff for the before/after split",
     )
+    ev.add_argument(
+        "--sonnet", action="store_true", help="use Claude Sonnet 5.5 instead of the default model"
+    )
     args = parser.parse_args(argv)
 
     settings = Settings()
@@ -191,6 +194,8 @@ def main(
     if args.command == "health":
         print(json.dumps(_health(settings), indent=2))
     elif args.command == "eval":
+        if args.sonnet:
+            settings = settings.model_copy(update={"llm_model": "claude-sonnet-5-5"})
         try:
             verifier = verifier or default_verifier_factory().create(args.verifier, settings)
         except ConfigurationError as e:

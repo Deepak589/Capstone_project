@@ -2,8 +2,8 @@
 
 Deepak Katukuri (54009648). MSc Data Science capstone, Winter 2026/27.
 
-> DRAFT. Items marked **[TODO]** need the first baseline run (blocked on an Anthropic API key) or
-> Deepak's own input. Every other number below comes from the live data on 3 Nov 2026.
+> DRAFT. Remaining **[TODO]**: the AI-use note (section 9). Data numbers come from
+> the live ingest on 3 Nov 2026; baseline numbers come from the 100-claim run on 3 Nov 2026.
 
 ## 1. Product in one paragraph
 
@@ -25,10 +25,10 @@ for comparison.
 | Fact store (Postgres) and ingestion of 41 companies | Done, live run 3 Nov |
 | Labelled test set with easy and hard false claims and an `as_of` snapshot | Done |
 | Eval metrics: false-supported rate, macro-F1, 95% bootstrap intervals, per-error-type accuracy | Done |
-| Plain-LLM baseline and eval runner (one command writes a dated result file) | Built and tested; **live run pending API key** |
+| Plain-LLM baseline and eval runner (one command writes a dated result file) | Done; 100-claim sample run 3 Nov, full 562-claim run next |
 | Filing list per company (submissions) | Moved to Sprint 3, where filing text is needed |
 
-Quality gate: 172 automated tests (unit, integration against real Postgres, CLI smoke tests),
+Quality gate: 207 automated tests (unit, integration against real Postgres, CLI smoke tests),
 97% code coverage, lint and type checks all pass.
 
 ## 3. Data
@@ -107,14 +107,40 @@ The "just ask a chatbot" option: claim text in, label out, no sources. The syste
 anything, so none of its answers would pass FilingCheck's own rule (no citation, no verdict).
 The eval scores the label anyway, so the comparison is fair.
 
-**[TODO: run `uv run python -m filingcheck eval --testset data/testsets/seed42_limit2_asof2026-11-03.jsonl --cutoff <model cutoff>` once `ANTHROPIC_API_KEY` is set, then fill in:]**
+Run on 3 Nov 2026: Claude Sonnet 5.5, extended thinking off, a random sample of 100 claims (seed
+42) from the 562-claim set. Result file: `filingcheck/eval/results/2026-11-03_plain_llm_sample100.json`.
 
 | Metric | Value (95% CI) |
 | --- | --- |
-| False-supported rate | [TODO] |
-| Macro-F1 | [TODO] |
-| Before vs after cutoff, false-supported rate | [TODO] |
-| Tokens and cost per claim | [TODO] |
+| False-supported rate | **21.4%** (12.5–30.7%) |
+| Macro-F1 | 0.58 (0.48–0.67) |
+| Before vs after cutoff, false-supported rate | Not measured: the model's training cutoff is not published, so the split was left off rather than guessed |
+| Tokens and cost per claim | ~509 input + ~137 output tokens per claim; 0 failed calls. $0.56 for 100 claims (~$0.0056 per claim, from the Anthropic console) |
+
+Accuracy by claim type (small groups, read as direction only):
+
+| Claim type | n | Accuracy |
+| --- | --- | --- |
+| True | 30 | 47% |
+| Wrong number | 13 | 46% |
+| Wrong period | 14 | 43% |
+| Small error (2–3%) | 8 | 38% |
+| Direction | 13 | 69% |
+| Period not yet reported | 13 | 100% |
+| Million / billion slip, sign flip, EPS swap | 9 | 100% |
+
+What this means for the business case:
+- A plain chatbot approves about 1 in 5 false or unanswerable claims, four times the 5% target. A
+  compliance reviewer could not rely on it.
+- It also misses more than half of the true claims, so it would not save review time either.
+- It catches gross errors (unit slips, sign flips) but not the realistic ones: wrong year and
+  small misstatements. These are the cases FilingCheck's XBRL lookup is built for.
+- The model writes confident rationales quoting figures from memory, with no source. That is the
+  failure the "no citation, no verdict" rule exists to block.
+
+Limits: 100 claims gives wide intervals (the false-supported rate could be anywhere from 12% to
+31%). The full 562-claim run is the next step. The sample run was made on code
+with uncommitted changes, which the result file records.
 
 ## 7. Decisions this sprint (full log in `docs/decisions.md`)
 
