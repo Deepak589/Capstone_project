@@ -126,10 +126,23 @@ def _build_plain_llm(settings: Settings) -> Verifier:
     return PlainLLMVerifier(llm)
 
 
+def _build_filingcheck(settings: Settings) -> Verifier:
+    from filingcheck.adapters.sec.company_resolver import SecCompanyResolver
+    from filingcheck.adapters.storage.postgres import PostgresFactRepository
+    from filingcheck.application.check_numeric import NumericVerifier
+
+    llm = build_llm(settings, tracer=build_tracer(settings), cache=build_cache(settings))
+    repo = PostgresFactRepository(settings.database_url)
+    repo.create_schema()  # fail here, before any paid LLM call, if the database is down
+    resolver = SecCompanyResolver(build_sec_fetcher(settings))
+    return NumericVerifier(llm, resolver, repo, as_of=settings.facts_as_of)
+
+
 def default_verifier_factory() -> ProviderFactory[Verifier]:
     """Full system and baselines register here as they are built."""
     factory: ProviderFactory[Verifier] = ProviderFactory("verifier")
     factory.register("plain_llm", _build_plain_llm)
+    factory.register("filingcheck", _build_filingcheck)
     return factory
 
 

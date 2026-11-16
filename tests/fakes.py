@@ -29,6 +29,29 @@ class FakeLLM:
         return LLMResult(text=self.reply, parsed=parsed, model="fake")
 
 
+class QueuedLLM:
+    """LLMPort fake: answers (or raises) from a queue, one item per call; records messages."""
+
+    def __init__(self, replies: Sequence[str | Exception]) -> None:
+        self.replies = list(replies)
+        self.calls: list[list[Message]] = []
+
+    def complete(
+        self,
+        messages: Sequence[Message],
+        *,
+        schema: type[BaseModel] | None = None,
+        max_tokens: int = 1024,
+        thinking: bool = True,
+    ) -> LLMResult:
+        self.calls.append(list(messages))
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        parsed = schema.model_validate_json(reply) if schema else None
+        return LLMResult(text=reply, parsed=parsed, model="fake", input_tokens=7, output_tokens=3)
+
+
 class FakeClock:
     """Deterministic time for rate-limit, retry and cache tests."""
 

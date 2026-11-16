@@ -1,0 +1,4967 @@
+{
+  "verifier": "filingcheck",
+  "n": 542,
+  "false_supported_rate": {
+    "value": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ]
+  },
+  "macro_f1": {
+    "value": 0.9443187320657677,
+    "ci95": [
+      0.9201388888888888,
+      0.9647210596335111
+    ]
+  },
+  "by_perturbation": {
+    "true": {
+      "n": 152,
+      "accuracy": 0.9671052631578947
+    },
+    "number": {
+      "n": 81,
+      "accuracy": 0.9259259259259259
+    },
+    "period": {
+      "n": 80,
+      "accuracy": 0.975
+    },
+    "direction": {
+      "n": 73,
+      "accuracy": 1.0
+    },
+    "small": {
+      "n": 38,
+      "accuracy": 0.9736842105263158
+    },
+    "unreported_period": {
+      "n": 79,
+      "accuracy": 1.0
+    },
+    "sign": {
+      "n": 9,
+      "accuracy": 0.2222222222222222
+    },
+    "scale": {
+      "n": 26,
+      "accuracy": 0.9615384615384616
+    },
+    "eps_swap": {
+      "n": 4,
+      "accuracy": 1.0
+    }
+  },
+  "by_cutoff": {
+    "cutoff": "2026-06-30",
+    "before": {
+      "n": 431,
+      "false_supported_rate": 0.0,
+      "macro_f1": 0.7073039627428225
+    },
+    "after": {
+      "n": 111,
+      "false_supported_rate": 0.0,
+      "macro_f1": 0.9812337421033073
+    }
+  },
+  "usage": {
+    "input_tokens": 829471,
+    "output_tokens": 40966,
+    "errors": 0,
+    "cache_hits": 2
+  },
+  "predictions": [
+    {
+      "claim_id": "BA-cash-2024Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 10900000000.0 vs filed 10894000000"
+    },
+    {
+      "claim_id": "BA-cash-2024Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 16300000000.0 vs filed 10894000000"
+    },
+    {
+      "claim_id": "BA-cash-2024Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 7100000000.0 vs filed 10894000000"
+    },
+    {
+      "claim_id": "BA-cash-2024Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 10894000000 vs 7254000000 a year earlier"
+    },
+    {
+      "claim_id": "BA-cash-2024Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 10894000000 vs 7254000000 a year earlier"
+    },
+    {
+      "claim_id": "BA-cash-2024Q2-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 10700000000.0 vs filed 10894000000"
+    },
+    {
+      "claim_id": "BA-cash-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "BA-eps_basic-2026Q2-sup",
+      "gold": "supported",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "BA-eps_basic-2026Q2-num",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "BA-eps_basic-2026Q2-per",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "BA-eps_basic-2026Q2-sign",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "sign",
+      "error": null,
+      "rationale": "metric_unknown"
+    },
+    {
+      "claim_id": "BA-eps_basic-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "CAT-cash-2023Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 6500000000.0 vs filed 6545000000"
+    },
+    {
+      "claim_id": "CAT-cash-2023Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 5200000000.0 vs filed 6545000000"
+    },
+    {
+      "claim_id": "CAT-cash-2023Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 5600000000.0 vs filed 6545000000"
+    },
+    {
+      "claim_id": "CAT-cash-2023Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 6545000000 vs 6346000000 a year earlier"
+    },
+    {
+      "claim_id": "CAT-cash-2023Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 6545000000 vs 6346000000 a year earlier"
+    },
+    {
+      "claim_id": "CAT-cash-2023Q3-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 6300000000.0 vs filed 6545000000"
+    },
+    {
+      "claim_id": "CAT-cash-2026Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "CAT-cash-2025Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 7500000000.0 vs filed 7538000000"
+    },
+    {
+      "claim_id": "CAT-cash-2025Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 11300000000.0 vs filed 7538000000"
+    },
+    {
+      "claim_id": "CAT-cash-2025Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 5600000000.0 vs filed 7538000000"
+    },
+    {
+      "claim_id": "CAT-cash-2025Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 7538000000 vs 5638000000 a year earlier"
+    },
+    {
+      "claim_id": "CAT-cash-2025Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 7538000000 vs 5638000000 a year earlier"
+    },
+    {
+      "claim_id": "CAT-cash-2025Q3-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 7500000.0 vs filed 7538000000"
+    },
+    {
+      "claim_id": "KO-eps_diluted-2024Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 0.74 vs filed 0.74"
+    },
+    {
+      "claim_id": "KO-eps_diluted-2024Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 0.37 vs filed 0.74"
+    },
+    {
+      "claim_id": "KO-eps_diluted-2024Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 0.72 vs filed 0.74"
+    },
+    {
+      "claim_id": "KO-eps_diluted-2024Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 0.74 vs 0.72 a year earlier"
+    },
+    {
+      "claim_id": "KO-eps_diluted-2024Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 0.74 vs 0.72 a year earlier"
+    },
+    {
+      "claim_id": "KO-eps_diluted-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "KO-operating_income-2025FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 13800000000.0 vs filed 13762000000"
+    },
+    {
+      "claim_id": "KO-operating_income-2025FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 11000000000.0 vs filed 13762000000"
+    },
+    {
+      "claim_id": "KO-operating_income-2025FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 11300000000.0 vs filed 13762000000"
+    },
+    {
+      "claim_id": "KO-operating_income-2025FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 13762000000 vs 9992000000 a year earlier"
+    },
+    {
+      "claim_id": "KO-operating_income-2025FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 13762000000 vs 9992000000 a year earlier"
+    },
+    {
+      "claim_id": "KO-operating_income-2025FY-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 14000000000.0 vs filed 13762000000"
+    },
+    {
+      "claim_id": "KO-operating_income-2026FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "TGT-eps_basic-2026Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 1.72 vs filed 1.72"
+    },
+    {
+      "claim_id": "TGT-eps_basic-2026Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 1.55 vs filed 1.72"
+    },
+    {
+      "claim_id": "TGT-eps_basic-2026Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 2.04 vs filed 1.72"
+    },
+    {
+      "claim_id": "TGT-eps_basic-2026Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 1.72 vs 2.28 a year earlier"
+    },
+    {
+      "claim_id": "TGT-eps_basic-2026Q1-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 1.75 vs filed 1.72"
+    },
+    {
+      "claim_id": "TGT-eps_basic-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "TGT-operating_cash_flow-2026Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 716000000.0 vs filed 716000000"
+    },
+    {
+      "claim_id": "TGT-operating_cash_flow-2026Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 275000000.0 vs filed 716000000"
+    },
+    {
+      "claim_id": "TGT-operating_cash_flow-2026Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 716000000 vs 275000000 a year earlier"
+    },
+    {
+      "claim_id": "TGT-operating_cash_flow-2026Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 716000000 vs 275000000 a year earlier"
+    },
+    {
+      "claim_id": "TGT-operating_cash_flow-2026Q1-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 716000000000.0 vs filed 716000000"
+    },
+    {
+      "claim_id": "TGT-operating_cash_flow-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "F-eps_diluted-2024Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 0.22 vs filed 0.22"
+    },
+    {
+      "claim_id": "F-eps_diluted-2024Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 0.33 vs filed 0.22"
+    },
+    {
+      "claim_id": "F-eps_diluted-2024Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 0.50 vs filed 0.22"
+    },
+    {
+      "claim_id": "F-eps_diluted-2024Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 0.22 vs 0.3 a year earlier"
+    },
+    {
+      "claim_id": "F-eps_diluted-2024Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 0.22 vs 0.3 a year earlier"
+    },
+    {
+      "claim_id": "F-eps_diluted-2024Q3-sign",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "sign",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "F-eps_diluted-2027Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "F-operating_income-2025FY-sup",
+      "gold": "supported",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "F-operating_income-2025FY-num",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "F-operating_income-2025FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 5500000000.0 vs filed -9169000000"
+    },
+    {
+      "claim_id": "F-operating_income-2025FY-scale",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "company_unresolved"
+    },
+    {
+      "claim_id": "F-operating_income-2026FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "GE-eps_diluted-2026Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 2.20 vs filed 2.2"
+    },
+    {
+      "claim_id": "GE-eps_diluted-2026Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 1.10 vs filed 2.2"
+    },
+    {
+      "claim_id": "GE-eps_diluted-2026Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 1.70 vs filed 2.2"
+    },
+    {
+      "claim_id": "GE-eps_diluted-2026Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 2.2 vs 2.02 a year earlier"
+    },
+    {
+      "claim_id": "GE-eps_diluted-2026Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 2.2 vs 2.02 a year earlier"
+    },
+    {
+      "claim_id": "GE-eps_diluted-2026Q3-sign",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "sign",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "GE-eps_diluted-2027Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "GE-total_liabilities-2026Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 110100000000.0 vs filed 110148000000"
+    },
+    {
+      "claim_id": "GE-total_liabilities-2026Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 99100000000.0 vs filed 110148000000"
+    },
+    {
+      "claim_id": "GE-total_liabilities-2026Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 131600000000.0 vs filed 110148000000"
+    },
+    {
+      "claim_id": "GE-total_liabilities-2026Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 110148000000 vs 104654000000 a year earlier"
+    },
+    {
+      "claim_id": "GE-total_liabilities-2026Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 110148000000 vs 104654000000 a year earlier"
+    },
+    {
+      "claim_id": "GE-total_liabilities-2026Q1-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 110100000.0 vs filed 110148000000"
+    },
+    {
+      "claim_id": "INTC-eps_diluted-2026Q2-sup",
+      "gold": "supported",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "INTC-eps_diluted-2026Q2-num",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "INTC-eps_diluted-2026Q2-per",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "INTC-eps_diluted-2026Q2-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed -2.10 vs filed -2.16"
+    },
+    {
+      "claim_id": "INTC-eps_diluted-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "INTC-revenue-2026Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 13600000000.0 vs filed 13577000000"
+    },
+    {
+      "claim_id": "INTC-revenue-2026Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 20400000000.0 vs filed 13577000000"
+    },
+    {
+      "claim_id": "INTC-revenue-2026Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 11700000000.0 vs filed 13577000000"
+    },
+    {
+      "claim_id": "INTC-revenue-2026Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 13577000000 vs 12667000000 a year earlier"
+    },
+    {
+      "claim_id": "INTC-revenue-2026Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 13577000000 vs 12667000000 a year earlier"
+    },
+    {
+      "claim_id": "INTC-revenue-2026Q1-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 13600000.0 vs filed 13577000000"
+    },
+    {
+      "claim_id": "INTC-revenue-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "LLY-eps_diluted-2024FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 11.71 vs filed 11.71"
+    },
+    {
+      "claim_id": "LLY-eps_diluted-2024FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 17.56 vs filed 11.71"
+    },
+    {
+      "claim_id": "LLY-eps_diluted-2024FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 5.80 vs filed 11.71"
+    },
+    {
+      "claim_id": "LLY-eps_diluted-2024FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 11.71 vs 5.8 a year earlier"
+    },
+    {
+      "claim_id": "LLY-eps_diluted-2024FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 11.71 vs 5.8 a year earlier"
+    },
+    {
+      "claim_id": "LLY-eps_diluted-2024FY-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 11.94 vs filed 11.71"
+    },
+    {
+      "claim_id": "LLY-eps_diluted-2026FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "LLY-revenue-2026Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 24400000000.0 vs filed 24397000000"
+    },
+    {
+      "claim_id": "LLY-revenue-2026Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 12200000000.0 vs filed 24397000000"
+    },
+    {
+      "claim_id": "LLY-revenue-2026Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 11400000000.0 vs filed 24397000000"
+    },
+    {
+      "claim_id": "LLY-revenue-2026Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 24397000000 vs 17600800000 a year earlier"
+    },
+    {
+      "claim_id": "LLY-revenue-2026Q3-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 24400000.0 vs filed 24397000000"
+    },
+    {
+      "claim_id": "LLY-revenue-2027Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "MCD-eps_basic-2026Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 3.33 vs filed 3.33"
+    },
+    {
+      "claim_id": "MCD-eps_basic-2026Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 5.00 vs filed 3.33"
+    },
+    {
+      "claim_id": "MCD-eps_basic-2026Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 2.81 vs filed 3.33"
+    },
+    {
+      "claim_id": "MCD-eps_basic-2026Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 3.33 vs 3.15 a year earlier"
+    },
+    {
+      "claim_id": "MCD-eps_basic-2026Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 3.33 vs 3.15 a year earlier"
+    },
+    {
+      "claim_id": "MCD-eps_basic-2026Q2-eps_swap",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "eps_swap",
+      "error": null,
+      "rationale": "claimed 3.32 vs filed 3.33"
+    },
+    {
+      "claim_id": "MCD-eps_basic-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "MCD-operating_income-2023Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 3100000000.0 vs filed 3104100000"
+    },
+    {
+      "claim_id": "MCD-operating_income-2023Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 3400000000.0 vs filed 3104100000"
+    },
+    {
+      "claim_id": "MCD-operating_income-2023Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 3300000000.0 vs filed 3104100000"
+    },
+    {
+      "claim_id": "MCD-operating_income-2023Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 3104100000 vs 1711800000 a year earlier"
+    },
+    {
+      "claim_id": "MCD-operating_income-2023Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 3104100000 vs 1711800000 a year earlier"
+    },
+    {
+      "claim_id": "MCD-operating_income-2023Q2-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 3200000000.0 vs filed 3104100000"
+    },
+    {
+      "claim_id": "MCD-operating_income-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "PEP-eps_diluted-2024Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 1.48 vs filed 1.48"
+    },
+    {
+      "claim_id": "PEP-eps_diluted-2024Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 2.22 vs filed 1.48"
+    },
+    {
+      "claim_id": "PEP-eps_diluted-2024Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 1.70 vs filed 1.48"
+    },
+    {
+      "claim_id": "PEP-eps_diluted-2024Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 1.48 vs 1.4 a year earlier"
+    },
+    {
+      "claim_id": "PEP-eps_diluted-2024Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 1.48 vs 1.4 a year earlier"
+    },
+    {
+      "claim_id": "PEP-eps_diluted-2024Q1-eps_swap",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "eps_swap",
+      "error": null,
+      "rationale": "claimed 1.49 vs filed 1.48"
+    },
+    {
+      "claim_id": "PEP-eps_diluted-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "PEP-operating_cash_flow-2024Q1-sup",
+      "gold": "supported",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "PEP-operating_cash_flow-2024Q1-num",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "PEP-operating_cash_flow-2024Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 41000000.0 vs filed -1041000000"
+    },
+    {
+      "claim_id": "PEP-operating_cash_flow-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "PFE-eps_basic-2023Q3-num",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "PFE-eps_basic-2023Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 0.79 vs filed -0.42"
+    },
+    {
+      "claim_id": "PFE-eps_basic-2023Q3-small",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "PFE-eps_basic-2026Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "PFE-revenue-2023Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 12700000000.0 vs filed 12734000000"
+    },
+    {
+      "claim_id": "PFE-revenue-2023Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 19100000000.0 vs filed 12734000000"
+    },
+    {
+      "claim_id": "PFE-revenue-2023Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 13300000000.0 vs filed 12734000000"
+    },
+    {
+      "claim_id": "PFE-revenue-2023Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 12734000000 vs 27742000000 a year earlier"
+    },
+    {
+      "claim_id": "PFE-revenue-2023Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 12734000000 vs 27742000000 a year earlier"
+    },
+    {
+      "claim_id": "PFE-revenue-2023Q2-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 13100000000.0 vs filed 12734000000"
+    },
+    {
+      "claim_id": "PG-operating_income-2024Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 4400000000.0 vs filed 4433000000"
+    },
+    {
+      "claim_id": "PG-operating_income-2024Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 4900000000.0 vs filed 4433000000"
+    },
+    {
+      "claim_id": "PG-operating_income-2024Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 5400000000.0 vs filed 4433000000"
+    },
+    {
+      "claim_id": "PG-operating_income-2024Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 4433000000 vs 4785000000 a year earlier"
+    },
+    {
+      "claim_id": "PG-operating_income-2024Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 4433000000 vs 4785000000 a year earlier"
+    },
+    {
+      "claim_id": "PG-operating_income-2024Q2-sign",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "sign",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "PG-operating_income-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "PG-total_assets-2024Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 122500000000.0 vs filed 122531000000"
+    },
+    {
+      "claim_id": "PG-total_assets-2024Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 61300000000.0 vs filed 122531000000"
+    },
+    {
+      "claim_id": "PG-total_assets-2024Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 133100000000.0 vs filed 122531000000"
+    },
+    {
+      "claim_id": "PG-total_assets-2024Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 122531000000 vs 116282000000 a year earlier"
+    },
+    {
+      "claim_id": "PG-total_assets-2024Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 122531000000 vs 116282000000 a year earlier"
+    },
+    {
+      "claim_id": "PG-total_assets-2024Q1-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 122500000.0 vs filed 122531000000"
+    },
+    {
+      "claim_id": "PG-total_assets-2028Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "SLB-net_income-2024Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 1200000000.0 vs filed 1186000000"
+    },
+    {
+      "claim_id": "SLB-net_income-2024Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 948800000.0 vs filed 1186000000"
+    },
+    {
+      "claim_id": "SLB-net_income-2024Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 739000000.0 vs filed 1186000000"
+    },
+    {
+      "claim_id": "SLB-net_income-2024Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 1186000000 vs 1123000000 a year earlier"
+    },
+    {
+      "claim_id": "SLB-net_income-2024Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 1186000000 vs 1123000000 a year earlier"
+    },
+    {
+      "claim_id": "SLB-net_income-2024Q3-sign",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "sign",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "SLB-net_income-2027Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "SLB-operating_income-2023Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 1700000000.0 vs filed 1683000000"
+    },
+    {
+      "claim_id": "SLB-operating_income-2023Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 1300000000.0 vs filed 1683000000"
+    },
+    {
+      "claim_id": "SLB-operating_income-2023Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 1683000000 vs 1400000000 a year earlier"
+    },
+    {
+      "claim_id": "SLB-operating_income-2023Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 1683000000 vs 1400000000 a year earlier"
+    },
+    {
+      "claim_id": "SLB-operating_income-2023Q3-sign",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "sign",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "SLB-operating_income-2024Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "CVX-revenue-2025Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 46100000000.0 vs filed 46101000000"
+    },
+    {
+      "claim_id": "CVX-revenue-2025Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 55300000000.0 vs filed 46101000000"
+    },
+    {
+      "claim_id": "CVX-revenue-2025Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 48800000000.0 vs filed 46101000000"
+    },
+    {
+      "claim_id": "CVX-revenue-2025Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 46101000000 vs 46580000000 a year earlier"
+    },
+    {
+      "claim_id": "CVX-revenue-2025Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 46101000000 vs 46580000000 a year earlier"
+    },
+    {
+      "claim_id": "CVX-revenue-2025Q1-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 46100000.0 vs filed 46101000000"
+    },
+    {
+      "claim_id": "CVX-revenue-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "CVX-total_assets-2025Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 256400000000.0 vs filed 256397000000"
+    },
+    {
+      "claim_id": "CVX-total_assets-2025Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 307700000000.0 vs filed 256397000000"
+    },
+    {
+      "claim_id": "CVX-total_assets-2025Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 329600000000.0 vs filed 256397000000"
+    },
+    {
+      "claim_id": "CVX-total_assets-2025Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 256397000000 vs 261651000000 a year earlier"
+    },
+    {
+      "claim_id": "CVX-total_assets-2025Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 256397000000 vs 261651000000 a year earlier"
+    },
+    {
+      "claim_id": "CVX-total_assets-2025Q1-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 256400000.0 vs filed 256397000000"
+    },
+    {
+      "claim_id": "CVX-total_assets-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "WMT-cash-2024Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 13900000000.0 vs filed 13888000000"
+    },
+    {
+      "claim_id": "WMT-cash-2024Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 12500000000.0 vs filed 13888000000"
+    },
+    {
+      "claim_id": "WMT-cash-2024Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 9400000000.0 vs filed 13888000000"
+    },
+    {
+      "claim_id": "WMT-cash-2024Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 13888000000 vs 13923000000 a year earlier"
+    },
+    {
+      "claim_id": "WMT-cash-2024Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 13888000000 vs 13923000000 a year earlier"
+    },
+    {
+      "claim_id": "WMT-cash-2024Q2-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 13600000000.0 vs filed 13888000000"
+    },
+    {
+      "claim_id": "WMT-cash-2028Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "WMT-eps_basic-2024FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 1.92 vs filed 1.92"
+    },
+    {
+      "claim_id": "WMT-eps_basic-2024FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 2.30 vs filed 1.92"
+    },
+    {
+      "claim_id": "WMT-eps_basic-2024FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 2.42 vs filed 1.92"
+    },
+    {
+      "claim_id": "WMT-eps_basic-2024FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 1.92 vs 4.29 a year earlier"
+    },
+    {
+      "claim_id": "WMT-eps_basic-2024FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 1.92 vs 4.29 a year earlier"
+    },
+    {
+      "claim_id": "WMT-eps_basic-2024FY-eps_swap",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "eps_swap",
+      "error": null,
+      "rationale": "claimed 1.91 vs filed 1.92"
+    },
+    {
+      "claim_id": "WMT-eps_basic-2027FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "JNJ-cash-2025FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 19700000000.0 vs filed 19709000000"
+    },
+    {
+      "claim_id": "JNJ-cash-2025FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 23700000000.0 vs filed 19709000000"
+    },
+    {
+      "claim_id": "JNJ-cash-2025FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 21900000000.0 vs filed 19709000000"
+    },
+    {
+      "claim_id": "JNJ-cash-2025FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 19709000000 vs 24105000000 a year earlier"
+    },
+    {
+      "claim_id": "JNJ-cash-2025FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 19709000000 vs 24105000000 a year earlier"
+    },
+    {
+      "claim_id": "JNJ-cash-2025FY-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 19700000.0 vs filed 19709000000"
+    },
+    {
+      "claim_id": "JNJ-cash-2026FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "JNJ-total_liabilities-2024FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 108600000000.0 vs filed 108614000000"
+    },
+    {
+      "claim_id": "JNJ-total_liabilities-2024FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 86900000000.0 vs filed 108614000000"
+    },
+    {
+      "claim_id": "JNJ-total_liabilities-2024FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 117700000000.0 vs filed 108614000000"
+    },
+    {
+      "claim_id": "JNJ-total_liabilities-2024FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 108614000000 vs 98784000000 a year earlier"
+    },
+    {
+      "claim_id": "JNJ-total_liabilities-2024FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 108614000000 vs 98784000000 a year earlier"
+    },
+    {
+      "claim_id": "JNJ-total_liabilities-2024FY-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 111900000000.0 vs filed 108614000000"
+    },
+    {
+      "claim_id": "JNJ-total_liabilities-2026FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "MRK-total_assets-2023Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 106700000000.0 vs filed 106727000000"
+    },
+    {
+      "claim_id": "MRK-total_assets-2023Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 160100000000.0 vs filed 106727000000"
+    },
+    {
+      "claim_id": "MRK-total_assets-2023Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 117500000000.0 vs filed 106727000000"
+    },
+    {
+      "claim_id": "MRK-total_assets-2023Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 106727000000 vs 107081000000 a year earlier"
+    },
+    {
+      "claim_id": "MRK-total_assets-2023Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 106727000000 vs 107081000000 a year earlier"
+    },
+    {
+      "claim_id": "MRK-total_assets-2023Q3-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 106700000.0 vs filed 106727000000"
+    },
+    {
+      "claim_id": "MRK-total_assets-2026Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "MRK-total_assets-2024Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 112600000000.0 vs filed 112630000000"
+    },
+    {
+      "claim_id": "MRK-total_assets-2024Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 168900000000.0 vs filed 112630000000"
+    },
+    {
+      "claim_id": "MRK-total_assets-2024Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 117500000000.0 vs filed 112630000000"
+    },
+    {
+      "claim_id": "MRK-total_assets-2024Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 112630000000 vs 104469000000 a year earlier"
+    },
+    {
+      "claim_id": "MRK-total_assets-2024Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 112630000000 vs 104469000000 a year earlier"
+    },
+    {
+      "claim_id": "MRK-total_assets-2024Q2-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 112600000.0 vs filed 112630000000"
+    },
+    {
+      "claim_id": "MRK-total_assets-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2024Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 1.03 vs filed 1.03"
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2024Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 0.52 vs filed 1.03"
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2024Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 0.53 vs filed 1.03"
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2024Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 1.03 vs 0.85 a year earlier"
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2024Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 1.03 vs 0.85 a year earlier"
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2024Q2-eps_swap",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "eps_swap",
+      "error": null,
+      "rationale": "claimed 1.04 vs filed 1.03"
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2025Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 0.70 vs filed 0.7"
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2025Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 0.56 vs filed 0.7"
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2025Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 0.48 vs filed 0.7"
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2025Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 0.7 vs 0.94 a year earlier"
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2025Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 0.7 vs 0.94 a year earlier"
+    },
+    {
+      "claim_id": "NKE-eps_diluted-2028Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "AAPL-eps_basic-2023FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 6.16 vs filed 6.16"
+    },
+    {
+      "claim_id": "AAPL-eps_basic-2023FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 3.08 vs filed 6.16"
+    },
+    {
+      "claim_id": "AAPL-eps_basic-2023FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 6.11 vs filed 6.16"
+    },
+    {
+      "claim_id": "AAPL-eps_basic-2023FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 6.16 vs 6.15 a year earlier"
+    },
+    {
+      "claim_id": "AAPL-eps_basic-2023FY-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 6.28 vs filed 6.16"
+    },
+    {
+      "claim_id": "AAPL-eps_basic-2026FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "AAPL-net_income-2026Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 29600000000.0 vs filed 29578000000"
+    },
+    {
+      "claim_id": "AAPL-net_income-2026Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 23700000000.0 vs filed 29578000000"
+    },
+    {
+      "claim_id": "AAPL-net_income-2026Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 23600000000.0 vs filed 29578000000"
+    },
+    {
+      "claim_id": "AAPL-net_income-2026Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 29578000000 vs 24780000000 a year earlier"
+    },
+    {
+      "claim_id": "AAPL-net_income-2026Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 29578000000 vs 24780000000 a year earlier"
+    },
+    {
+      "claim_id": "AAPL-net_income-2026Q2-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 30500000000.0 vs filed 29578000000"
+    },
+    {
+      "claim_id": "AAPL-net_income-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "HD-eps_basic-2023Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 4.66 vs filed 4.66"
+    },
+    {
+      "claim_id": "HD-eps_basic-2023Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 5.59 vs filed 4.66"
+    },
+    {
+      "claim_id": "HD-eps_basic-2023Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 4.79 vs filed 4.66"
+    },
+    {
+      "claim_id": "HD-eps_basic-2023Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 4.66 vs 5.06 a year earlier"
+    },
+    {
+      "claim_id": "HD-eps_basic-2023Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 4.66 vs 5.06 a year earlier"
+    },
+    {
+      "claim_id": "HD-eps_basic-2023Q2-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 4.80 vs filed 4.66"
+    },
+    {
+      "claim_id": "HD-eps_basic-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "HD-total_assets-2023Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 76400000000.0 vs filed 76386000000"
+    },
+    {
+      "claim_id": "HD-total_assets-2023Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 84000000000.0 vs filed 76386000000"
+    },
+    {
+      "claim_id": "HD-total_assets-2023Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 79200000000.0 vs filed 76386000000"
+    },
+    {
+      "claim_id": "HD-total_assets-2023Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 76386000000 vs 76567000000 a year earlier"
+    },
+    {
+      "claim_id": "HD-total_assets-2023Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 76386000000 vs 76567000000 a year earlier"
+    },
+    {
+      "claim_id": "HD-total_assets-2023Q1-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 74100000000.0 vs filed 76386000000"
+    },
+    {
+      "claim_id": "HD-total_assets-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "UNH-net_income-2023Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 5800000000.0 vs filed 5841000000"
+    },
+    {
+      "claim_id": "UNH-net_income-2023Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 6400000000.0 vs filed 5841000000"
+    },
+    {
+      "claim_id": "UNH-net_income-2023Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 2300000000.0 vs filed 5841000000"
+    },
+    {
+      "claim_id": "UNH-net_income-2023Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 5841000000 vs 5262000000 a year earlier"
+    },
+    {
+      "claim_id": "UNH-net_income-2023Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 5841000000 vs 5262000000 a year earlier"
+    },
+    {
+      "claim_id": "UNH-net_income-2023Q3-sign",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "sign",
+      "error": null,
+      "rationale": "extraction_rejected"
+    },
+    {
+      "claim_id": "UNH-net_income-2026Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "UNH-net_income-2026Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 5500000000.0 vs filed 5484000000"
+    },
+    {
+      "claim_id": "UNH-net_income-2026Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 8200000000.0 vs filed 5484000000"
+    },
+    {
+      "claim_id": "UNH-net_income-2026Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 4200000000.0 vs filed 5484000000"
+    },
+    {
+      "claim_id": "UNH-net_income-2026Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 5484000000 vs 3406000000 a year earlier"
+    },
+    {
+      "claim_id": "UNH-net_income-2026Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 5484000000 vs 3406000000 a year earlier"
+    },
+    {
+      "claim_id": "UNH-net_income-2026Q2-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 5500000.0 vs filed 5484000000"
+    },
+    {
+      "claim_id": "UNH-net_income-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "VZ-eps_diluted-2026Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 0.92 vs filed 0.92"
+    },
+    {
+      "claim_id": "VZ-eps_diluted-2026Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 0.46 vs filed 0.92"
+    },
+    {
+      "claim_id": "VZ-eps_diluted-2026Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 1.10 vs filed 0.92"
+    },
+    {
+      "claim_id": "VZ-eps_diluted-2026Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 0.92 vs 1.18 a year earlier"
+    },
+    {
+      "claim_id": "VZ-eps_diluted-2026Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 0.92 vs 1.18 a year earlier"
+    },
+    {
+      "claim_id": "VZ-eps_diluted-2026Q2-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 0.90 vs filed 0.92"
+    },
+    {
+      "claim_id": "VZ-eps_diluted-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "VZ-total_assets-2024Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 380200000000.0 vs filed 380158000000"
+    },
+    {
+      "claim_id": "VZ-total_assets-2024Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 418200000000.0 vs filed 380158000000"
+    },
+    {
+      "claim_id": "VZ-total_assets-2024Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 377700000000.0 vs filed 380158000000"
+    },
+    {
+      "claim_id": "VZ-total_assets-2024Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 380158000000 vs 377716000000 a year earlier"
+    },
+    {
+      "claim_id": "VZ-total_assets-2024Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 380158000000 vs 377716000000 a year earlier"
+    },
+    {
+      "claim_id": "VZ-total_assets-2024Q1-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 391600000000.0 vs filed 380158000000"
+    },
+    {
+      "claim_id": "VZ-total_assets-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "T-eps_diluted-2023Q1-sup",
+      "gold": "supported",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "company_unresolved"
+    },
+    {
+      "claim_id": "T-eps_diluted-2023Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 0.28 vs filed 0.57"
+    },
+    {
+      "claim_id": "T-eps_diluted-2023Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 0.61 vs filed 0.57"
+    },
+    {
+      "claim_id": "T-eps_diluted-2023Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 0.57 vs 0.65 a year earlier"
+    },
+    {
+      "claim_id": "T-eps_diluted-2023Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 0.57 vs 0.65 a year earlier"
+    },
+    {
+      "claim_id": "T-eps_diluted-2023Q1-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 0.55 vs filed 0.57"
+    },
+    {
+      "claim_id": "T-eps_diluted-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "T-net_income-2026Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 891000000.0 vs filed 891000000"
+    },
+    {
+      "claim_id": "T-net_income-2026Q3-num",
+      "gold": "refuted",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "company_unresolved"
+    },
+    {
+      "claim_id": "T-net_income-2026Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 3500000000.0 vs filed 891000000"
+    },
+    {
+      "claim_id": "T-net_income-2026Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 891000000 vs 9314000000 a year earlier"
+    },
+    {
+      "claim_id": "T-net_income-2026Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 891000000 vs 9314000000 a year earlier"
+    },
+    {
+      "claim_id": "T-net_income-2026Q3-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 864300000.0 vs filed 891000000"
+    },
+    {
+      "claim_id": "T-net_income-2027Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "company_unresolved"
+    },
+    {
+      "claim_id": "HON-net_income-2024Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 1400000000.0 vs filed 1413000000"
+    },
+    {
+      "claim_id": "HON-net_income-2024Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 1600000000.0 vs filed 1413000000"
+    },
+    {
+      "claim_id": "HON-net_income-2024Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 1500000000.0 vs filed 1413000000"
+    },
+    {
+      "claim_id": "HON-net_income-2024Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 1413000000 vs 1514000000 a year earlier"
+    },
+    {
+      "claim_id": "HON-net_income-2024Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 1413000000 vs 1514000000 a year earlier"
+    },
+    {
+      "claim_id": "HON-net_income-2024Q3-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 1500000000.0 vs filed 1413000000"
+    },
+    {
+      "claim_id": "HON-net_income-2027Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "HON-operating_cash_flow-2024FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 6100000000.0 vs filed 6097000000"
+    },
+    {
+      "claim_id": "HON-operating_cash_flow-2024FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 6700000000.0 vs filed 6097000000"
+    },
+    {
+      "claim_id": "HON-operating_cash_flow-2024FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 5300000000.0 vs filed 6097000000"
+    },
+    {
+      "claim_id": "HON-operating_cash_flow-2024FY-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 6100000.0 vs filed 6097000000"
+    },
+    {
+      "claim_id": "HON-operating_cash_flow-2026FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "MSFT-operating_income-2026FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 155200000000.0 vs filed 155237000000"
+    },
+    {
+      "claim_id": "MSFT-operating_income-2026FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 232900000000.0 vs filed 155237000000"
+    },
+    {
+      "claim_id": "MSFT-operating_income-2026FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 128500000000.0 vs filed 155237000000"
+    },
+    {
+      "claim_id": "MSFT-operating_income-2026FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 155237000000 vs 128528000000 a year earlier"
+    },
+    {
+      "claim_id": "MSFT-operating_income-2026FY-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 152100000000.0 vs filed 155237000000"
+    },
+    {
+      "claim_id": "MSFT-operating_income-2027FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "MSFT-total_assets-2025FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 619000000000.0 vs filed 619003000000"
+    },
+    {
+      "claim_id": "MSFT-total_assets-2025FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 495200000000.0 vs filed 619003000000"
+    },
+    {
+      "claim_id": "MSFT-total_assets-2025FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 512200000000.0 vs filed 619003000000"
+    },
+    {
+      "claim_id": "MSFT-total_assets-2025FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 619003000000 vs 512163000000 a year earlier"
+    },
+    {
+      "claim_id": "MSFT-total_assets-2025FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 619003000000 vs 512163000000 a year earlier"
+    },
+    {
+      "claim_id": "MSFT-total_assets-2025FY-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 619000000.0 vs filed 619003000000"
+    },
+    {
+      "claim_id": "MSFT-total_assets-2027FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "SBUX-eps_basic-2024Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 0.68 vs filed 0.68"
+    },
+    {
+      "claim_id": "SBUX-eps_basic-2024Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 0.75 vs filed 0.68"
+    },
+    {
+      "claim_id": "SBUX-eps_basic-2024Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 0.45 vs filed 0.68"
+    },
+    {
+      "claim_id": "SBUX-eps_basic-2024Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 0.68 vs 0.79 a year earlier"
+    },
+    {
+      "claim_id": "SBUX-eps_basic-2024Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 0.68 vs 0.79 a year earlier"
+    },
+    {
+      "claim_id": "SBUX-eps_basic-2024Q2-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 0.67 vs filed 0.68"
+    },
+    {
+      "claim_id": "SBUX-eps_basic-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "SBUX-revenue-2024Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 9100000000.0 vs filed 9113900000"
+    },
+    {
+      "claim_id": "SBUX-revenue-2024Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 4600000000.0 vs filed 9113900000"
+    },
+    {
+      "claim_id": "SBUX-revenue-2024Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 9113900000 vs 9168300000 a year earlier"
+    },
+    {
+      "claim_id": "SBUX-revenue-2024Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 9113900000 vs 9168300000 a year earlier"
+    },
+    {
+      "claim_id": "SBUX-revenue-2024Q3-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 8800000000.0 vs filed 9113900000"
+    },
+    {
+      "claim_id": "SBUX-revenue-2027Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "CSCO-eps_diluted-2025Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 0.61 vs filed 0.61"
+    },
+    {
+      "claim_id": "CSCO-eps_diluted-2025Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 0.67 vs filed 0.61"
+    },
+    {
+      "claim_id": "CSCO-eps_diluted-2025Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 0.65 vs filed 0.61"
+    },
+    {
+      "claim_id": "CSCO-eps_diluted-2025Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 0.61 vs 0.65 a year earlier"
+    },
+    {
+      "claim_id": "CSCO-eps_diluted-2025Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 0.61 vs 0.65 a year earlier"
+    },
+    {
+      "claim_id": "CSCO-eps_diluted-2025Q2-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 0.60 vs filed 0.61"
+    },
+    {
+      "claim_id": "CSCO-eps_diluted-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "CSCO-total_liabilities-2026FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 79400000000.0 vs filed 79352000000"
+    },
+    {
+      "claim_id": "CSCO-total_liabilities-2026FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 39700000000.0 vs filed 79352000000"
+    },
+    {
+      "claim_id": "CSCO-total_liabilities-2026FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 75400000000.0 vs filed 79352000000"
+    },
+    {
+      "claim_id": "CSCO-total_liabilities-2026FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 79352000000 vs 75448000000 a year earlier"
+    },
+    {
+      "claim_id": "CSCO-total_liabilities-2026FY-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 79400000.0 vs filed 79352000000"
+    },
+    {
+      "claim_id": "CSCO-total_liabilities-2027FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "COST-total_assets-2025Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 75500000000.0 vs filed 75482000000"
+    },
+    {
+      "claim_id": "COST-total_assets-2025Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 67900000000.0 vs filed 75482000000"
+    },
+    {
+      "claim_id": "COST-total_assets-2025Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 67900000000.0 vs filed 75482000000"
+    },
+    {
+      "claim_id": "COST-total_assets-2025Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 75482000000 vs 67911000000 a year earlier"
+    },
+    {
+      "claim_id": "COST-total_assets-2025Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 75482000000 vs 67911000000 a year earlier"
+    },
+    {
+      "claim_id": "COST-total_assets-2025Q3-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 75500000.0 vs filed 75482000000"
+    },
+    {
+      "claim_id": "COST-total_assets-2027Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "COST-total_liabilities-2024Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 47600000000.0 vs filed 47576000000"
+    },
+    {
+      "claim_id": "COST-total_liabilities-2024Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 71400000000.0 vs filed 47576000000"
+    },
+    {
+      "claim_id": "COST-total_liabilities-2024Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 52500000000.0 vs filed 47576000000"
+    },
+    {
+      "claim_id": "COST-total_liabilities-2024Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 47576000000 vs 44551000000 a year earlier"
+    },
+    {
+      "claim_id": "COST-total_liabilities-2024Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 47576000000 vs 44551000000 a year earlier"
+    },
+    {
+      "claim_id": "COST-total_liabilities-2024Q1-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 47600000.0 vs filed 47576000000"
+    },
+    {
+      "claim_id": "COST-total_liabilities-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "LMT-cash-2023Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 3700000000.0 vs filed 3673000000"
+    },
+    {
+      "claim_id": "LMT-cash-2023Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 4400000000.0 vs filed 3673000000"
+    },
+    {
+      "claim_id": "LMT-cash-2023Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 3800000000.0 vs filed 3673000000"
+    },
+    {
+      "claim_id": "LMT-cash-2023Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 3673000000 vs 1775000000 a year earlier"
+    },
+    {
+      "claim_id": "LMT-cash-2023Q2-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 3600000000.0 vs filed 3673000000"
+    },
+    {
+      "claim_id": "LMT-cash-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "LMT-total_liabilities-2023Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 47700000000.0 vs filed 47738000000"
+    },
+    {
+      "claim_id": "LMT-total_liabilities-2023Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 38200000000.0 vs filed 47738000000"
+    },
+    {
+      "claim_id": "LMT-total_liabilities-2023Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 53700000000.0 vs filed 47738000000"
+    },
+    {
+      "claim_id": "LMT-total_liabilities-2023Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 47738000000 vs 40326000000 a year earlier"
+    },
+    {
+      "claim_id": "LMT-total_liabilities-2023Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 47738000000 vs 40326000000 a year earlier"
+    },
+    {
+      "claim_id": "LMT-total_liabilities-2023Q2-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 48700000000.0 vs filed 47738000000"
+    },
+    {
+      "claim_id": "LMT-total_liabilities-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "AMZN-cash-2025FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 86800000000.0 vs filed 86810000000"
+    },
+    {
+      "claim_id": "AMZN-cash-2025FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 69400000000.0 vs filed 86810000000"
+    },
+    {
+      "claim_id": "AMZN-cash-2025FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 78800000000.0 vs filed 86810000000"
+    },
+    {
+      "claim_id": "AMZN-cash-2025FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 86810000000 vs 78779000000 a year earlier"
+    },
+    {
+      "claim_id": "AMZN-cash-2025FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 86810000000 vs 78779000000 a year earlier"
+    },
+    {
+      "claim_id": "AMZN-cash-2025FY-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 88500000000.0 vs filed 86810000000"
+    },
+    {
+      "claim_id": "AMZN-cash-2026FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "AMZN-total_assets-2024Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 584600000000.0 vs filed 584626000000"
+    },
+    {
+      "claim_id": "AMZN-total_assets-2024Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 701600000000.0 vs filed 584626000000"
+    },
+    {
+      "claim_id": "AMZN-total_assets-2024Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 1243400000000.0 vs filed 584626000000"
+    },
+    {
+      "claim_id": "AMZN-total_assets-2024Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 584626000000 vs 486883000000 a year earlier"
+    },
+    {
+      "claim_id": "AMZN-total_assets-2024Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 584626000000 vs 486883000000 a year earlier"
+    },
+    {
+      "claim_id": "AMZN-total_assets-2024Q3-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 596300000000.0 vs filed 584626000000"
+    },
+    {
+      "claim_id": "AMZN-total_assets-2027Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "NVDA-eps_basic-2027Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 2.40 vs filed 2.4"
+    },
+    {
+      "claim_id": "NVDA-eps_basic-2027Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 1.92 vs filed 2.4"
+    },
+    {
+      "claim_id": "NVDA-eps_basic-2027Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 6.04 vs filed 2.4"
+    },
+    {
+      "claim_id": "NVDA-eps_basic-2027Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 2.4 vs 0.77 a year earlier"
+    },
+    {
+      "claim_id": "NVDA-eps_basic-2027Q1-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 2.33 vs filed 2.4"
+    },
+    {
+      "claim_id": "NVDA-eps_basic-2028Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "NVDA-operating_income-2027Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 63700000000.0 vs filed 63734000000"
+    },
+    {
+      "claim_id": "NVDA-operating_income-2027Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 76500000000.0 vs filed 63734000000"
+    },
+    {
+      "claim_id": "NVDA-operating_income-2027Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 6800000000.0 vs filed 63734000000"
+    },
+    {
+      "claim_id": "NVDA-operating_income-2027Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 63734000000 vs 28440000000 a year earlier"
+    },
+    {
+      "claim_id": "NVDA-operating_income-2027Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 63734000000 vs 28440000000 a year earlier"
+    },
+    {
+      "claim_id": "NVDA-operating_income-2027Q2-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 63700000.0 vs filed 63734000000"
+    },
+    {
+      "claim_id": "NVDA-operating_income-2028Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "NFLX-net_income-2025FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 11000000000.0 vs filed 10981201000"
+    },
+    {
+      "claim_id": "NFLX-net_income-2025FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 8800000000.0 vs filed 10981201000"
+    },
+    {
+      "claim_id": "NFLX-net_income-2025FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 8700000000.0 vs filed 10981201000"
+    },
+    {
+      "claim_id": "NFLX-net_income-2025FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 10981201000 vs 8711631000 a year earlier"
+    },
+    {
+      "claim_id": "NFLX-net_income-2025FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 10981201000 vs 8711631000 a year earlier"
+    },
+    {
+      "claim_id": "NFLX-net_income-2025FY-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 11000000.0 vs filed 10981201000"
+    },
+    {
+      "claim_id": "NFLX-net_income-2026FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "NFLX-operating_income-2026Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 4000000000.0 vs filed 3956997000"
+    },
+    {
+      "claim_id": "NFLX-operating_income-2026Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 2000000000.0 vs filed 3956997000"
+    },
+    {
+      "claim_id": "NFLX-operating_income-2026Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 3300000000.0 vs filed 3956997000"
+    },
+    {
+      "claim_id": "NFLX-operating_income-2026Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 3956997000 vs 3346999000 a year earlier"
+    },
+    {
+      "claim_id": "NFLX-operating_income-2026Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 3956997000 vs 3346999000 a year earlier"
+    },
+    {
+      "claim_id": "NFLX-operating_income-2026Q1-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 4000000.0 vs filed 3956997000"
+    },
+    {
+      "claim_id": "NFLX-operating_income-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "UPS-cash-2023FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 3200000000.0 vs filed 3206000000"
+    },
+    {
+      "claim_id": "UPS-cash-2023FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 2600000000.0 vs filed 3206000000"
+    },
+    {
+      "claim_id": "UPS-cash-2023FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 5900000000.0 vs filed 3206000000"
+    },
+    {
+      "claim_id": "UPS-cash-2023FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 3206000000 vs 5602000000 a year earlier"
+    },
+    {
+      "claim_id": "UPS-cash-2023FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 3206000000 vs 5602000000 a year earlier"
+    },
+    {
+      "claim_id": "UPS-cash-2023FY-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 3200000.0 vs filed 3206000000"
+    },
+    {
+      "claim_id": "UPS-cash-2026FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "UPS-net_income-2023FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 6700000000.0 vs filed 6708000000"
+    },
+    {
+      "claim_id": "UPS-net_income-2023FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 10100000000.0 vs filed 6708000000"
+    },
+    {
+      "claim_id": "UPS-net_income-2023FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 5600000000.0 vs filed 6708000000"
+    },
+    {
+      "claim_id": "UPS-net_income-2023FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 6708000000 vs 11548000000 a year earlier"
+    },
+    {
+      "claim_id": "UPS-net_income-2023FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 6708000000 vs 11548000000 a year earlier"
+    },
+    {
+      "claim_id": "UPS-net_income-2023FY-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 6500000000.0 vs filed 6708000000"
+    },
+    {
+      "claim_id": "UPS-net_income-2026FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "CRM-eps_diluted-2024FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 4.20 vs filed 4.2"
+    },
+    {
+      "claim_id": "CRM-eps_diluted-2024FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 2.10 vs filed 4.2"
+    },
+    {
+      "claim_id": "CRM-eps_diluted-2024FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 7.80 vs filed 4.2"
+    },
+    {
+      "claim_id": "CRM-eps_diluted-2024FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 4.2 vs 0.21 a year earlier"
+    },
+    {
+      "claim_id": "CRM-eps_diluted-2024FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 4.2 vs 0.21 a year earlier"
+    },
+    {
+      "claim_id": "CRM-eps_diluted-2024FY-sign",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "sign",
+      "error": null,
+      "rationale": "claimed -4.20 vs filed 4.2"
+    },
+    {
+      "claim_id": "CRM-eps_diluted-2026FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "CRM-total_assets-2023Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 91900000000.0 vs filed 91884000000"
+    },
+    {
+      "claim_id": "CRM-total_assets-2023Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 45900000000.0 vs filed 91884000000"
+    },
+    {
+      "claim_id": "CRM-total_assets-2023Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 91400000000.0 vs filed 91884000000"
+    },
+    {
+      "claim_id": "CRM-total_assets-2023Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 91884000000 vs 87436000000 a year earlier"
+    },
+    {
+      "claim_id": "CRM-total_assets-2023Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 91884000000 vs 87436000000 a year earlier"
+    },
+    {
+      "claim_id": "CRM-total_assets-2023Q3-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 93700000000.0 vs filed 91884000000"
+    },
+    {
+      "claim_id": "CRM-total_assets-2027Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "COP-eps_basic-2026Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 1.78 vs filed 1.78"
+    },
+    {
+      "claim_id": "COP-eps_basic-2026Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 1.42 vs filed 1.78"
+    },
+    {
+      "claim_id": "COP-eps_basic-2026Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 2.23 vs filed 1.78"
+    },
+    {
+      "claim_id": "COP-eps_basic-2026Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 1.78 vs 2.23 a year earlier"
+    },
+    {
+      "claim_id": "COP-eps_basic-2026Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 1.78 vs 2.23 a year earlier"
+    },
+    {
+      "claim_id": "COP-eps_basic-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "COP-total_assets-2024Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 96700000000.0 vs filed 96699000000"
+    },
+    {
+      "claim_id": "COP-total_assets-2024Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 106400000000.0 vs filed 96699000000"
+    },
+    {
+      "claim_id": "COP-total_assets-2024Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 93700000000.0 vs filed 96699000000"
+    },
+    {
+      "claim_id": "COP-total_assets-2024Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 96699000000 vs 93651000000 a year earlier"
+    },
+    {
+      "claim_id": "COP-total_assets-2024Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 96699000000 vs 93651000000 a year earlier"
+    },
+    {
+      "claim_id": "COP-total_assets-2024Q3-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 94800000000.0 vs filed 96699000000"
+    },
+    {
+      "claim_id": "COP-total_assets-2026Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "TSLA-cash-2024Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 14600000000.0 vs filed 14635000000"
+    },
+    {
+      "claim_id": "TSLA-cash-2024Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 11700000000.0 vs filed 14635000000"
+    },
+    {
+      "claim_id": "TSLA-cash-2024Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 15200000000.0 vs filed 14635000000"
+    },
+    {
+      "claim_id": "TSLA-cash-2024Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 14635000000 vs 15296000000 a year earlier"
+    },
+    {
+      "claim_id": "TSLA-cash-2024Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 14635000000 vs 15296000000 a year earlier"
+    },
+    {
+      "claim_id": "TSLA-cash-2024Q2-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 14600000.0 vs filed 14635000000"
+    },
+    {
+      "claim_id": "TSLA-cash-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "TSLA-rnd_expense-2025FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 6400000000.0 vs filed 6411000000"
+    },
+    {
+      "claim_id": "TSLA-rnd_expense-2025FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 9600000000.0 vs filed 6411000000"
+    },
+    {
+      "claim_id": "TSLA-rnd_expense-2025FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 4000000000.0 vs filed 6411000000"
+    },
+    {
+      "claim_id": "TSLA-rnd_expense-2025FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 6411000000 vs 4540000000 a year earlier"
+    },
+    {
+      "claim_id": "TSLA-rnd_expense-2025FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 6411000000 vs 4540000000 a year earlier"
+    },
+    {
+      "claim_id": "TSLA-rnd_expense-2025FY-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 6500000000.0 vs filed 6411000000"
+    },
+    {
+      "claim_id": "TSLA-rnd_expense-2026FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "META-eps_basic-2026Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 10.57 vs filed 10.57"
+    },
+    {
+      "claim_id": "META-eps_basic-2026Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 5.28 vs filed 10.57"
+    },
+    {
+      "claim_id": "META-eps_basic-2026Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 4.86 vs filed 10.57"
+    },
+    {
+      "claim_id": "META-eps_basic-2026Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 10.57 vs 6.59 a year earlier"
+    },
+    {
+      "claim_id": "META-eps_basic-2026Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 10.57 vs 6.59 a year earlier"
+    },
+    {
+      "claim_id": "META-eps_basic-2026Q1-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 10.36 vs filed 10.57"
+    },
+    {
+      "claim_id": "META-eps_basic-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "META-rnd_expense-2023FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 38500000000.0 vs filed 38483000000"
+    },
+    {
+      "claim_id": "META-rnd_expense-2023FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 34600000000.0 vs filed 38483000000"
+    },
+    {
+      "claim_id": "META-rnd_expense-2023FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 57400000000.0 vs filed 38483000000"
+    },
+    {
+      "claim_id": "META-rnd_expense-2023FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 38483000000 vs 35338000000 a year earlier"
+    },
+    {
+      "claim_id": "META-rnd_expense-2023FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 38483000000 vs 35338000000 a year earlier"
+    },
+    {
+      "claim_id": "META-rnd_expense-2023FY-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 37700000000.0 vs filed 38483000000"
+    },
+    {
+      "claim_id": "META-rnd_expense-2026FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "ORCL-eps_diluted-2024FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 3.71 vs filed 3.71"
+    },
+    {
+      "claim_id": "ORCL-eps_diluted-2024FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 4.08 vs filed 3.71"
+    },
+    {
+      "claim_id": "ORCL-eps_diluted-2024FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 5.83 vs filed 3.71"
+    },
+    {
+      "claim_id": "ORCL-eps_diluted-2024FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 3.71 vs 3.07 a year earlier"
+    },
+    {
+      "claim_id": "ORCL-eps_diluted-2024FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 3.71 vs 3.07 a year earlier"
+    },
+    {
+      "claim_id": "ORCL-eps_diluted-2024FY-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 3.78 vs filed 3.71"
+    },
+    {
+      "claim_id": "ORCL-eps_diluted-2027FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "ORCL-rnd_expense-2025Q2-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 2500000000.0 vs filed 2471000000"
+    },
+    {
+      "claim_id": "ORCL-rnd_expense-2025Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 2200000000.0 vs filed 2471000000"
+    },
+    {
+      "claim_id": "ORCL-rnd_expense-2025Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 2600000000.0 vs filed 2471000000"
+    },
+    {
+      "claim_id": "ORCL-rnd_expense-2025Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 2471000000 vs 2226000000 a year earlier"
+    },
+    {
+      "claim_id": "ORCL-rnd_expense-2025Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 2471000000 vs 2226000000 a year earlier"
+    },
+    {
+      "claim_id": "ORCL-rnd_expense-2025Q2-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 2500000.0 vs filed 2471000000"
+    },
+    {
+      "claim_id": "ORCL-rnd_expense-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "ABBV-eps_basic-2025FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 2.37 vs filed 2.37"
+    },
+    {
+      "claim_id": "ABBV-eps_basic-2025FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 2.84 vs filed 2.37"
+    },
+    {
+      "claim_id": "ABBV-eps_basic-2025FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 2.40 vs filed 2.37"
+    },
+    {
+      "claim_id": "ABBV-eps_basic-2025FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 2.37 vs 2.4 a year earlier"
+    },
+    {
+      "claim_id": "ABBV-eps_basic-2025FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 2.37 vs 2.4 a year earlier"
+    },
+    {
+      "claim_id": "ABBV-eps_basic-2025FY-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 2.30 vs filed 2.37"
+    },
+    {
+      "claim_id": "ABBV-eps_basic-2026FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "ABBV-eps_diluted-2024Q1-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 0.77 vs filed 0.77"
+    },
+    {
+      "claim_id": "ABBV-eps_diluted-2024Q1-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 0.85 vs filed 0.77"
+    },
+    {
+      "claim_id": "ABBV-eps_diluted-2024Q1-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 0.72 vs filed 0.77"
+    },
+    {
+      "claim_id": "ABBV-eps_diluted-2024Q1-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 0.77 vs 0.13 a year earlier"
+    },
+    {
+      "claim_id": "ABBV-eps_diluted-2024Q1-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 0.77 vs 0.13 a year earlier"
+    },
+    {
+      "claim_id": "ABBV-eps_diluted-2024Q1-sign",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "sign",
+      "error": null,
+      "rationale": "claimed -0.77 vs filed 0.77"
+    },
+    {
+      "claim_id": "ABBV-eps_diluted-2027Q1-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "GOOGL-eps_basic-2026Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 2.14 vs filed 2.14"
+    },
+    {
+      "claim_id": "GOOGL-eps_basic-2026Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 2.35 vs filed 2.14"
+    },
+    {
+      "claim_id": "GOOGL-eps_basic-2026Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 1.56 vs filed 2.14"
+    },
+    {
+      "claim_id": "GOOGL-eps_basic-2026Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 2.14 vs 2.89 a year earlier"
+    },
+    {
+      "claim_id": "GOOGL-eps_basic-2026Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 2.14 vs 2.89 a year earlier"
+    },
+    {
+      "claim_id": "GOOGL-eps_basic-2026Q3-small",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "small",
+      "error": null,
+      "rationale": "claimed 2.18 vs filed 2.14"
+    },
+    {
+      "claim_id": "GOOGL-eps_basic-2027Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "GOOGL-total_liabilities-2023Q3-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 123500000000.0 vs filed 123509000000"
+    },
+    {
+      "claim_id": "GOOGL-total_liabilities-2023Q3-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 135900000000.0 vs filed 123509000000"
+    },
+    {
+      "claim_id": "GOOGL-total_liabilities-2023Q3-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 116100000000.0 vs filed 123509000000"
+    },
+    {
+      "claim_id": "GOOGL-total_liabilities-2023Q3-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 123509000000 vs 104629000000 a year earlier"
+    },
+    {
+      "claim_id": "GOOGL-total_liabilities-2023Q3-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 123509000000 vs 104629000000 a year earlier"
+    },
+    {
+      "claim_id": "GOOGL-total_liabilities-2023Q3-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 123500000.0 vs filed 123509000000"
+    },
+    {
+      "claim_id": "GOOGL-total_liabilities-2027Q3-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "DIS-cash-2025FY-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed 5700000000.0 vs filed 5695000000"
+    },
+    {
+      "claim_id": "DIS-cash-2025FY-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 5100000000.0 vs filed 5695000000"
+    },
+    {
+      "claim_id": "DIS-cash-2025FY-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 6000000000.0 vs filed 5695000000"
+    },
+    {
+      "claim_id": "DIS-cash-2025FY-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed up: filed 5695000000 vs 6002000000 a year earlier"
+    },
+    {
+      "claim_id": "DIS-cash-2025FY-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed down: filed 5695000000 vs 6002000000 a year earlier"
+    },
+    {
+      "claim_id": "DIS-cash-2025FY-scale",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "scale",
+      "error": null,
+      "rationale": "claimed 5700000.0 vs filed 5695000000"
+    },
+    {
+      "claim_id": "DIS-cash-2026FY-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    },
+    {
+      "claim_id": "DIS-revenue-2024Q2-num",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "number",
+      "error": null,
+      "rationale": "claimed 19900000000.0 vs filed 22083000000"
+    },
+    {
+      "claim_id": "DIS-revenue-2024Q2-per",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "period",
+      "error": null,
+      "rationale": "claimed 25200000000.0 vs filed 22083000000"
+    },
+    {
+      "claim_id": "DIS-revenue-2024Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 22083000000 vs 21815000000 a year earlier"
+    },
+    {
+      "claim_id": "DIS-revenue-2024Q2-dir-ref",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "direction",
+      "error": null,
+      "rationale": "claimed down: filed 22083000000 vs 21815000000 a year earlier"
+    },
+    {
+      "claim_id": "DIS-revenue-2027Q2-nei",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "unreported_period",
+      "error": null,
+      "rationale": "no_fact"
+    }
+  ],
+  "config": {
+    "verifier": "filingcheck",
+    "llm_provider": "anthropic",
+    "llm_model": "claude-haiku-5-5",
+    "testset": "data/testsets/paraphrase/seed42_limit2_asof2026-11-03_para_sonnet.jsonl",
+    "testset_sha256": "2498027438ef8c48df4b8895102217fa74e4e74444f920acc6c21f39d7b9f142",
+    "sample": null,
+    "seed": 42,
+    "cutoff": "2026-06-30",
+    "as_of": "2026-11-03",
+    "git_hash": "b67bdcf8da0ea53c998b18ceae4014249c19a16a-dirty"
+  }
+}

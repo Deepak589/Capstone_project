@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
+import math
 import random
 import subprocess
 import sys
@@ -18,11 +20,19 @@ from filingcheck.adapters.sec.endpoints import companyfacts_url, submissions_url
 from filingcheck.adapters.sec.fact_source import SecFactSource
 from filingcheck.application.build_test_set import build_test_set
 from filingcheck.application.ingest import ingest, load_tickers
-from filingcheck.bootstrap import build_sec_fetcher, default_llm_factory, default_verifier_factory
+from filingcheck.application.paraphrase import PARAPHRASE_SYSTEM, paraphrase_claims
+from filingcheck.bootstrap import (
+    build_cache,
+    build_llm,
+    build_sec_fetcher,
+    build_tracer,
+    default_llm_factory,
+    default_verifier_factory,
+)
 from filingcheck.config import Settings
 from filingcheck.domain.errors import ConfigurationError
 from filingcheck.domain.models import Company, Fact, LabelledClaim
-from filingcheck.domain.ports import FactRepository, JsonFetcher, Verifier
+from filingcheck.domain.ports import FactRepository, JsonFetcher, LLMPort, Verifier
 from filingcheck.eval.runner import run_eval, save_result
 from filingcheck.observability import configure_logging
 
@@ -128,11 +138,62 @@ def _eval(args: argparse.Namespace, settings: Settings, verifier: Verifier) -> i
         "sample": args.sample,
         "seed": args.seed,
         "cutoff": cutoff.isoformat() if cutoff else None,
+        "as_of": args.as_of.isoformat() if args.as_of else None,
         "git_hash": _git_hash(),
     }
     path = save_result(result, args.results_dir, args.name or verifier.name, today=date.today())
     summary = {k: v for k, v in result.items() if k != "predictions"}
     print(json.dumps({"result_file": str(path), **summary}, indent=2, default=str))
+    return 0
+
+
+def _paraphrase(args: argparse.Namespace, settings: Settings, llm: LLMPort) -> int:
+    """Write the paraphrased set, a manifest (hashes, model, rejects) and a 10% hand-check CSV.
+    Never overwrites: a paraphrase set is frozen once written, like the template set."""
+    raw = args.testset.read_bytes()
+    claims = [LabelledClaim.model_validate_json(line) for line in raw.decode().splitlines() if line]
+    kept, rejected = paraphrase_claims(claims, llm, seed=args.seed)
+    with args.out.open("x") as f:
+        for c in kept:
+            f.write(c.model_dump_json() + "\n")
+
+    originals = {c.claim.id: c.claim.text for c in claims}
+    sample = random.Random(args.seed).sample(kept, math.ceil(len(kept) / 10))
+    with args.out.with_suffix(".handcheck.csv").open("x", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "label", "perturbation", "original", "paraphrase", "label_still_correct"])
+        for c in sorted(sample, key=lambda c: c.claim.id):
+            w.writerow(
+                [
+                    c.claim.id,
+                    c.label.value,
+                    c.perturbation or "true",
+                    originals[c.claim.id],
+                    c.claim.text,
+                    "",
+                ]
+            )
+
+    manifest = {
+        "source": str(args.testset),
+        "source_sha256": hashlib.sha256(raw).hexdigest(),
+        "out": str(args.out),
+        "out_sha256": hashlib.sha256(args.out.read_bytes()).hexdigest(),
+        "llm_provider": settings.llm_provider,
+        "llm_model": settings.llm_model,
+        "prompt_sha256": hashlib.sha256(PARAPHRASE_SYSTEM.encode()).hexdigest(),
+        "seed": args.seed,
+        "git_hash": _git_hash(),
+        "n_source": len(claims),
+        "n_kept": len(kept),
+        "kept_by_label": dict(Counter(c.label.value for c in kept)),
+        "kept_by_perturbation": dict(Counter(c.perturbation or "true" for c in kept)),
+        "rejected_by_reason": dict(Counter(r["reason"] for r in rejected)),
+        "rejected": rejected,
+    }
+    args.out.with_suffix(".manifest.json").write_text(json.dumps(manifest, indent=2))
+    summary = {k: v for k, v in manifest.items() if k != "rejected"}
+    print(json.dumps(summary, indent=2))
     return 0
 
 
@@ -142,8 +203,10 @@ def main(
     fetcher: JsonFetcher | None = None,
     repo: FactRepository | None = None,
     verifier: Verifier | None = None,
+    llm: LLMPort | None = None,
 ) -> int:
-    """`fetcher`, `repo` and `verifier` are test injection points; the CLI leaves them unset."""
+    """`fetcher`, `repo`, `verifier` and `llm` are test injection points; the CLI leaves them
+    unset."""
     parser = argparse.ArgumentParser(prog="filingcheck")
     parser.add_argument(
         "--version", action="version", version=f"filingcheck {version('filingcheck')}"
@@ -187,6 +250,20 @@ def main(
     ev.add_argument(
         "--sonnet", action="store_true", help="use Claude Sonnet 5.5 instead of the default model"
     )
+    ev.add_argument(
+        "--as-of",
+        type=date.fromisoformat,
+        default=None,
+        help="YYYY-MM-DD; facts filed after this are invisible (required for filingcheck: use "
+        "the test set's snapshot date)",
+    )
+    para = sub.add_parser("paraphrase", help="rewrite a test set in news style (paid LLM)")
+    para.add_argument("--testset", type=Path, required=True)
+    para.add_argument("--out", type=Path, required=True)
+    para.add_argument("--seed", type=int, default=42)
+    para.add_argument(
+        "--sonnet", action="store_true", help="use Claude Sonnet 5.5 instead of the default model"
+    )
     args = parser.parse_args(argv)
 
     settings = Settings()
@@ -196,11 +273,21 @@ def main(
     elif args.command == "eval":
         if args.sonnet:
             settings = settings.model_copy(update={"llm_model": "claude-sonnet-5-5"})
+        if args.verifier == "filingcheck" and args.as_of is None:
+            parser.error("--as-of is required for --verifier filingcheck")
+        settings = settings.model_copy(update={"facts_as_of": args.as_of})
         try:
             verifier = verifier or default_verifier_factory().create(args.verifier, settings)
         except ConfigurationError as e:
             parser.error(str(e))
         return _eval(args, settings, verifier)
+    elif args.command == "paraphrase":
+        if args.out.exists():
+            parser.error(f"{args.out} exists; paraphrase sets are frozen, pick a new --out")
+        if args.sonnet:
+            settings = settings.model_copy(update={"llm_model": "claude-sonnet-5-5"})
+        llm = llm or build_llm(settings, tracer=build_tracer(settings), cache=build_cache(settings))
+        return _paraphrase(args, settings, llm)
     elif args.command == "sec-urls":
         try:
             out = {

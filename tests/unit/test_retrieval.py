@@ -8,7 +8,6 @@ from filingcheck.domain.retrieval import (
     RetrievalFilter,
     Section,
     filter_for_claim,
-    relaxation_ladder,
 )
 
 APPLE = Company(cik="320193", ticker="AAPL", name="Apple Inc.")
@@ -41,24 +40,18 @@ def test_quarter_claim_filters_period() -> None:
     assert f.fiscal_periods == (FiscalPeriod.Q2,)
 
 
-def test_section_defaults_by_claim_type() -> None:
-    assert Section.MDNA in filter_for_claim(_claim(ClaimType.NUMERIC), APPLE).sections
-    assert filter_for_claim(_claim(ClaimType.QUALITATIVE), APPLE).sections == ()
-    risk = filter_for_claim(_claim(ClaimType.QUALITATIVE), APPLE, sections=(Section.RISK_FACTORS,))
-    assert risk.sections == (Section.RISK_FACTORS,)
+def test_section_is_a_boost_not_a_filter() -> None:
+    # A misrouted section must not hide evidence, so sections only rank.
+    assert Section.MDNA in filter_for_claim(_claim(ClaimType.NUMERIC), APPLE).prefer_sections
+    assert filter_for_claim(_claim(ClaimType.QUALITATIVE), APPLE).prefer_sections == ()
+    risk = filter_for_claim(
+        _claim(ClaimType.QUALITATIVE), APPLE, prefer_sections=(Section.RISK_FACTORS,)
+    )
+    assert risk.prefer_sections == (Section.RISK_FACTORS,)
+    assert "sections" not in RetrievalFilter.model_fields
 
 
-def test_ladder_relaxes_in_order_and_never_drops_company() -> None:
-    start = filter_for_claim(_claim(ClaimType.NUMERIC, FiscalPeriod.Q2), APPLE)
-    ladder = relaxation_ladder(start)
-    assert [f.relaxation_level for f in ladder] == [0, 1, 2, 3]
-    assert ladder[1].sections == ()
-    assert ladder[2].fiscal_years == (2022, 2023, 2024, 2025)
-    assert ladder[3].fiscal_periods == ()
-    assert all(f.ciks == ("0000320193",) for f in ladder)
-    assert all(f.forms == start.forms for f in ladder)
-
-
-def test_ladder_skips_no_op_steps() -> None:
-    bare = RetrievalFilter(ciks=("0000320193",))
-    assert len(relaxation_ladder(bare)) == 1
+def test_filters_are_never_relaxed() -> None:
+    # No relaxation ladder: too few hits means Not Enough Info, not looser filters.
+    with pytest.raises(ValidationError):
+        RetrievalFilter(ciks=("0000320193",), relaxation_level=1)  # type: ignore[call-arg]

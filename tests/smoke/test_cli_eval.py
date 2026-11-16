@@ -87,3 +87,16 @@ def test_eval_defaults_to_haiku_and_sonnet_flag_switches_model(
     capsys.readouterr()
     (path,) = results.iterdir()
     assert json.loads(path.read_text())["config"]["llm_model"] == model
+
+
+def test_filingcheck_eval_requires_as_of_and_records_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    ts, results = _testset(tmp_path), tmp_path / "results"
+    base = ["eval", "--testset", str(ts), "--verifier", "filingcheck"]
+    with pytest.raises(SystemExit):
+        main([*base, "--results-dir", str(results)], verifier=_Echo())
+    args = [*base, "--as-of", "2026-11-03", "--results-dir", str(results)]
+    assert main(args, verifier=_Echo()) == 0
+    (path,) = results.iterdir()
+    assert json.loads(path.read_text())["config"]["as_of"] == "2026-11-03"

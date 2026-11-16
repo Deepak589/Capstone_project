@@ -48,20 +48,20 @@ class Chunk(_Frozen):
 
 
 class RetrievalFilter(_Frozen):
-    """Hard filters narrow the candidate set; `prefer_fiscal_year` only boosts."""
+    """Hard filters narrow the candidate set and are never relaxed: too few hits
+    means Not Enough Info. `prefer_*` fields only boost ranking."""
 
     ciks: tuple[str, ...]
     forms: tuple[str, ...] = ()
     fiscal_years: tuple[int, ...] = ()
     fiscal_periods: tuple[FiscalPeriod, ...] = ()
-    sections: tuple[Section, ...] = ()
+    prefer_sections: tuple[Section, ...] = ()
     prefer_fiscal_year: int | None = None
-    relaxation_level: int = 0
 
     @model_validator(mode="after")
     def _company_required(self) -> RetrievalFilter:
-        # Company is a hard filter that is never relaxed. Cross-company search
-        # is a different use case and must be asked for explicitly elsewhere.
+        # Company is always required. Cross-company search is out of scope:
+        # an unresolved company goes to Not Enough Info.
         if not self.ciks:
             raise ValueError("RetrievalFilter needs at least one CIK")
         return self
@@ -70,7 +70,6 @@ class RetrievalFilter(_Frozen):
 class RetrievedChunk(_Frozen):
     chunk: Chunk
     score: float
-    relaxation_level: int = 0
 
 
 _DEFAULT_SECTIONS: dict[ClaimType, tuple[Section, ...]] = {
@@ -84,7 +83,7 @@ def filter_for_claim(
     company: Company,
     *,
     forms: tuple[str, ...] = ("10-K", "10-Q"),
-    sections: tuple[Section, ...] | None = None,
+    prefer_sections: tuple[Section, ...] | None = None,
 ) -> RetrievalFilter:
     """Build the starting filter from a claim's resolved company and period.
 
@@ -105,33 +104,8 @@ def filter_for_claim(
         forms=forms,
         fiscal_years=years,
         fiscal_periods=periods,
-        sections=_DEFAULT_SECTIONS[claim.claim_type] if sections is None else sections,
+        prefer_sections=(
+            _DEFAULT_SECTIONS[claim.claim_type] if prefer_sections is None else prefer_sections
+        ),
         prefer_fiscal_year=prefer,
     )
-
-
-def relaxation_ladder(start: RetrievalFilter) -> list[RetrievalFilter]:
-    """Progressively looser filters, tried in order when too few hits come back.
-
-    Level 0: as given. 1: drop section. 2: widen years by one on each side.
-    3: drop fiscal period. Company and form are never relaxed. Steps that
-    would not change anything are skipped.
-    """
-    ladder = [start]
-    current = start
-
-    def step(**changes: object) -> None:
-        nonlocal current
-        nxt = current.model_copy(update=changes)
-        if nxt.model_dump(exclude={"relaxation_level"}) != current.model_dump(
-            exclude={"relaxation_level"}
-        ):
-            current = nxt.model_copy(update={"relaxation_level": len(ladder)})
-            ladder.append(current)
-
-    step(sections=())
-    if current.fiscal_years:
-        lo, hi = min(current.fiscal_years), max(current.fiscal_years)
-        step(fiscal_years=tuple(range(lo - 1, hi + 2)))
-    step(fiscal_periods=())
-    return ladder

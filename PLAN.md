@@ -25,14 +25,13 @@ Dependency rule: `domain` imports nothing from `adapters`, `api` or third-party 
 | Pattern | Where | Why here |
 | --- | --- | --- |
 | **Adapter** | `adapters/llm/anthropic.py`, `adapters/llm/ollama.py`, `adapters/sec/edgar.py`, `adapters/sec/xbrl.py`, `adapters/storage/pgvector.py`, `adapters/embedding/bge_m3.py`, `adapters/tracing/langfuse.py` | Each converts an external API into the domain's port interface and domain models. |
-| **Adapter (anti-corruption layer)** | `adapters/sec/xbrl_normalizer.py` | Companies report the same metric under different us-gaap tags (`Revenues`, `RevenueFromContractWithCustomerExcludingAssessedTax`, ...). One adapter maps them to canonical `Metric.REVENUE` so the domain never sees raw tags. |
-| **Factory** | `bootstrap.py`: `LLMFactory`, `RetrieverFactory`, `VerifierFactory` | Builds the right implementation from config (`llm.provider=anthropic`, `retrieval.mode=hybrid`, `verifier=full`). |
-| **Factory for baselines** | `VerifierFactory.create("plain_llm" \| "plain_rag" \| "full")` | All three systems implement one `Verifier` port, so the eval runner treats them the same. This is business question 3. |
-| **Strategy** | Chunking (`recursive`, `section_aware`, `table_aware`), retrieval (`dense`, `sparse` = BM25-style keyword search, `hybrid_rrf`), claim perturbation (`number`, `period`, `direction`) | Interchangeable algorithms behind one interface; ablations become a config change. |
+| **Adapter (anti-corruption layer)** | `adapters/sec/xbrl.py` | Companies report the same metric under different us-gaap tags (`Revenues`, `RevenueFromContractWithCustomerExcludingAssessedTax`, ...). One adapter maps them to canonical `Metric.REVENUE` so the domain never sees raw tags. |
+| **Factory** | `bootstrap.py`: `ProviderFactory` instances (`default_llm_factory()`, `default_verifier_factory()`), wired into a `Container` by `build_container()`. No class-level registries (`docs/decisions.md`, 2026-10-29) | Builds the right implementation from config. Baselines and the full system register as `"plain_llm"`, `"plain_rag"`, `"full"` on one `Verifier` port, so the eval runner treats them the same (business question 3). |
+| **Strategy** | Retrieval (`dense`, `sparse` = BM25-style keyword search, `hybrid_rrf`; HyDE and reranker on/off), claim perturbation (`number`, `period`, `direction`) | Interchangeable algorithms behind one interface; ablations become a config change. |
 | **Registry** | `tools/registry.py`, with tools registered by a `@tool` decorator | The router asks the registry for tool specs. Adding a tool is a new file, with no edits to the router (open/closed). |
-| **Decorator** | `CachedSource`, `RateLimitedSource` (SEC, under 10 requests per second), `RetryingLLM`, `TracedLLM` | Cross-cutting behaviour wraps a port without changing it. Wrapping order is set in `bootstrap.py`. |
+| **Decorator** | SEC: `RetryingFetcher(RateLimitedFetcher(CachedFetcher(SecHttpClient)))` (under 10 requests per second). LLM: `TracedLLM(CachedLLM(RetryingLLM(provider)))` | Cross-cutting behaviour wraps a port without changing it. Wrapping order is set in `bootstrap.py` (`build_sec_fetcher`, `build_llm`); reasons in `docs/decisions.md`. |
 | **Chain of responsibility** | `domain/guards.py`: `CitationExistsGuard -> PeriodMatchGuard -> ConfidenceGuard` | Each guard can downgrade a verdict to Not Enough Info. New safety rules plug in without touching the verdict agent. |
-| **Repository** | `adapters/storage/repositories.py`: `FactRepository`, `FilingRepository`, `ChunkRepository`, `RunRepository` | SQL stays out of the domain and agents; tests use in-memory repositories. |
+| **Repository** | `adapters/storage/postgres.py`: `PostgresFactRepository` (built); chunk and filing repositories added in S3 | SQL stays out of the domain and agents; tests use in-memory repositories. |
 
 **Deliberately not used:** abstract factory hierarchies, singletons, builder, visitor. They add layers without solving a problem this system has. Add a pattern only when a second implementation or a real variation point exists.
 
@@ -44,29 +43,9 @@ Dependency rule: `domain` imports nothing from `adapters`, `api` or third-party 
 - **I:** small ports (`LLMPort.complete()`, `Embedder.embed()`, `FactSource.get_facts()`), not one big `DataService`.
 - **D:** domain and agents depend on Protocols in `domain/ports.py`; `bootstrap.py` injects the concrete adapters.
 
-### Sketch
+### Wiring
 
-```python
-# domain/ports.py
-class LLMPort(Protocol):
-    def complete(self, messages: list[Message], *, schema: type[BaseModel] | None = None) -> LLMResult: ...
-
-class FactSource(Protocol):
-    def get_facts(self, cik: str, metric: Metric, period: Period) -> list[Fact]: ...
-
-# adapters/llm/anthropic.py
-class AnthropicLLM:                      # Adapter: SDK -> LLMPort
-    def __init__(self, client: Anthropic, model: str): ...
-    def complete(self, messages, *, schema=None) -> LLMResult: ...
-
-# bootstrap.py
-class LLMFactory:                        # Factory: config -> LLMPort
-    _builders = {"anthropic": _build_anthropic, "ollama": _build_ollama}
-    @classmethod
-    def create(cls, cfg: LLMConfig) -> LLMPort:
-        llm = cls._builders[cfg.provider](cfg)
-        return TracedLLM(RetryingLLM(llm), tracer)   # Decorators
-```
+Ports are Protocols in `domain/ports.py`. `bootstrap.py` is the only composition root: `ProviderFactory` instances build providers from config, `build_llm` and `build_sec_fetcher` apply the decorator stacks above, and `build_container()` returns a `Container` holding the wired objects. Read the code for exact signatures; this plan does not copy them.
 
 ## 4. Repository layout
 
@@ -78,7 +57,7 @@ filingcheck/
   agents/        state.py (Pydantic), graph.py, nodes/ (extract, route, verdict)
   tools/         registry.py, xbrl_lookup.py, filing_search.py, section_reader.py,
                  table_parser.py, company_resolver.py, period_resolver.py, calculator_tool.py
-  retrieval/     chunking/ (strategies), search/ (strategies), rewrite.py, rerank.py
+  retrieval/     chunking/ (strategies), search/ (strategies), rewrite.py, hyde.py, rerank.py
   adapters/      llm/, sec/, embedding/, storage/, tracing/, cache/
   eval/          metrics.py, baselines.py, taxonomy.py, results/
   api/           FastAPI app (driving adapter)
@@ -98,61 +77,73 @@ Filings repeat a lot of text year to year, so plain semantic search often return
 | --- | --- | --- | --- |
 | `cik` | `0000320193` | submissions API | Hard filter, never relaxed |
 | `ticker` | `AAPL` | ticker map | Display only |
-| `form` | `10-K`, `10-Q` | submissions API | Hard filter |
+| `form` | `10-K`, `10-Q`, `8-K` | submissions API | Hard filter, never relaxed. Amendments (`10-K/A`, `10-Q/A`) are not ingested as text; XBRL handles restated numbers |
 | `accession` | `0000320193-24-000123` | submissions API | Citation |
-| `filed` | `2024-11-01` | submissions API | Tie-break: latest filing wins (amendments) |
-| `fiscal_year`, `fiscal_period` | `2024`, `FY` | XBRL `dei:DocumentFiscalYearFocus` / `DocumentFiscalPeriodFocus` | Hard filter (year set) + soft boost (exact year) |
+| `filed` | `2024-11-01` | submissions API | Hard filter `filed <= as_of`, so eval runs stay reproducible as the index grows |
+| `fiscal_year`, `fiscal_period` | `2024`, `FY` | XBRL `dei:DocumentFiscalYearFocus` / `DocumentFiscalPeriodFocus`. 8-K: the latest period end before its filing date, from the company's XBRL period calendar | Hard filter (year set; fiscal period for quarter claims) + soft boost (exact year) |
 | `period_end` | `2024-09-28` | submissions `reportDate` | Calendar vs fiscal mapping |
-| `section` | `risk_factors`, `mdna` | Item heading parser, normalised by an adapter (10-K Item 1A and 10-Q Part II Item 1A both map to `risk_factors`) | Filter, relaxable |
+| `section` | `risk_factors`, `mdna` | Item heading parser, normalised by an adapter (10-K Item 1A and 10-Q Part II Item 1A both map to `risk_factors`) | Rerank boost, not a filter |
 | `is_table` | `true` | table-aware chunker | Route numeric look-ups to tables |
 | `chunk_index`, `parent_id` | `42`, `sec-item7-...` | chunker | Parent-child expansion for context |
+| `chunk_hash` | SHA-256 of chunk text | chunker | Change detection only (not part of the key) |
+| `chunker_version` | `section-v1` | chunker | Part of the unique key `(accession, chunker_version, chunk_index)`, `ON CONFLICT DO NOTHING`: idempotent ingest that keeps repeated boilerplate |
+| `embed_model` | `bge-m3` | embedder | Records which model made the vector; one model in the index at a time |
 
 ### Filter vs boost
 
-- **Hard filters:** `cik` (always), `form`, and a fiscal year *set*. The default set is the claim year plus the year before, because many claims compare years ("risks increased", "revenue grew").
-- **Soft boost:** the exact claim year gets a rerank bonus, so 2024 text beats 2023 text when both match.
-- **Section filter:** set by the router from the claim type: risk claims go to `risk_factors`, performance claims to `mdna`, segment claims to `notes`. It's relaxable.
-- **Relaxation ladder:** when fewer than `k` hits come back, filters loosen one step at a time: drop the section, then widen the years by one, then drop the fiscal period. The company is never dropped. The level used is logged on every result, which shows how often filters are too strict.
+- **Hard filters, never relaxed:** `cik`, `form` set (`10-K`, `10-Q`, `8-K`), fiscal year *set*, fiscal period for quarter claims, and `filed <= as_of`. The default year set is the claim year plus the year before, because many claims compare years ("risks increased", "revenue grew").
+- **No relaxation.** Too few hits means Not Enough Info, sent to a human. Loosening the year or period filter would invite the wrong-year match this section exists to prevent (`docs/decisions.md`, 2026-11-09).
+- **Soft boosts:** the exact claim year, and the sections the router picks from the claim type (risk claims → `risk_factors`, performance → `mdna`, segment → `notes`). A section is a boost, not a filter, so a misrouted claim still finds its evidence.
+- **Company is always resolved.** No resolved company → Not Enough Info. Cross-company search is out of scope.
 - **Same filters on both search legs:** dense (BGE-M3) and sparse/keyword search get identical filters *before* RRF fusion. Otherwise fusion mixes in unfiltered results.
-- **Keyword leg = BM25-style search in Postgres.** Filings are full of exact terms (concept names, segment names, "Item 1A", product names) that dense embeddings blur. v1 uses Postgres full-text search (`tsvector` column + GIN index, ranked with `ts_rank_cd`): no new dependency. `ts_rank_cd` is close to BM25 but not the same (no IDF term saturation). If Recall@k shows the keyword leg is weak, swap in true BM25 via the `pg_search` extension (ParadeDB) behind the same `sparse` strategy.
+- **Keyword leg = BM25-style search in Postgres.** Filings are full of exact terms (concept names, segment names, "Item 1A", product names) that dense embeddings blur. v1 uses Postgres full-text search (`tsvector` column + GIN index, ranked with `ts_rank_cd`): no new dependency. `ts_rank_cd` is not BM25: it has no IDF weighting and no term-frequency saturation. A unit test checks that numbers ("391,035") and headings ("Item 1A") match under the `english` parser. If the keyword leg's Recall@k is no better than dense-only, swap in true BM25 via `pg_search` (ParadeDB) behind the same `sparse` strategy; that needs a different Postgres image. Known risk from RAG_dev: `plainto_tsquery` ANDs every word, so natural-language queries matched 0/141 positives there (the leg returned nothing); the keyword query must OR content words. Even then it recovered only 3/34 dense misses, so the keyword leg stays only if the ablation shows a gain.
+- **Pipeline:** query rewrite + HyDE (one LLM call: filing-style rewrites plus a hypothetical filing passage) → dense search per query and per HyDE passage, keyword search on rewrites → RRF fuses all lists → cross-encoder reranker (`bge-reranker-v2-m3`, local, pairs with BGE-M3) on the top ~50 → year/section boosts → top k. RRF is the merge point, so any leg can be switched off without changing the rest.
+- **HyDE text is a search query, never evidence.** The hypothetical passage may contain made-up numbers; it is only embedded, never shown to the verdict agent or cited. Citation validation in code already rejects any span not in a real filing.
+- **Every component earns its place by ablation.** Keyword leg, HyDE, query rewriting and reranker are each switched off in turn on the S3 retrieval set (Recall@k, MRR, latency, cost per claim). A component that does not improve recall or the false-supported rate is removed, and the result goes in `docs/decisions.md`.
 
 ### Postgres / pgvector implementation
 
-- **Default: filter first, then exact search.** A composite B-tree index on `(cik, form, fiscal_year)` narrows about 300k chunks to a few thousand for one company, and an exact distance scan over those is fast and has perfect recall. This is pgvector's own advice for selective filters.
-- **HNSW only for broad queries** (no company resolved, or cross-company search). Post-filtering after HNSW can return too few rows: with the default `hnsw.ef_search = 40` and a filter matching 10% of rows, you get about 4 results. In that case use `SET hnsw.iterative_scan = relaxed_order` (pgvector 0.8+) and a raised `hnsw.max_scan_tuples`.
-- **Upgrade path if the corpus grows:** list-partition the chunk table by `cik`.
+- **Default: filter first, then exact search.** A composite B-tree index on `(cik, form, fiscal_year)` narrows an estimated 300k chunks (unmeasured; to be measured in S3) to a few thousand for one company, and an exact distance scan over those is fast and has perfect recall. This is pgvector's own advice for selective filters.
+- **No HNSW index.** Every query has a company, so exact search covers it. An HNSW index on the same column could also be picked by the planner for filtered queries, and post-filtering at the default `hnsw.ef_search = 40` returns too few rows. Add HNSW only if a broad, cross-company use case appears.
+
+### Index updates and re-embedding
+
+- **Filings are append-only.** An accession is never edited after it's published. A new filing adds chunks; existing chunks are not touched by new filings.
+- **Re-embed only when our code changes**, never because SEC data changed. A chunker change writes new rows under the new `chunker_version` and deletes the old ones. An embedding model change drops the vectors and re-embeds everything as a batch job; at this size that takes hours, and a single-user capstone can be offline for it.
+- **Freshness: manual ingest.** `filingcheck ingest` runs before each eval run and demo, and must bypass the cached submissions JSON so it sees new accessions. No scheduled job and no ingest during a check: tools stay read-only, and eval results don't depend on when they ran. Known limitation: a claim about a quarter filed since the last ingest gets Not Enough Info.
+- **No PDFs.** The index holds only EDGAR HTML/iXBRL. User drafts are never indexed (security row 8).
 - All of this lives in the pgvector adapter. The domain only sees the `Retriever` port and a `RetrievalFilter`.
 
 ### Code
 
-- `domain/retrieval.py`: `Section`, `ChunkMetadata`, `Chunk`, `RetrievalFilter`, `RetrievedChunk`, `filter_for_claim()`, `relaxation_ladder()`. These are pure functions with unit tests.
+- `domain/retrieval.py` (built): `Section`, `ChunkMetadata`, `Chunk`, `RetrievalFilter`, `RetrievedChunk`, `filter_for_claim()`, with unit tests. S3 adds `filed <= as_of` and `8-K` to the filter.
 - `domain/ports.py`: `Retriever.search(query, filter, k)`.
 - `adapters/sec/sections.py`: an Item heading to `Section` normaliser (Adapter).
-- `adapters/storage/pgvector.py`: SQL filters, exact vs HNSW choice, iterative scan settings.
+- `adapters/storage/pgvector.py`: SQL filters and exact search.
 
 ### How it's measured
 
-- Wrong-period rate and wrong-company rate. Wrong-company should be 0, since `cik` is a hard filter.
+- Wrong-period rate (cited chunk's fiscal period differs from the claim's) and wrong-company rate. Wrong-company should be 0 given correct company resolution; any non-zero value is a resolver error.
 - Recall@k with and without filters (the Sprint 4 ablation).
-- Distribution of relaxation levels, and latency with and without filters.
+- Not Enough Info rate caused by zero hits, and latency with and without filters.
 
 ## 6. Sprint plan
 
 ### Sprint 0: foundation (28 Oct to 1 Nov)
 
-- Repo, `pyproject.toml` (uv or pip), ruff, mypy, pytest, pre-commit, GitHub Actions running lint, type checks and unit tests.
-- `docker-compose.yml`: Postgres with pgvector, and Langfuse.
+- Repo, `pyproject.toml` (uv), ruff, mypy, pytest, pre-commit, GitHub Actions running lint, type checks and unit tests.
+- `docker-compose.yml`: Postgres with pgvector, Langfuse (with its own Postgres) and Redis (LLM response cache).
 - `domain/models.py` and `domain/ports.py` written first: the contracts everything else builds on.
-- `config.py` and `.env.example` (`SEC_USER_AGENT`, `ANTHROPIC_API_KEY`, `DATABASE_URL`, `LANGFUSE_*`).
-- **Done when:** `make test` passes in CI and `docker compose up` starts the database and Langfuse.
+- `config.py` and `.env.example` (`SEC_USER_AGENT`, `SEC_MAX_RPS`, `ANTHROPIC_API_KEY`, `LLM_PROVIDER`, `LLM_MODEL`, `LLM_TRAINING_CUTOFF`, `DATABASE_URL`, `REDIS_URL`, `LANGFUSE_*`).
+- **Done when:** `make test` passes in CI and `docker compose up` starts the database, Langfuse and Redis.
 
 ### Sprint 1: data and benchmark (to 9 Nov, progress report 1)
 
-- SEC adapters: company resolver (ticker to CIK), submissions, companyfacts, all wrapped in `RateLimitedSource(CachedSource(...))`.
+- SEC adapters: company resolver (ticker to CIK), submissions, companyfacts, all behind the `JsonFetcher` stack `RetryingFetcher(RateLimitedFetcher(CachedFetcher(SecHttpClient)))`.
 - XBRL normalizer for about 10 core metrics: revenue, net income, operating income, EPS (basic and diluted), total assets, total liabilities, cash, operating cash flow, R&D.
 - `FactRepository` and ingestion of 30 to 50 companies over 3 fiscal years.
 - Test-set builder with perturbation strategies, producing labelled claims (Supported, Refuted, Not Enough Info) with a fixed seed and an `as_of` snapshot date (only facts filed by then), so labels can't go stale. Besides the easy 0.5–1.5x number errors, every sampled fact gets one hard negative: a 2–3% error, a million/billion slip, a flipped sign, or basic EPS stated as diluted.
-- `Verifier` port, plus the `PlainLLMVerifier` baseline created through `VerifierFactory`.
+- `Verifier` port, plus the `PlainLLMVerifier` baseline registered as `"plain_llm"` in `default_verifier_factory()`.
 - Eval runner v0: false-supported rate and macro-F1, each with a 95% bootstrap interval, plus accuracy per perturbation kind (`eval/metrics.py`). Verifiers get `blind(claim)` (id, text, type only), never the gold metric, period or value. Results are split into periods before and after the LLM's training cutoff, because a plain LLM may simply remember a famous company's past numbers. Results saved with config, `as_of` and git hash.
 - **Done when:** one command runs the baseline on the test set and writes a result file. Report 1 shows the dataset statistics and the first baseline numbers.
 
@@ -163,7 +154,7 @@ Filings repeat a lot of text year to year, so plain semantic search often return
 - Tool registry, with `xbrl_lookup`, `company_resolver`, `period_resolver` and `calculator` as registered tools.
 - Numeric verdict path, plus the guard chain: citation exists, period match, confidence.
 - Contract tests shared by all `Verifier` implementations.
-- Confidence comes from evidence, not the LLM's self-report: exact XBRL match, period match, relaxation level used, number of agreeing sources. `ConfidenceGuard` thresholds on that score.
+- Confidence comes from evidence, not the LLM's self-report: exact XBRL match, period match, number of agreeing sources. `ConfidenceGuard` thresholds on that score.
 - **Real-claim set v1:** 50–100 claims from real earnings articles and press coverage, labelled by hand, frozen with an `as_of` date. Every sprint report shows synthetic and real numbers side by side.
 - **Paraphrase layer:** an LLM rewrites each synthetic claim in news style ("about $95B", "up 6%"), keeping the gold label; 10% checked by hand. Reported separately from template claims.
 - Number tolerance rule (rounding: "$94.9 billion" matches 94,930,000,000; "about"/"nearly") written in `docs/decisions.md` and unit-tested.
@@ -171,12 +162,12 @@ Filings repeat a lot of text year to year, so plain semantic search often return
 
 ### Sprint 3: retrieval and agents (to 7 Dec, progress report 3)
 
-- **8-K earnings releases (Exhibit 99.1)** as a second source, with `source_kind` (`8k_release`, `10q`, `10k`) on every chunk and citation. Articles are written on results day from the press release, 1–5 weeks before the 10-Q/10-K and its XBRL exist, and most of their headline numbers are non-GAAP ("adjusted EPS"), which XBRL never has. Without this source, the system answers Not Enough Info exactly when a checker is needed. Release figures are cited as text spans; XBRL stays first when both exist.
+- **8-K earnings releases (Exhibit 99.1)** as a second source, stored with `form = 8-K` and a fiscal period derived from its filing date (section 5). Articles are written on results day from the press release, 1–5 weeks before the 10-Q/10-K and its XBRL exist, and most of their headline numbers are non-GAAP ("adjusted EPS"), which XBRL never has. Without this source, the system answers Not Enough Info exactly when a checker is needed. Release figures are cited as text spans; XBRL stays first when both exist.
 - Filing text ingestion for 10-K and 10-Q, split into sections (Item 1A risk factors, Item 7 MD&A, and so on), with full chunk metadata stored on every chunk.
-- Chunking strategies (recursive, section-aware, table-aware) and the hybrid search strategy (BGE-M3 dense + BM25-style keyword search, fused with RRF) ported from RAG_pipeline, with metadata filtering as described in section 5 (filter first, then exact search; relaxation ladder; same filters on both search legs) and query rewriting.
-- `filing_search`, `section_reader` (paginated) and `table_parser` tools.
+- One chunker (section-aware, tables marked) and the hybrid search strategy (BGE-M3 dense + BM25-style keyword search, fused with RRF) ported from RAG_pipeline, with metadata filtering as described in section 5 (hard filters, filter first, then exact search, same filters on both search legs), query rewriting, HyDE and a cross-encoder reranker. Each is a config switch so the retrieval ablation can turn it off.
+- `filing_search`, `section_reader` (paginated) and `table_parser` tools, served by a FilingCheck MCP server that wraps the RAG pipeline (plus `xbrl_lookup`). The LangGraph agent calls them through an MCP client, so the same tools are usable by any MCP agent. Tools stay read-only; the server sits behind the same ports as the rest of the code.
 - LangGraph graph: extract, then route (numeric or qualitative), then tools, then verdict, then guards, then report or human queue. Uses typed state, with step and budget caps per claim.
-- `PlainRAGVerifier` baseline. Failure taxonomy counted from Langfuse traces.
+- `PlainRAGVerifier` baseline, registered as `"plain_rag"` in `default_verifier_factory()`. Failure taxonomy counted from Langfuse traces.
 - **Done when:** the full system and both baselines run through the same eval, and report 3 includes the failure breakdown and the top two fixes.
 
 ### Sprint 4: product (to 21 Dec, progress report 4)
@@ -184,8 +175,8 @@ Filings repeat a lot of text year to year, so plain semantic search often return
 - FastAPI endpoints: `POST /check` (draft in, report out), `GET /runs/{id}`, and a human review queue.
 - Reviewer UI with highlighted claims, a verdict per claim, a source link and an approve/override action.
 - Docker deployment to a cloud host, with a cost and latency logger. (Cut before the UI if behind: a local Docker demo plus a recorded video is enough for grading.)
-- Full eval run and ablations: no metadata filters, fewer tools, single agent vs multi-agent, chunking strategies.
-- Stretch goal: MCP server exposing `xbrl_lookup` and `filing_search`. (A2A dropped: no business or grading value.)
+- Full eval run and ablations: no metadata filters, fewer tools, and retrieval components one at a time (keyword leg, HyDE, query rewriting, reranker). Components with no gain are removed before the final report.
+- A2A dropped: no business or grading value.
 - **Done when:** a public URL accepts a draft and returns a checked report, and report 4 includes the full results table.
 
 ### Final report (to 4 Jan)
@@ -199,7 +190,7 @@ Filings repeat a lot of text year to year, so plain semantic search often return
 
 - Deck, 15 to 20 minute video and 1 to 2 minute pitch, plus a LinkedIn post.
 
-**Cut order if behind:** MCP, then public cloud deployment (local Docker demo instead), then qualitative claims, then the React UI (fall back to Streamlit). Numeric checking with citations, the real-claim set and the 8-K release source always ship.
+**Cut order if behind:** production hardening (background jobs, API keys, per-key rate limits, retention, redaction; a synchronous `POST /check` is enough for the demo), then public cloud deployment (local Docker demo plus video instead), then the React UI (fall back to Streamlit). **Always ships:** numeric checking with XBRL citations, hybrid retrieval with RRF, the MCP server wrapping RAG, qualitative claims, the 8-K release source, both baselines and the real-claim set. Retrieval components (keyword leg, HyDE, query rewriting, reranker) are decided by the ablation, not by schedule.
 
 ## 7. Testing strategy: test-driven development
 
@@ -231,18 +222,18 @@ Layers are applied automatically by folder (`tests/conftest.py`), so `pytest -m 
 
 | Feature (sprint) | Unit | Integration | Smoke |
 | --- | --- | --- | --- |
-| SEC adapters, cache, rate limit (S1) | Parsing from recorded fixtures; rate limiter timing; cache hit/miss | Cache on disk; repository writes and reads facts in Postgres | `filingcheck ingest --ticker AAPL --dry-run` exits 0 |
+| SEC adapters, cache, rate limit (S1) | Parsing from recorded fixtures; rate limiter timing; cache hit/miss | Cache on disk; repository writes and reads facts in Postgres | `filingcheck ingest --tickers AAPL --dry-run` exits 0 |
 | XBRL normaliser (S1) | Every tag mapping, missing and duplicate facts, amendments | Normalise a recorded real companyfacts file end to end | Part of the ingest smoke |
 | Test-set builder (S1) | Each perturbation strategy; labels correct; fixed seed means the same output | Builds from facts in Postgres | `filingcheck build-testset --limit 10` |
 | Calculator, period resolver (S2) | Exhaustive cases incl. fiscal vs calendar, negatives, zero division | n/a (pure) | n/a |
 | Guard chain (S2) | Each guard alone + chain order; Supported without citation impossible | Guards on verdicts built from stored facts | `filingcheck check fixture.txt` with fake LLM |
-| Retrieval + filters (S3) | Filter builder, relaxation ladder, RRF fusion, keyword-leg ranking (exact term beats paraphrase) | SQL filters on real pgvector; wrong-company leakage = 0; exact vs HNSW path | Search returns cited chunks |
+| Retrieval + filters (S3) | Filter builder, RRF fusion, keyword query ORs content words, keyword-leg ranking (exact term beats paraphrase), number and Item-heading tokenisation, HyDE text never reaches the verdict or citation, reranker order | SQL filters on real pgvector; wrong-company leakage = 0; `filed <= as_of` honoured | Search returns cited chunks |
 | Agent graph (S3) | Each node with fake ports; step/budget caps; routing decisions | Graph run against Postgres fixtures with fake LLM | End-to-end check with fake LLM |
 | API + UI (S4) | Request/response models, auth, input limits | API against Postgres; background job lifecycle | `GET /v1/health`, `POST /v1/check` on the deployed URL |
 
 ### Coverage
 
-- `domain/`: at least 95% (currently 100%).
+- `domain/`: at least 95%.
 - Overall: at least 85%, enforced in CI (`--cov-fail-under=85`).
 - Coverage is a floor, not the goal. A test without a meaningful assertion is worse than no test.
 
@@ -253,12 +244,13 @@ These separate a real application from a script. Each item is placed in the spri
 | Item | Status / sprint |
 | --- | --- |
 | Domain error hierarchy; adapters translate SDK/HTTP errors | Done |
-| Factory instances (no global registry state), DI container | Done |
-| Structured JSON logging with request IDs | Done |
+| Factory instances (no global registry state), `Container` in `bootstrap.py` | Done |
+| Structured JSON logging (`JsonFormatter`) | Done |
+| Request IDs on log lines (`request_context()` exists but no entry point sets it yet) | S4, with the API |
 | CLI entry point with `health` command | Done |
 | SDK retries off; timeouts from config | Done |
-| Retry (with backoff, only for `retryable` errors), rate-limit and cache decorators | S1 |
-| Database migrations (Alembic) | S1 |
+| Retry (with backoff, only for `retryable` errors), rate-limit and cache decorators | Done |
+| Database migrations (Alembic) | S3, when the second table lands (`docs/decisions.md`, 2026-10-31) |
 | Prompt versioning: prompts in files with a version id, recorded on every result | S2 |
 | Audit trail: every check stores input hash, claims, verdicts, citations, model, prompt version, cost | S2 |
 | Background jobs for document checks (job id, status endpoint) | S4 |
@@ -277,7 +269,7 @@ Prompt injection can't be fully prevented with prompts. The design limits what a
 | 1 | Verdicts don't trust the LLM: Supported needs an XBRL value matched in code or a verbatim cited span; the guard chain overrides the model | Manipulated verdicts | LLM01, LLM09 | S2 |
 | 2 | Quarantine: only the claim extractor sees the raw draft, and it outputs schema-limited `Claim` objects only | Injection reaching the verdict stage | LLM01 | S2 |
 | 3 | Validate all LLM outputs (Pydantic) and tool arguments (registry schemas: CIK format, year range, known metrics) | Hijacked or malformed tool calls | LLM05 | S2 |
-| 4 | Least privilege: read-only tools; network allow-list (sec.gov, data.sec.gov); no arbitrary URL fetch; no code execution | Excessive agency, exfiltration | LLM06 | S3 |
+| 4 | Least privilege: read-only tools; network allow-list (sec.gov, data.sec.gov); no arbitrary URL fetch; no code execution | Excessive agency, exfiltration | LLM06 | Allow-list done (`SecHttpClient`, `ALLOWED_HOSTS`, no redirects); S3 tools reuse it |
 | 5 | Untrusted text wrapped in delimited data blocks, labelled as content (reduces, doesn't prevent) | Naive injections | LLM01 | S3 |
 | 6 | Budget caps: document size, claims per document, steps/tokens/cost per claim; per-key API rate limits | Runaway cost, DoS | LLM10 | S3 / S4 |
 | 7 | Escape all LLM and filing text in the UI; links only to sec.gov | XSS via model output | LLM05 | S4 |
@@ -306,7 +298,7 @@ The risks that could make good-looking numbers meaningless, and what answers eac
 | Easy negatives | 0.5–1.5x errors are trivial; real mistakes are 2% or a unit slip | Hard negatives per fact; accuracy per perturbation kind | S1 (done) |
 | Stale labels | A Not Enough Info claim turns Supported once the next filing lands | `as_of` snapshot on every test set | S1 (done) |
 | Timing gap | Articles appear before the 10-Q/10-K; headline numbers are non-GAAP | 8-K Exhibit 99.1 as a source | S3 |
-| Model already knows the answers | A plain LLM may know Apple's 2023 revenue from training | Report before vs after the model's training cutoff | S1 |
+| Model already knows the answers | A plain LLM may know Apple's 2023 revenue from training | Report before vs after the model's training cutoff | S1 (done; split uses period end, switch to filing date in S2) |
 | Small sample | ~40 companies; differences may be noise | 95% bootstrap intervals on every headline metric | S1 (done) |
 | Restatements | Comparatives are dropped, so direction claims use the original prior-year value while articles quote the restated one | Known limitation in the report; revisit if the real-claim set shows it | S2 |
 | Loss wording | "Net income increased" from a $5B to a $3B loss is ambiguous | Losses worded as "net loss of"; no direction claims on negative values | S1 (done) |

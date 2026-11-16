@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     llm_timeout_s: float = Field(default=60.0, gt=0)
     # Eval splits results at this date: the model may remember numbers published before it.
     llm_training_cutoff: date | None = None
+    # Numeric verifier sees only facts filed on or before this date (eval: the test set's
+    # snapshot date, set by `eval --as-of`). None = everything stored, the product default.
+    facts_as_of: date | None = None
 
     log_level: str = "INFO"
     log_json: bool = True

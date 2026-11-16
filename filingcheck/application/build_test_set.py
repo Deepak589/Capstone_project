@@ -15,8 +15,6 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from filingcheck.domain.models import (
-    Citation,
-    CitationKind,
     Claim,
     ClaimType,
     Company,
@@ -26,6 +24,7 @@ from filingcheck.domain.models import (
     LabelledClaim,
     Metric,
     Period,
+    cite_fact,
 )
 
 _FACTORS = [Decimal(f) for f in ("0.5", "0.8", "0.9", "1.1", "1.2", "1.5")]
@@ -74,16 +73,6 @@ def _when(p: Period) -> str:
     return year if p.fiscal_period is FiscalPeriod.FY else f"{p.fiscal_period.value} {year}"
 
 
-def _cite(f: Fact) -> Citation:
-    return Citation(
-        kind=CitationKind.XBRL,
-        accession=f.accession,
-        concept=f.source_concept,
-        value=f.value,
-        period=f.period,
-    )
-
-
 def _value_claim(
     co: Company, f: Fact, period: Period, value: Decimal, suffix: str, label: Label, how: str | None
 ) -> LabelledClaim:
@@ -102,7 +91,7 @@ def _value_claim(
         ),
         label=label,
         perturbation=how,
-        evidence=(_cite(f),),
+        evidence=(cite_fact(f),),
     )
 
 
@@ -126,7 +115,7 @@ def _direction_claim(co: Company, cur: Fact, prev: Fact, say_up: bool) -> Labell
         ),
         label=Label.REFUTED if ref else Label.SUPPORTED,
         perturbation="direction" if ref else None,
-        evidence=(_cite(cur), _cite(prev)),
+        evidence=(cite_fact(cur), cite_fact(prev)),
     )
 
 

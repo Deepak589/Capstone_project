@@ -117,6 +117,17 @@ class Citation(_Frozen):
         return self
 
 
+def cite_fact(f: Fact) -> Citation:
+    """The XBRL citation for one stored fact."""
+    return Citation(
+        kind=CitationKind.XBRL,
+        accession=f.accession,
+        concept=f.source_concept,
+        value=f.value,
+        period=f.period,
+    )
+
+
 class Claim(_Frozen):
     id: str
     text: str

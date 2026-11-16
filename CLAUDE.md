@@ -58,7 +58,7 @@ Scope: ~30–50 large US companies across sectors, last 3 fiscal years, 10-K and
 
 ## Stack
 
-Python 3.11+, FastAPI, PostgreSQL + pgvector, BGE-M3 embeddings with hybrid search + RRF (ported from Deepak's RAG_pipeline repo), LangGraph for agents, Langfuse for tracing, RAGAS for retrieval metrics, pytest. UI: Streamlit or React (decide in sprint 4). Docker for everything.
+Python 3.11+, FastAPI, PostgreSQL + pgvector, BGE-M3 embeddings with hybrid search + RRF, HyDE and a cross-encoder reranker, each kept only if the ablation shows a gain (ported from Deepak's RAG_pipeline repo), LangGraph for agents, Langfuse for tracing, RAGAS for retrieval metrics, pytest. UI: Streamlit or React (decide in sprint 4). Docker for everything.
 
 ## Architecture and plan
 
@@ -66,7 +66,7 @@ See `PLAN.md` for the full layout, sprint plan and pattern map. In short:
 
 - Ports and adapters: `domain/` depends only on Protocols in `domain/ports.py`; all external systems sit behind adapters in `adapters/`; `bootstrap.py` is the only composition root.
 - Patterns: Adapter (external APIs, XBRL tag normalizer), Factory (LLM, retriever, verifier/baselines from config), Strategy (chunking, retrieval, perturbation), Registry (tools), Decorator (cache, rate limit, retry, tracing), Chain of responsibility (verdict guards), Repository (storage).
-- Metadata filtering (PLAN.md section 5): `cik` + `form` hard and never relaxed; fiscal year hard set + soft boost; relaxation ladder; filter first then exact search; same filters on dense and sparse legs before RRF.
+- Metadata filtering (PLAN.md section 5): hard filters (`cik`, form set, fiscal year set, fiscal period, `filed <= as_of`) never relaxed; section and exact year are soft boosts; filter first then exact search, no HNSW; same filters on dense and sparse legs before RRF.
 - Follow SOLID. Don't add a pattern without a real second implementation or variation point.
 
 ## Evaluation
@@ -92,9 +92,7 @@ Wrong-year retrieval (filings repeat text yearly) -> metadata filters + year-awa
 | 4 Jan 2027 | Final report (~5,000 words) | Real-article test, timed reviewer test, cost analysis |
 | 18 Jan 2027 | Deck, 15–20 min video, 1–2 min pitch | |
 
-Cut order if behind: A2A endpoint first, then qualitative claims. Numeric checking with citations is the core and must ship.
-
-Stretch: expose tools as MCP servers; expose FilingCheck as an A2A agent.
+Cut order if behind: production hardening, then cloud deployment, then React UI (Streamlit instead). Always ships: numeric checking with citations, hybrid RAG + RRF, MCP server wrapping RAG (agent calls tools through it), qualitative claims, 8-K source, baselines. A2A dropped.
 
 ## How to work in this repo
 
