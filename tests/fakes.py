@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from pydantic import BaseModel
 
 from filingcheck.domain.llm import LLMResult, Message
+from filingcheck.domain.retrieval import Chunk, FilingRecord, text_hash
 
 
 class FakeLLM:
@@ -150,3 +151,47 @@ class RecordingTracer:
 
     def generation(self, name: str, **data: object) -> None:
         self.generations.append({"name": name, **data})
+
+
+class InMemoryChunkStore:
+    """ChunkRepository fake. Keyed by accession only (tests use one chunker version).
+    `legacy(chunks)` stores chunks with no filings row, like the index before 20 Nov."""
+
+    def __init__(self, existing: Sequence[str] = ()) -> None:
+        self.chunks: list[Chunk] = []
+        self.records: dict[str, FilingRecord] = {}
+        self.added: list[tuple[list[Chunk], int]] = []
+        self.hashes: dict[str, list[str]] = {a: ["legacy-hash"] for a in existing}
+
+    def legacy(self, chunks: Sequence[Chunk]) -> None:
+        for c in chunks:
+            self.chunks.append(c)
+            self.hashes.setdefault(c.metadata.accession, []).append(text_hash(c.text))
+
+    def backfill_filings(self) -> int:
+        return 0
+
+    def get_filing(self, accession: str, *, chunker_version: str) -> FilingRecord | None:
+        return self.records.get(accession)
+
+    def stored_chunk_hashes(self, accession: str, *, chunker_version: str) -> list[str]:
+        return list(self.hashes.get(accession, []))
+
+    def save_filing(
+        self,
+        record: FilingRecord,
+        chunks: Sequence[Chunk],
+        vectors: Sequence[Sequence[float]],
+        *,
+        replace: bool = False,
+    ) -> None:
+        assert len(chunks) == len(vectors), "one vector per chunk"
+        acc = record.accession
+        if replace:
+            self.chunks = [c for c in self.chunks if c.metadata.accession != acc]
+            self.hashes[acc] = []
+        if chunks:
+            self.chunks += chunks
+            self.added.append((list(chunks), len(vectors)))
+        self.hashes.setdefault(acc, []).extend(text_hash(c.text) for c in chunks)
+        self.records[acc] = record.model_copy(update={"n_chunks": len(self.hashes[acc])})

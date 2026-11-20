@@ -62,6 +62,21 @@ class RateLimitedFetcher:
         return self._inner.get_text(url)
 
 
+def _text_path(cache_dir: Path, url: str) -> Path:
+    return cache_dir / f"{hashlib.sha256(url.encode()).hexdigest()}.html.gz"
+
+
+def read_cached_text(cache_dir: Path, url: str) -> str | None:
+    """A filing document from the disk cache only; None if absent or corrupt. Never fetches."""
+    path = _text_path(cache_dir, url)
+    if path.exists():
+        try:
+            return gzip.decompress(path.read_bytes()).decode()
+        except (OSError, EOFError, UnicodeDecodeError):
+            log.warning("ignoring corrupt cache entry %s", path.name)
+    return None
+
+
 class CachedFetcher:
     """Caches successful responses on disk, keyed by URL hash. Errors are never cached."""
 
@@ -101,13 +116,11 @@ class CachedFetcher:
     def get_text(self, url: str) -> str:
         """Filing documents are immutable once filed, so they never expire (ttl ignored).
         Stored gzipped: a 10-K is ~1.5 MB of HTML."""
-        path = self._dir / f"{hashlib.sha256(url.encode()).hexdigest()}.html.gz"
-        if path.exists():
-            try:
-                return gzip.decompress(path.read_bytes()).decode()
-            except (OSError, EOFError, UnicodeDecodeError):
-                log.warning("ignoring corrupt cache entry %s", path.name)
+        cached = read_cached_text(self._dir, url)
+        if cached is not None:
+            return cached
         text = self._inner.get_text(url)
+        path = _text_path(self._dir, url)
         tmp = path.with_suffix(".tmp")
         tmp.write_bytes(gzip.compress(text.encode()))
         tmp.replace(path)

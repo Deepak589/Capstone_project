@@ -11,12 +11,15 @@ import random
 import subprocess
 import sys
 from collections import Counter
+from collections.abc import Callable
 from datetime import date
+from functools import partial
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
 from filingcheck.adapters.sec.company_resolver import SecCompanyResolver
+from filingcheck.adapters.sec.decorators import read_cached_text
 from filingcheck.adapters.sec.endpoints import companyfacts_url, submissions_url
 from filingcheck.adapters.sec.fact_source import SecFactSource
 from filingcheck.adapters.sec.filings import SecFilingSource
@@ -398,6 +401,7 @@ def main(
     chunks: ChunkRepository | None = None,
     embedder: Embedder | None = None,
     retriever: Retriever | None = None,
+    cached: Callable[[str], str | None] | None = None,
 ) -> int:
     """Keyword arguments are test injection points; the CLI leaves them unset."""
     parser = argparse.ArgumentParser(prog="filingcheck")
@@ -435,6 +439,17 @@ def main(
         type=date.fromisoformat,
         default=date(2023, 1, 1),
         help="YYYY-MM-DD; filings filed on or after this (default covers fiscal 2022 onward)",
+    )
+    mode = it.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--refresh",
+        action="store_true",
+        help="re-chunk and re-embed stale filings (parse changed), replacing their chunks",
+    )
+    mode.add_argument(
+        "--audit",
+        action="store_true",
+        help="report missing/stale filings and stamp legacy rows; no download, no embedding",
     )
     gs = sub.add_parser(
         "build-goldset", help="write claims from indexed filing passages (paid LLM)"
@@ -572,6 +587,8 @@ def main(
         if args.command == "ingest-text":
             embedder = embedder or build_embedder(settings)
             store = chunks or build_chunk_store(settings, embedder)
+            backfilled = store.backfill_filings()  # legacy chunks -> rows, no embedding
+            print(json.dumps({"filings_rows_backfilled": backfilled}), file=sys.stderr)
             text_results = ingest_text(
                 _tickers(args),
                 resolver,
@@ -580,6 +597,9 @@ def main(
                 store,
                 embedder,
                 since=args.since,
+                cached=cached or partial(read_cached_text, settings.sec_cache_dir),
+                refresh=args.refresh,
+                audit=args.audit,
             )
             print(json.dumps([r.__dict__ for r in text_results], indent=2))
             return 1 if any(r.error or r.failed for r in text_results) else 0

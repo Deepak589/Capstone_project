@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from datetime import date
 from enum import StrEnum
 
@@ -73,6 +74,32 @@ class Chunk(_Frozen):
     id: str
     text: str
     metadata: ChunkMetadata
+
+
+def text_hash(text: str) -> str:
+    """The `chunk_hash` stored with every chunk."""
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+class FilingRecord(_Frozen):
+    """One row of the `filings` table: what was parsed for a filing, and how.
+
+    `parse_hash` fingerprints the parser output (sections and blocks) the stored chunks came
+    from; None for a legacy filing whose chunks are not yet verified against the parser.
+    `n_chunks` is what is stored: a store recounts it on write."""
+
+    accession: str
+    cik: str
+    ticker: str | None = None
+    form: str
+    filed: date
+    fiscal_year: int
+    fiscal_period: FiscalPeriod
+    period_end: date
+    chunker_version: str
+    parse_hash: str | None = None
+    n_blocks: int | None = None
+    n_chunks: int = 0
 
 
 class RetrievalFilter(_Frozen):

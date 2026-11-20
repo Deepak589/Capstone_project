@@ -11,7 +11,6 @@ Hard filters are never relaxed: too few hits stays too few. psycopg errors never
 
 from __future__ import annotations
 
-import hashlib
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from datetime import date
@@ -26,10 +25,12 @@ from filingcheck.domain.ports import Embedder
 from filingcheck.domain.retrieval import (
     Chunk,
     ChunkMetadata,
+    FilingRecord,
     RetrievalFilter,
     RetrievedChunk,
     Section,
     boosted,
+    text_hash,
 )
 
 RRF_K = 60
@@ -69,6 +70,23 @@ CREATE TABLE IF NOT EXISTS chunks (
 );
 CREATE INDEX IF NOT EXISTS chunks_filter ON chunks (cik, form, fiscal_year);
 CREATE INDEX IF NOT EXISTS chunks_tsv ON chunks USING gin (tsv);
+CREATE TABLE IF NOT EXISTS filings (
+    accession       text     NOT NULL,
+    chunker_version text     NOT NULL,
+    cik             char(10) NOT NULL,
+    ticker          text,
+    form            text     NOT NULL,
+    filed           date     NOT NULL,
+    fiscal_year     integer  NOT NULL,
+    fiscal_period   text     NOT NULL,
+    period_end      date     NOT NULL,
+    embed_model     text,
+    parse_hash      text,
+    n_blocks        integer,
+    n_chunks        integer  NOT NULL,
+    ingested_at     timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (accession, chunker_version)
+);
 """
 
 
@@ -76,6 +94,39 @@ _INSERT = f"""
 INSERT INTO chunks ({_COLUMNS}, chunker_version, chunk_hash, embed_model, embedding)
 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::vector)
 ON CONFLICT (accession, chunker_version, chunk_index) DO NOTHING
+"""
+
+
+_FILING_COLS = (
+    "accession, chunker_version, cik, ticker, form, filed, fiscal_year, fiscal_period, "
+    "period_end, parse_hash, n_blocks, n_chunks"
+)
+
+# Legacy rows from the chunks alone: no embedding, no parse (parse_hash stays NULL).
+_BACKFILL = """
+INSERT INTO filings (accession, chunker_version, cik, ticker, form, filed, fiscal_year,
+                     fiscal_period, period_end, embed_model, n_chunks)
+SELECT accession, chunker_version, min(cik), min(ticker), min(form), min(filed),
+       min(fiscal_year), min(fiscal_period), min(period_end), min(embed_model), count(*)
+FROM chunks GROUP BY accession, chunker_version
+ON CONFLICT (accession, chunker_version) DO NOTHING
+"""
+
+# n_chunks and embed_model come from the stored rows, not the caller: ON CONFLICT DO NOTHING
+# on chunks can make len(chunks) wrong.
+_UPSERT_FILING = """
+INSERT INTO filings (accession, chunker_version, cik, ticker, form, filed, fiscal_year,
+                     fiscal_period, period_end, parse_hash, n_blocks, embed_model, n_chunks)
+SELECT %(accession)s, %(chunker_version)s, %(cik)s, %(ticker)s, %(form)s, %(filed)s,
+       %(fiscal_year)s, %(fiscal_period)s, %(period_end)s, %(parse_hash)s, %(n_blocks)s,
+       min(embed_model), count(*)
+FROM chunks WHERE accession = %(accession)s AND chunker_version = %(chunker_version)s
+ON CONFLICT (accession, chunker_version) DO UPDATE SET
+    cik = EXCLUDED.cik, ticker = EXCLUDED.ticker, form = EXCLUDED.form,
+    filed = EXCLUDED.filed, fiscal_year = EXCLUDED.fiscal_year,
+    fiscal_period = EXCLUDED.fiscal_period, period_end = EXCLUDED.period_end,
+    parse_hash = EXCLUDED.parse_hash, n_blocks = EXCLUDED.n_blocks,
+    embed_model = EXCLUDED.embed_model, n_chunks = EXCLUDED.n_chunks, ingested_at = now()
 """
 
 
@@ -154,13 +205,9 @@ class PgVectorChunkStore:
         with self._connect() as conn:
             conn.execute(_schema(self._dim))  # trusted DDL, int dim
 
-    def add(
-        self,
-        chunks: Sequence[Chunk],
-        vectors: Sequence[Sequence[float]],
-        *,
-        chunker_version: str,
-    ) -> None:
+    def _rows(
+        self, chunks: Sequence[Chunk], vectors: Sequence[Sequence[float]], chunker_version: str
+    ) -> list[tuple[Any, ...]]:
         if len(chunks) != len(vectors):
             raise ValueError("one vector per chunk")
         rows = []
@@ -171,12 +218,68 @@ class PgVectorChunkStore:
                     c.id, m.cik, m.ticker, m.form, m.accession, m.filed, m.fiscal_year,
                     m.fiscal_period.value, m.period_end, m.section.value, m.section_title,
                     m.is_table, m.chunk_index, m.parent_id, c.text, chunker_version,
-                    hashlib.sha256(c.text.encode()).hexdigest(), self._embed_model, _vector(v),
+                    text_hash(c.text), self._embed_model, _vector(v),
                 )
             )  # fmt: skip
+        return rows
+
+    def add(
+        self,
+        chunks: Sequence[Chunk],
+        vectors: Sequence[Sequence[float]],
+        *,
+        chunker_version: str,
+    ) -> None:
+        """Chunks only, no filings row (`save_filing` is the ingest path)."""
+        rows = self._rows(chunks, vectors, chunker_version)
         if rows:
             with self._connect() as conn:
                 conn.cursor().executemany(_INSERT, rows)
+
+    def save_filing(
+        self,
+        record: FilingRecord,
+        chunks: Sequence[Chunk],
+        vectors: Sequence[Sequence[float]],
+        *,
+        replace: bool = False,
+    ) -> None:
+        v = record.chunker_version
+        rows = self._rows(chunks, vectors, v)
+        params = record.model_dump(exclude={"n_chunks"})
+        params["fiscal_period"] = record.fiscal_period.value
+        with self._connect() as conn:  # one transaction: commit at exit, rollback on error
+            if replace:
+                conn.execute(
+                    "DELETE FROM chunks WHERE accession = %s AND chunker_version = %s",
+                    (record.accession, v),
+                )
+            if rows:
+                conn.cursor().executemany(_INSERT, rows)
+            conn.execute(_UPSERT_FILING, params)
+
+    def backfill_filings(self) -> int:
+        with self._connect() as conn:
+            return conn.execute(_BACKFILL).rowcount
+
+    def get_filing(self, accession: str, *, chunker_version: str) -> FilingRecord | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                f"SELECT {_FILING_COLS} FROM filings WHERE accession = %s AND chunker_version = %s",
+                (accession, chunker_version),
+            ).fetchone()
+        if row is None:
+            return None
+        return FilingRecord(**dict(zip(_FILING_COLS.split(", "), row, strict=True)))
+
+    def stored_chunk_hashes(self, accession: str, *, chunker_version: str) -> list[str]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT chunk_hash FROM chunks WHERE accession = %s AND chunker_version = %s "
+                "ORDER BY chunk_index",
+                (accession, chunker_version),
+            ).fetchall()
+        return [r[0] for r in rows]
 
     def has_filing(self, accession: str, *, chunker_version: str) -> bool:
         with self._connect() as conn:

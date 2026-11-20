@@ -168,3 +168,30 @@ all 599 stored filings from cache gives identical chunk hashes except one ORCL 1
 parser revision, not this change. Known ceiling: these filings get no section boost; mapping
 the cross-reference index to sections is not built. HON's FY2024 10-K had the same 0-chunk
 failure and is not re-ingested yet (`ingest-text --tickers HON`).
+
+
+### 20 Nov 2026: a `filings` table records what was parsed, so stale or empty parses are queryable
+
+Before this, "some chunk exists for this accession" was the only ingest bookkeeping, so a filing
+that parsed to 0 chunks (INTC, GE, MCD, HON) left no trace in the database. Now each filing gets
+a `filings` row (PK `accession, chunker_version`, matching the chunk key) written in the same
+transaction as its chunks, with `parse_hash`, `n_blocks`, `n_chunks` (recounted from stored rows).
+- **`parse_hash` fingerprints our parser's output, not the filing.** EDGAR filings are immutable,
+  so a changed hash for the same accession means our parser (or our cache) changed. It hashes the
+  `split_sections` output, not just the raw blocks as first planned: both the 0-chunk bug and the
+  one-row-heading fix lived in `split_sections`, and a blocks-only hash would have missed them.
+- **Decision rule:** stored filing re-parsed from the local cache (no download, no embedding).
+  Same hash and count -> skip. Different -> `stale`, listed in the JSON log with exit 0: stale
+  chunks are still real filing text from an earlier parse, and failing the run after every parser
+  tweak would make routine ingest noisy. Exit 1 stays for failures. `--refresh` deletes and
+  re-writes the filing's chunks and row in one transaction (embedding happens first, so a failure
+  anywhere leaves the old chunks). No cached copy -> skipped unchecked.
+- **Backfill without re-embedding:** rows for the 635 legacy filings came from the chunks table
+  (`INSERT ... SELECT ... GROUP BY`). A legacy row gets a `parse_hash` only if re-chunking the
+  cached document reproduces the stored chunk hashes; otherwise it stays NULL and is `stale`.
+- **`ingest-text --audit`:** per ticker, filings listed on EDGAR vs rows vs stored chunks, with
+  `missing` and `stale` lists. Run on the real index: 636 listed, 635 rows, 634 verified, 1 stale
+  (ORCL 10-Q 0001564590-23-003413, the older-parser case noted above), 1 missing (HON FY2024 10-K
+  0000773840-25-000010). HON was then ingested with plain `ingest-text --tickers HON` (682 chunks,
+  all `other`: no Item headings, like Intel); the other 150,268 chunks are byte-identical.
+  ORCL is not refreshed (needs a decision: `--refresh` would re-embed it under the current parser).

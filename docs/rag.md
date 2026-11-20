@@ -7,13 +7,14 @@ How FilingCheck finds filing passages for qualitative claims. Numeric claims go 
 ```
 10-K / 10-Q / 8-K HTML -> sections (by Item title) -> section-aware chunker (tables marked)
   -> BGE-M3 embedding (context line on the embedding input only)
-  -> Postgres `chunks` (pgvector + tsvector/GIN, append-only)
+  -> Postgres `chunks` (pgvector + tsvector/GIN) + `filings` (one row per filing: parse_hash, n_chunks)
 claim (+ HyDE passage) -> hard filters (cik, form set, fiscal year set, fiscal period, filed <= as_of)
   -> dense leg + keyword leg (same filters) -> RRF -> section boost -> optional reranker (off by default)
 ```
 
 - **Filters:** hard filters are never relaxed; too few hits means Not Enough Info. Section and exact year are soft boosts.
 - **Search:** filter first, then exact search. No HNSW.
+- **Ingest bookkeeping (20 Nov):** `filings` row per (accession, chunker_version), written in the same transaction as the chunks. A re-run re-parses stored filings from the local cache (no download, no embedding): same `parse_hash` and chunk count -> skip; different -> `stale` (warning, exit 0); `ingest-text --refresh` replaces a stale filing's chunks in one transaction. `ingest-text --audit` lists missing and stale filings per ticker without downloading or embedding. The index is append-only except `--refresh`.
 - **HyDE:** on by default (`HYDE=false` turns it off). Applied for the agent's `filing_search` tool and `eval-retrieval`; not for the `plain_rag` baseline, which stays a plain chatbot search.
 - **Reranker:** `bge-reranker-v2-m3` as a Retriever decorator, **off by default**; `RERANK_MODEL=BAAI/bge-reranker-v2-m3` turns it on.
 - **Code:** `adapters/sec/filing_text.py`, `adapters/sec/filings.py`, `retrieval/chunking/section_chunker.py`, `adapters/embedding/`, `adapters/storage/chunk_store.py`, `retrieval/search/rerank.py`, `application/ingest_text.py`, `eval/retrieval.py`.
@@ -89,3 +90,5 @@ Later entries replace earlier ones where they say so.
 - Reading: the metadata filters matter more as the corpus grows (gap product vs plain is now 30
   points R@8, was 23). Plain numbers from 17 Nov are not comparable with later runs; always
   quote the index size next to them.
+
+- **2026-11-20: `filings` table replaces "any chunk exists" as ingest bookkeeping.** One row per `(accession, chunker_version)`, the same key as chunks, so a future chunker version's rows sit beside the old ones while both chunk sets exist. `parse_hash` = SHA-256 of the `split_sections` output (section, title, each block's kind and text). Legacy chunks got rows from the chunks alone (no embedding); a legacy row is stamped with `parse_hash` only if re-chunking the cached document reproduces the stored chunk hashes, so the fingerprint never claims a parse the chunks didn't come from. Details in `docs/decisions.md` (20 Nov).

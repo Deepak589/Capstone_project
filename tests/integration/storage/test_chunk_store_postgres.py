@@ -10,9 +10,17 @@ import psycopg
 import pytest
 
 from filingcheck.adapters.storage.chunk_store import PgVectorChunkStore
+from filingcheck.domain.errors import ExternalServiceError
 from filingcheck.domain.models import FiscalPeriod
 from filingcheck.domain.ports import ChunkRepository, Retriever
-from filingcheck.domain.retrieval import Chunk, ChunkMetadata, RetrievalFilter, Section
+from filingcheck.domain.retrieval import (
+    Chunk,
+    ChunkMetadata,
+    FilingRecord,
+    RetrievalFilter,
+    Section,
+    text_hash,
+)
 
 DIM = 1024
 AAPL, MSFT = "0000320193", "0000789019"
@@ -67,7 +75,7 @@ def store(dsn: str) -> Iterator[PgVectorChunkStore]:
     s = PgVectorChunkStore(dsn, _WordHashEmbedder(), dim=DIM)
     s.create_schema()
     with psycopg.connect(dsn) as conn:
-        conn.execute("TRUNCATE chunks")
+        conn.execute("TRUNCATE chunks, filings")
     yield s
 
 
@@ -235,3 +243,83 @@ def test_has_span_needs_the_exact_text_in_a_chunk_of_that_filing_and_company(
     assert not store.has_span("a", MSFT, span)  # another company's filing
     assert not store.has_span("m", MSFT, span)
     assert not store.has_span("a", AAPL, "")
+
+
+# --- filings table (20 Nov) -----------------------------------------------------------------
+
+
+def _record(accession: str = "acc", parse: str | None = "p1", n_chunks: int = 0) -> FilingRecord:
+    return FilingRecord(
+        accession=accession, cik=AAPL, form="10-K", filed=date(2024, 11, 1), fiscal_year=2024,
+        fiscal_period=FiscalPeriod.FY, period_end=date(2024, 9, 28), chunker_version="v1",
+        parse_hash=parse, n_blocks=7, n_chunks=n_chunks,
+    )  # fmt: skip
+
+
+def _vecs(*chunks: Chunk) -> list[list[float]]:
+    return _WordHashEmbedder().embed([c.text for c in chunks])
+
+
+def test_schema_is_idempotent_and_additive(store: PgVectorChunkStore) -> None:
+    _add(store, _chunk("kept", accession="k"))
+    store.create_schema()
+    store.create_schema()
+    assert store.stored_chunk_hashes("k", chunker_version="v1") == [text_hash("kept")]
+
+
+def test_backfill_creates_rows_from_stored_chunks_once(store: PgVectorChunkStore) -> None:
+    _add(store, *[_chunk(f"p{i}", accession="old", index=i) for i in range(3)])
+    _add(store, _chunk("q", accession="old2"))
+    assert store.get_filing("old", chunker_version="v1") is None
+    assert store.backfill_filings() == 2
+    assert store.backfill_filings() == 0  # idempotent
+    rec = store.get_filing("old", chunker_version="v1")
+    assert rec is not None
+    assert (rec.n_chunks, rec.parse_hash, rec.n_blocks) == (3, None, None)
+    assert (rec.cik, rec.form, rec.fiscal_year, rec.fiscal_period) == (
+        AAPL, "10-K", 2024, FiscalPeriod.FY,
+    )  # fmt: skip
+    assert store.get_filing("old", chunker_version="v2") is None
+
+
+def test_save_filing_row_matches_stored_chunk_count(store: PgVectorChunkStore) -> None:
+    chunks = [_chunk(f"p{i}", accession="acc", index=i) for i in (1, 0, 2)]
+    store.save_filing(_record(n_chunks=99), chunks, _vecs(*chunks))
+    store.save_filing(_record(n_chunks=99), chunks[:1], _vecs(chunks[0]))  # duplicate: no-op
+    rec = store.get_filing("acc", chunker_version="v1")
+    assert rec is not None and (rec.n_chunks, rec.parse_hash, rec.n_blocks) == (3, "p1", 7)
+    hashes = store.stored_chunk_hashes("acc", chunker_version="v1")
+    assert hashes == [text_hash(t) for t in ("p0", "p1", "p2")]  # chunk order
+    with psycopg.connect(store._dsn) as conn:
+        (model,) = conn.execute("SELECT embed_model FROM filings").fetchone()  # type: ignore[misc]
+    assert model == "word-hash"
+
+
+def test_zero_chunk_filing_gets_a_row_with_zero(store: PgVectorChunkStore) -> None:
+    store.save_filing(_record("empty"), [], [])
+    rec = store.get_filing("empty", chunker_version="v1")
+    assert rec is not None and rec.n_chunks == 0
+
+
+def test_refresh_replaces_chunks_in_one_transaction(store: PgVectorChunkStore) -> None:
+    old = [_chunk(f"old {i}", accession="acc", index=i) for i in range(3)]
+    store.save_filing(_record(), old, _vecs(*old))
+    new = [_chunk("new 0", accession="acc", index=0)]
+    store.save_filing(_record(parse="p2"), new, _vecs(*new), replace=True)
+    assert store.stored_chunk_hashes("acc", chunker_version="v1") == [text_hash("new 0")]
+    rec = store.get_filing("acc", chunker_version="v1")
+    assert rec is not None and (rec.parse_hash, rec.n_chunks) == ("p2", 1)
+
+
+def test_failed_refresh_rolls_back_and_keeps_old_chunks(store: PgVectorChunkStore) -> None:
+    old = [_chunk(f"old {i}", accession="acc", index=i) for i in range(3)]
+    store.save_filing(_record(), old, _vecs(*old))
+    new = [_chunk("new 0", accession="acc", index=0), _chunk("new 1", accession="acc", index=1)]
+    bad = [_vecs(new[0])[0], [0.1, 0.2]]  # 2nd vector has the wrong dimension: insert fails
+    with pytest.raises(ExternalServiceError):
+        store.save_filing(_record(parse="p2"), new, bad, replace=True)  # after the DELETE
+    assert store.stored_chunk_hashes("acc", chunker_version="v1") == [
+        text_hash(f"old {i}") for i in range(3)
+    ]
+    rec = store.get_filing("acc", chunker_version="v1")
+    assert rec is not None and (rec.parse_hash, rec.n_chunks) == ("p1", 3)

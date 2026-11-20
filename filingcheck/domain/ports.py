@@ -14,7 +14,13 @@ from pydantic import BaseModel
 
 from filingcheck.domain.llm import LLMResult, Message
 from filingcheck.domain.models import Claim, Company, Fact, Metric, Prediction
-from filingcheck.domain.retrieval import Chunk, Filing, RetrievalFilter, RetrievedChunk
+from filingcheck.domain.retrieval import (
+    Chunk,
+    Filing,
+    FilingRecord,
+    RetrievalFilter,
+    RetrievedChunk,
+)
 
 
 @runtime_checkable
@@ -115,17 +121,32 @@ class FilingSource(Protocol):
 
 @runtime_checkable
 class ChunkRepository(Protocol):
-    """Append-only chunk index. A filing's chunks are written once per chunker version."""
+    """Chunk index plus one `filings` row per (accession, chunker version) saying what was
+    parsed. Append-only, except an explicit refresh that replaces one filing's chunks."""
 
-    def add(
+    def backfill_filings(self) -> int:
+        """Create rows (parse_hash None) for stored chunks that have none, from the chunks
+        alone (no embedding). Returns rows created."""
+        ...
+
+    def get_filing(self, accession: str, *, chunker_version: str) -> FilingRecord | None: ...
+
+    def stored_chunk_hashes(self, accession: str, *, chunker_version: str) -> list[str]:
+        """`chunk_hash` of the filing's stored chunks in chunk order; [] if none."""
+        ...
+
+    def save_filing(
         self,
+        record: FilingRecord,
         chunks: Sequence[Chunk],
         vectors: Sequence[Sequence[float]],
         *,
-        chunker_version: str,
-    ) -> None: ...
-
-    def has_filing(self, accession: str, *, chunker_version: str) -> bool: ...
+        replace: bool = False,
+    ) -> None:
+        """Chunks and the filings row in ONE transaction (`n_chunks` recounted from stored
+        rows). `replace` first deletes the filing's chunks for that version; any failure
+        leaves the old chunks and row as they were."""
+        ...
 
 
 @runtime_checkable

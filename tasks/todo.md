@@ -136,10 +136,21 @@
    - [x] 19 Nov run: NFLX, T, VZ, TSLA, F, DIS indexed; INTC, GE, MCD 10-Ks gave 0 chunks with no error
    - [x] 20 Nov root cause: no "Item" heading line (cross-reference index filers) -> `split_sections` returned []; 0 chunks counted as success. Fixed test-first; 0-chunk filing now in `failed` + exit 1 (docs/decisions.md)
    - [x] 20 Nov re-ingest INTC (16 filings, 6,202 chunks), GE (16, 3,685), MCD (4 10-Ks, 1,163), 0 failed; log `data/logs/ingest_text_2026-11-20.json`. Index now 41 tickers, 635 filings, 150,268 chunks. INTC/GE (10-K and 10-Q) and MCD 10-K chunks are all `other` (no section boost)
-   - [ ] HON FY2024 10-K (0000773840-25-000010) has the same gap: `ingest-text --tickers HON`
+   - [x] HON FY2024 10-K (0000773840-25-000010): ingested 20 Nov, 682 chunks (all `other`)
    - [ ] Optional: map cross-reference index to sections so INTC/GE/MCD 10-K chunks get section boosts
 8. [ ] Plain-LLM baseline on the candidate set (not run: no live calls this round)
 9. [x] Candidate-set evals (unsigned): agent 241/252, 2 false Supported (both numeric path: Merck product sales mapped to company revenue; Walmart causal clause ignored); plain_rag 126/252, 0 false Supported. $0.16 each.
 10. [x] Numeric path scope guard: `SUB_SCOPE`/`CAUSAL` text screens abstain before extraction and hand off to research (test first; 0 of 12,316 numeric claims fire). Candidate 241 -> 245/252, false Supported 2 -> 0, numeric 136/136 unchanged; pilot 46/46, silent 19/19. $0.21 for the three runs. Correction: the Merck false Supported was a scope mismatch (product line vs company revenue), not a missing CIK filter as an earlier chat report said; the CIK filter works.
 11. [x] Bare brand names: `scoped_metric` bare-metric check after company resolution + tightened CAUSAL (20 Nov, test first). Probe (pure function): 11/11 brand + 4/4 causal misses caught; 2 of 3 false catches gone (Meta "free cash flow" now abstains on purpose); 1 of 13,342 numeric rows newly abstains (DIS "Magic Kingdom's top line"); agent re-run identical (245/252, 46/46, 19/19, false Supported 0), $0.21.
 12. [ ] Remaining scope gaps: qualifier after the metric ("cash, cash equivalents, and marketable securities", pilot gold-dc6bcb025e-r), "as <noun> outweighed" causes, name-based brands ("Disney+"), "net cash"/"net assets" pass as bare, company names with scope words trip the pre-LLM regex (171 SEC titles, none of ours). No eval row is a brand claim yet: add some when real articles arrive.
+
+## 20 Nov: `filings` table (ingest bookkeeping)
+1. [x] Unit red->green: `parse_hash` deterministic, changes on a one-sentence edit; decision table (new / skip / backfill-verify / stale / refresh / cache miss / audit) with `tests/fakes.py` store
+2. [x] Adapter: `filings` table (`CREATE TABLE IF NOT EXISTS`, PK accession+chunker_version), `backfill_filings` (INSERT..SELECT from chunks, no embedding), `get_filing`, `stored_chunk_hashes`, `save_filing` (delete+insert+row in one transaction) -> verify: integration on `filingcheck_test` (idempotent schema, backfill, rollback keeps old chunks, n_chunks = rows)
+3. [x] CLI `ingest-text --audit` (offline, no embedding, backfill only) and `--refresh` -> verify: smoke on recorded data incl. one-sentence edit -> stale -> --refresh
+4. [x] `make check` green
+5. [x] Real DB: snapshot chunks, audit (backfill), diff snapshot; HON 10-K via `ingest-text --tickers HON` only if it is the only missing filing
+6. [x] Docs: rag.md, decisions.md
+7. [ ] ORCL 10-Q 0001564590-23-003413 is stale (stored 229 chunks from an older parser, current parser gives 221, re-measured 20 Nov): decide whether to `ingest-text --tickers ORCL --refresh`
+
+Review: deviations: hash covers `split_sections` output (not raw blocks); a 0-chunk filing is retried as new (nothing to delete), not `stale`; `--refresh` never replaces a filing with an empty parse; audit uses the normal (cached) fetcher, 0 cache files written during audits. Audit on the real index 636 listed / 636 rows after HON; 635 stamped, 1 stale (ORCL). Backfill created 635 rows, no embedding; chunk ids/hashes of all pre-existing chunks unchanged (md5 snapshot before/after). Logs: `data/logs/ingest_text_audit_2026-11-20*.json`, `ingest_text_hon_2026-11-20.json`.
