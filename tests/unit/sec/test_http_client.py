@@ -64,3 +64,22 @@ def test_non_json_body_is_source_error() -> None:
     client = _client(httpx.MockTransport(lambda r: httpx.Response(200, text="<html>")))
     with pytest.raises(SourceUnavailableError, match="not valid JSON"):
         client.get_json(URL)
+
+
+def test_get_text_returns_the_document() -> None:
+    doc = "https://www.sec.gov/Archives/edgar/data/320193/x/aapl-20260926.htm"
+    client = _client(httpx.MockTransport(lambda r: httpx.Response(200, text="<p>10-K</p>")))
+    assert client.get_text(doc) == "<p>10-K</p>"
+
+
+def test_get_text_refuses_other_hosts() -> None:
+    client = _client(httpx.MockTransport(lambda r: httpx.Response(200, text="x")))
+    with pytest.raises(ConfigurationError):
+        client.get_text("https://evil.example.com/a.htm")
+
+
+def test_get_text_server_error_is_retryable() -> None:
+    client = _client(httpx.MockTransport(lambda r: httpx.Response(503)))
+    with pytest.raises(SourceUnavailableError) as e:
+        client.get_text("https://www.sec.gov/Archives/a.htm")
+    assert e.value.retryable

@@ -7,13 +7,14 @@ Adapters in `filingcheck.adapters` implement these. Keep each port small
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import date
 from typing import Any, Protocol, runtime_checkable
 
 from pydantic import BaseModel
 
 from filingcheck.domain.llm import LLMResult, Message
 from filingcheck.domain.models import Claim, Company, Fact, Metric, Prediction
-from filingcheck.domain.retrieval import RetrievalFilter, RetrievedChunk
+from filingcheck.domain.retrieval import Chunk, Filing, RetrievalFilter, RetrievedChunk
 
 
 @runtime_checkable
@@ -38,6 +39,18 @@ class JsonFetcher(Protocol):
     """Fetch a JSON document by URL. Raises SourceUnavailableError on failure."""
 
     def get_json(self, url: str) -> JsonDict: ...
+
+
+@runtime_checkable
+class TextFetcher(Protocol):
+    """Fetch a document (filing HTML) by URL. Raises SourceUnavailableError on failure."""
+
+    def get_text(self, url: str) -> str: ...
+
+
+@runtime_checkable
+class SecFetcher(JsonFetcher, TextFetcher, Protocol):
+    """Both: what the SEC HTTP client and its decorators provide."""
 
 
 @runtime_checkable
@@ -72,11 +85,47 @@ class Embedder(Protocol):
 
 
 @runtime_checkable
+class Reranker(Protocol):
+    def score(self, query: str, texts: Sequence[str]) -> list[float]:
+        """Relevance of each text to the query, higher is better."""
+        ...
+
+
+@runtime_checkable
 class Retriever(Protocol):
     """Search filing chunks. Implementations must apply every hard filter in
     `filt` to all search legs (dense and sparse) before fusing results."""
 
     def search(self, query: str, filt: RetrievalFilter, k: int = 8) -> list[RetrievedChunk]: ...
+
+
+@runtime_checkable
+class ChunkReader(Protocol):
+    def get_window(self, chunk_id: str, *, before: int, after: int) -> list[Chunk]:
+        """The chunk and its neighbours in the same filing, in reading order; [] if unknown."""
+        ...
+
+
+@runtime_checkable
+class FilingSource(Protocol):
+    def list_filings(self, cik: str, *, since: date, ticker: str | None = None) -> list[Filing]:
+        """10-K / 10-Q filings filed on or after `since`, newest first, with fiscal period."""
+        ...
+
+
+@runtime_checkable
+class ChunkRepository(Protocol):
+    """Append-only chunk index. A filing's chunks are written once per chunker version."""
+
+    def add(
+        self,
+        chunks: Sequence[Chunk],
+        vectors: Sequence[Sequence[float]],
+        *,
+        chunker_version: str,
+    ) -> None: ...
+
+    def has_filing(self, accession: str, *, chunker_version: str) -> bool: ...
 
 
 @runtime_checkable

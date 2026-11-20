@@ -82,7 +82,11 @@ def test_reproduces_every_template_label_from_stored_facts(repo: PostgresFactRep
 
 def test_factory_wires_filingcheck_to_postgres_without_network(dsn: str) -> None:
     settings = Settings(
-        anthropic_api_key="sk-test", database_url=dsn, facts_as_of=date(2026, 11, 3)
+        _env_file=None,  # hermetic: CI has no .env
+        anthropic_api_key="sk-test",
+        sec_user_agent="FilingCheck test test@example.com",
+        database_url=dsn,
+        facts_as_of=date(2026, 11, 3),
     )
     v = default_verifier_factory().create("filingcheck", settings)
     assert isinstance(v, NumericVerifier)

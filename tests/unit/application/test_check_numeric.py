@@ -273,3 +273,108 @@ def test_amount_and_sign_come_from_the_text_not_the_llm_copy() -> None:
     # digits the text doesn't contain are still rejected
     p, _ = _check(CASH_TEXT, _x(amount_text="-$10.8 billion"))
     assert p.rationale == NeiReason.EXTRACTION_REJECTED
+
+
+# Scope guard (19 Nov): the XBRL concept is company-level and the path checks only the
+# number/direction/period, so a sub-company scope or a stated cause must not be decided here.
+MERCK_ROW = (  # gold-b3831531a4-r: was Supported against total company revenue
+    "Merck & Co., Inc. reported that combined worldwide sales of Januvia and Janumet increased "
+    "in the second quarter of fiscal 2023, driven mainly by stronger U.S. demand and pricing."
+)
+WALMART_ROW = (  # gold-709682e73d-r: direction true, cause false, was Supported
+    "Walmart Inc. said its operating cash flow rose in fiscal 2023 versus fiscal 2022 mainly "
+    "because operating income grew and it bought more inventory."
+)
+_DIRECTION_UP = _x(kind="direction", amount_text=None, direction="up")
+
+
+@pytest.mark.parametrize(
+    ("text", "reason"),
+    [
+        (MERCK_ROW, NeiReason.SUB_COMPANY_SCOPE),
+        (WALMART_ROW, NeiReason.CAUSAL_CLAUSE),
+        # causal variants
+        ("Boeing's cash increased in Q2 fiscal 2024 due to debt issuance.", "causal"),
+        ("Boeing's cash increased in Q2 fiscal 2024, driven by debt issuance.", "causal"),
+        ("Boeing's cash increased in Q2 fiscal 2024 as a result of new debt.", "causal"),
+        ("Boeing's cash rise in Q2 fiscal 2024 was attributable to new debt.", "causal"),
+        ("Boeing's cash increased in Q2 fiscal 2024 because it issued debt.", "causal"),
+        ("Boeing's cash increased in Q2 fiscal 2024, primarily reflecting new debt.", "causal"),
+        # scope variants
+        ("Boeing's Commercial Airplanes segment revenue increased in Q2 fiscal 2024.", "scope"),
+        ("Boeing's Defense division revenue increased in Q2 fiscal 2024.", "scope"),
+        ("Boeing's U.S. revenue increased in Q2 fiscal 2024.", "scope"),
+        ("Boeing's revenue in Europe increased in Q2 fiscal 2024.", "scope"),
+        ("Boeing's international sales increased in Q2 fiscal 2024.", "scope"),
+        ("Boeing's revenue from services increased in Q2 fiscal 2024.", "scope"),
+        ("Boeing's product line revenue increased in Q2 fiscal 2024.", "scope"),
+        ("Boeing's Asia Pacific revenue increased in Q2 fiscal 2024.", "scope"),
+    ],
+)
+def test_scope_guard_abstains_before_extraction(text: str, reason: str) -> None:
+    p, llm = _check(text, _DIRECTION_UP)
+    want = {"causal": NeiReason.CAUSAL_CLAUSE, "scope": NeiReason.SUB_COMPANY_SCOPE}
+    assert (p.label, p.rationale) == (Label.NOT_ENOUGH_INFO, want.get(reason, reason))
+    assert llm.calls == []  # deterministic: no LLM call spent
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "BOEING CO's cash and cash equivalents increased in Q2 fiscal 2024 compared with Q2 "
+        "fiscal 2023.",
+        "Boeing's cash and cash equivalents climbed in Q2 fiscal 2024 from a year earlier, "
+        "underscoring the scale of the franchise.",
+        "Boeing's cash and cash equivalents rose in Q2 fiscal 2024, a figure we view as a useful "
+        "baseline for the planemaker's product and technology roadmap.",
+    ],
+)
+def test_plain_company_level_claims_are_still_decided(text: str) -> None:
+    p, _ = _check(text, _DIRECTION_UP)
+    assert p.label is Label.REFUTED and p.citations  # cash fell 12.0B -> 10.9B
+
+
+_NUMERIC_SETS = [
+    "data/testsets/gold/gold_candidates_seed2026_pc2_asof2026-11-03.jsonl",
+    "data/testsets/paraphrase/seed42_limit2_asof2026-11-03_para_sonnet.jsonl",
+    "data/testsets/seed42_limit2_asof2026-11-03.jsonl",
+    "data/testsets/seed42_limit10_asof2026-11-03.jsonl",
+]
+
+
+@pytest.mark.parametrize("path", _NUMERIC_SETS)
+def test_scope_guard_never_fires_on_the_numeric_rows_of_our_test_sets(path: str) -> None:
+    """Read-only over local test sets (data/ is not committed, so skip when absent)."""
+    from pathlib import Path
+
+    file = Path(__file__).resolve().parents[3] / path
+    if not file.exists():
+        pytest.skip(f"{path} not present")
+    rows = [json.loads(line)["claim"] for line in file.read_text().splitlines() if line]
+    numeric = [r["text"] for r in rows if r["claim_type"] == "numeric"]
+    assert numeric
+    guarded = {NeiReason.CAUSAL_CLAUSE, NeiReason.SUB_COMPANY_SCOPE}
+    fired = []
+    for text in numeric:
+        p, _ = _check(text, LLMOutputInvalidError("stop after the screens"))
+        if p.rationale in guarded:
+            fired.append(text)
+    assert fired == []
+
+
+def test_brand_qualified_metric_abstains_after_company_is_known() -> None:
+    # 20 Nov: no scope word, so the text screens pass; once the company is resolved, "Services"
+    # in front of "revenue" is not the company's own name, so it is not a company-level concept.
+    sep = _fact(APPLE, Metric.REVENUE, 2024, "FY", "96169000000", end=date(2024, 9, 28))
+    text = "Apple's Services revenue was $96.2 billion in fiscal 2024."
+    x = _x(
+        company="Apple",
+        ticker="AAPL",
+        metric="revenue",
+        fiscal_year=2024,
+        fiscal_period="FY",
+        amount_text="$96.2 billion",
+    )
+    p, llm = _check(text, x, sep, companies=(APPLE,))
+    assert (p.label, p.rationale) == (Label.NOT_ENOUGH_INFO, NeiReason.SUB_COMPANY_SCOPE)
+    assert len(llm.calls) == 1 and p.input_tokens == 7  # extraction tokens still counted

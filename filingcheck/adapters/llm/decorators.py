@@ -15,7 +15,7 @@ from collections.abc import Callable, Sequence
 from pydantic import BaseModel, ValidationError
 
 from filingcheck.domain.errors import ExternalServiceError
-from filingcheck.domain.llm import LLMResult, Message
+from filingcheck.domain.llm import LLMResult, Message, TokenMeter
 from filingcheck.domain.ports import KeyValueCache, LLMPort, Tracer
 
 log = logging.getLogger(__name__)
@@ -155,3 +155,25 @@ class TracedLLM:
                 cached=res.cached if res else False,
                 error=error,
             )
+
+
+class MeteredLLM:
+    """Adds each call's tokens to a `TokenMeter`. Failed calls report no tokens."""
+
+    def __init__(self, inner: LLMPort, meter: TokenMeter) -> None:
+        self._inner, self._meter = inner, meter
+
+    def complete(
+        self,
+        messages: Sequence[Message],
+        *,
+        schema: type[BaseModel] | None = None,
+        max_tokens: int = 1024,
+        thinking: bool = True,
+    ) -> LLMResult:
+        res = self._inner.complete(
+            messages, schema=schema, max_tokens=max_tokens, thinking=thinking
+        )
+        self._meter.input_tokens += res.input_tokens
+        self._meter.output_tokens += res.output_tokens
+        return res

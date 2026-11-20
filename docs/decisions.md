@@ -7,9 +7,6 @@ One line per decision: date, decision, why.
 - 2026-10-28: `Verdict` model rejects Supported/Refuted without a citation. The "no evidence, no verdict" rule is enforced by the type, not by prompt wording.
 - 2026-10-28: Pydantic frozen models for domain objects. Immutable values are safe to pass between agents and easy to compare in tests.
 - 2026-10-28: Self-hosted Langfuse v2 in docker-compose (needs only Postgres). Langfuse Cloud's free tier is the fallback if local resources are tight.
-- 2026-10-29: Metadata filtering: `cik` and `form` are hard filters never relaxed; fiscal year is a hard set (claim year + prior year) plus a soft boost for the exact year. A relaxation ladder loosens section, then years, then fiscal period when hits are too few, and logs the level used.
-- 2026-10-29: Filter first, then exact vector search (B-tree on `cik, form, fiscal_year`) as the default. At ~50 companies a company filter keeps ~2% of chunks, so exact search is fast and has perfect recall; HNSW post-filtering would return too few rows. HNSW + `hnsw.iterative_scan` only for broad queries.
-- 2026-10-29: Dense and sparse search get identical filters before RRF fusion, so fusion never mixes in unfiltered results.
 - 2026-10-29: Test-driven development with three mandatory layers per feature (unit, integration, smoke), auto-marked by folder; live tests opt-in only. Coverage floor 85% enforced in CI.
 - 2026-10-29: Domain error hierarchy; adapters translate SDK errors (e.g. Anthropic 429 -> `RateLimitedError`, 5xx -> retryable `LLMError`). Keeps dependency inversion intact and makes retry decisions explicit.
 - 2026-10-29: Replaced class-level factory registries with `ProviderFactory` instances and a `Container`. Removes global mutable state that leaked between tests.
@@ -23,7 +20,6 @@ One line per decision: date, decision, why.
 - 2026-10-31: `FactRepository` is a port that also satisfies `FactSource`, so stored facts and live SEC data are interchangeable to callers. Keyed on (cik, metric, fiscal year, fiscal period) so ingest can be re-run safely; a later filing replaces an earlier one, an older filing never overwrites a newer one (`WHERE EXCLUDED.filed >= facts.filed`).
 - 2026-10-31: Postgres adapter uses psycopg 3, one connection per call, schema created with `CREATE TABLE IF NOT EXISTS` from the adapter. No pool and no Alembic until there is a second table or measurable overhead. Integration tests run in a separate `filingcheck_test` database so a test run can never wipe ingested data.
 - 2026-10-31: Project Postgres is published on host port 5433, not 5432. A local Postgres on 5432 shadowed the container (`role "filingcheck" does not exist`). CI keeps 5432 and sets its own `DATABASE_URL`.
-- 2026-11-01: `filings` and `chunks` tables are designed in sprint 3 (7 Dec), not now. They need typed columns (cik, form, fiscal_year, fiscal_period, period_end) for the hard B-tree filters; everything stays in the `public` Postgres schema (3 tables, namespaces only add `search_path` confusion). No foreign key from `facts.accession` to `filings`, because facts are ingested before filing lists.
 - 2026-11-01: Test-set builder is a pure function of (facts, seed): input sorted, one `random.Random(seed)`, so runs repeat exactly. Per sampled fact: true claim, wrong-number (x0.5-1.5, skipped if the rendered text would not change), wrong-period (another period's real value), and a true/false direction pair. One Not Enough Info claim per company asks about the year after its latest report (nothing in the data can answer it). Gold evidence rides on `LabelledClaim`, not on `Claim`, so the claim the verifier sees carries no answer.
 - 2026-11-01: Scope is 41 large US non-financial companies in `config/companies.txt` (plain text, one ticker per line). Banks and insurers are out for now because their revenue tags differ from what the normalizer maps. Not yet checked against live SEC data: some tickers may return few facts.
 - 2026-11-01: `ingest` keeps going when one company fails and reports every ticker in JSON; exit code 1 if any failed. `--dry-run` fetches and counts without touching the database. `main()` takes optional `fetcher` and `repo` so smoke tests run the real CLI with recorded data and no network.
@@ -52,24 +48,107 @@ One line per decision: date, decision, why.
 - 2026-11-03: Compose fix: Langfuse waited only for its DB container to start, not to accept connections, so migrations failed and it exited. It now waits for a `pg_isready` healthcheck.
 - 2026-11-03: Structured LLM output uses the API's structured outputs (`messages.parse(output_format=Model)`), not "respond with JSON" in the prompt. Found on the first live run: with thinking off, Sonnet 5.5 wrote its reasoning before the JSON, so ~80% of answers failed to parse and were retried 4x. The API adds ~190 input tokens of schema overhead (~$0.002/claim total). LLM cache version bumped to 2 so answers from the old request shape are not reused.
 - 2026-11-03: `LLMPort.complete(thinking=False)` maps to `{"type": "between_tools"}` (Sonnet 5.5's thinking-off; `disabled` is a 400 there). The plain-LLM baseline uses it: a plain chatbot answer, cheapest, and thinking can't eat the 300-token cap. Part of the cache key.
-- 2026-11-04: Sparse retrieval leg is BM25-style keyword search, v1 on Postgres full-text search (`tsvector` + GIN, `ts_rank_cd`). Keeps one database and no new dependency; exact filing terms that embeddings blur still match. `ts_rank_cd` is not true BM25, so `pg_search` (real BM25) is the upgrade if Recall@k shows the keyword leg is weak.
 - 2026-11-04: Two Postgres containers on purpose: `db` (pgvector image) holds FilingCheck data; `langfuse-db` holds only Langfuse's own tables. Langfuse runs its own migrations, either can be wiped without touching the other, and moving to Langfuse Cloud deletes two services and nothing else. Both use the `pgvector/pgvector:pg16` image (Langfuse ignores the extension), so only one Postgres image sits on disk; plain `postgres:16` cost ~520 MB extra.
 - 2026-11-06: Eval result files in `filingcheck/eval/results/` are committed (were gitignored). They are small JSON (~50 KB per 100 claims) with no secrets, and every number in a report must trace to a file in git. The test sets they point to stay in `data/` (not committed); the stored test-set SHA-256 ties each result to its exact input.
 - 2026-11-07: Default LLM switched from Sonnet 5.5 to Haiku 5.5 (user's call, cost: $0.10/$0.50 vs $2/$10 per 1M tokens). The thinking-off value is chosen per model: Sonnet 5.5 needs `between_tools` (`disabled` is a 400), Haiku 5.5 takes `disabled`. The 3 Nov baseline was Sonnet 5.5; results from the two models are not comparable, so baselines and the full system must run on the same model.
-- 2026-11-08: The chunk index is append-only, keyed on accession. Filings never change after they're published, so new filings add chunks and nothing is re-embedded. Unique `(accession, chunk_hash)` makes ingest idempotent. `chunker_version` and `embed_model` on every chunk limit re-embedding to our own changes; a model change is blue/green (new vectors beside the old ones, then switch), so there's no downtime.
-- 2026-11-08: Index freshness: a daily job ingests new accessions, plus on-demand ingest when a claim's period isn't indexed yet. Without on-demand, claims about the latest quarter come back Not Enough Info exactly when a reviewer needs them checked. On-demand ingest counts against the per-claim step and spend cap.
-- 2026-11-09: No relaxation ladder. Hard filters (`cik`, form set, fiscal year set, fiscal period for quarter claims, `filed <= as_of`) are never loosened; too few hits means Not Enough Info. Loosening years or periods invites the wrong-year match that filtering exists to stop, and with filter-first exact search the ladder rarely fired anyway. `relaxation_ladder()` and `relaxation_level` deleted. Replaces the ladder part of the 2026-10-29 entry.
-- 2026-11-09: Section is a rerank boost (`RetrievalFilter.prefer_sections`), not a filter. Without a ladder a misrouted section would hide the right passage; a boost still ranks the routed section first.
-- 2026-11-09: No HNSW index. Every query has a resolved company, so exact search over the filtered rows covers it; cross-company search is out of scope and an unresolved company goes to Not Enough Info. An HNSW index on the same column could be picked by the planner for filtered queries and return too few rows. Add it only if a broad-query use case appears.
-- 2026-11-09: Chunk key is `(accession, chunker_version, chunk_index)`. The 2026-11-08 key `(accession, chunk_hash)` silently dropped new-chunker rows with identical text and repeated boilerplate within a filing. Blue/green re-embedding dropped: a model change re-embeds everything as a batch job; at this scale that takes hours and no-downtime isn't a requirement. Replaces the key and blue/green parts of the 2026-11-08 entry.
-- 2026-11-09: Freshness is a manual `filingcheck ingest` before each eval run and demo; it must bypass the cached submissions JSON. The daily job and on-demand ingest during a check are dropped: on-demand ingest made a read-only check write to the index, added fetch-and-embed latency per claim, and made eval results depend on when they ran. Known limitation: a quarter filed since the last ingest gets Not Enough Info. Replaces the 2026-11-08 freshness entry.
-- 2026-11-09: 8-K Exhibit 99.1 chunks use `form = 8-K` (no separate `source_kind`, which duplicated `form`) and get their fiscal period from the latest period end before the filing date, read from the company's XBRL period calendar, because press releases carry no `dei:` fiscal tags. `10-K/A` and `10-Q/A` are not ingested as text: most are partial (e.g. Part III only) and would need per-section tie-breaks; XBRL already handles restated numbers.
-- 2026-11-09: One chunker (section-aware, tables marked) instead of three strategies; the chunking ablation and the single- vs multi-agent ablation are dropped from Sprint 4. Neither serves a business question and both compete with must-ship work.
-- 2026-11-10: Retrieval keeps hybrid search + RRF and adds HyDE and a cross-encoder reranker (`bge-reranker-v2-m3`). RRF is the merge point for every leg (dense, keyword, rewrites, HyDE). No component is dropped up front: each is ablated in S3/S4 and removed if it adds no recall or false-supported gain. Prior evidence from RAG_dev: AND-ed `plainto_tsquery` matched 0/141 positives; OR-ed query recovered 3/34 dense misses; true BM25 11/34 with no end-to-end gain. HyDE passages are search queries only, never evidence.
-- 2026-11-12: MCP server moves from stretch to Sprint 3 core: it wraps the RAG tools (`filing_search`, `section_reader`, `table_parser`, `xbrl_lookup`) and the LangGraph agent calls them through an MCP client. Hybrid retrieval + RRF and qualitative claims always ship. Cut order is now production hardening, cloud deployment, React UI.
-- 2026-11-14: Manual ingest kept (2026-11-09 entry stands). Real-time index updates are a later upgrade, not dropped: if added, every query keeps the `filed <= as_of` filter so eval runs stay repeatable. Q4 numbers come from XBRL (FY − 9-month YTD) in Sprint 2 and from 8-K press-release text in Sprint 3.
+- 2026-11-14: Manual ingest kept (the 2026-11-09 freshness entry, now in `docs/rag.md`, stands). Real-time index updates are a later upgrade, not dropped: if added, every query keeps the `filed <= as_of` filter so eval runs stay repeatable. Q4 numbers come from XBRL (FY − 9-month YTD) in Sprint 2 and from 8-K press-release text in Sprint 3.
 - 2026-11-15: Non-template eval set for 23 Nov = paraphrase set (review T10); the 50–100 real-article set moves to Sprint 4 with the real-article test. Sonnet 5.5 rewrites each template claim in a seeded news style; code (`application/paraphrase.py`) drops any rewrite that moves the amount (same digits and scale only, no rounding or hedges, so 2–3% hard negatives can't round into the truth), sign/loss wording, fiscal period, EPS basis, direction, or adds numbers or negations. Dropping is safe; a silently changed gold label is not. Direction claims name only the later period plus "year over year", so the two periods can't be swapped. Output is frozen (`--out` must not exist) with source/output/prompt SHA-256 in a manifest, and a 10% hand-check CSV for Deepak.
 - 2026-11-15: Sprint 2 numeric verifier built lean (`application/check_numeric.py`, verifier key `filingcheck`): text screens → one LLM extraction (copy only) → code grounding → company resolver → XBRL facts filed ≤ `--as-of` → rounding rule or direction → verdict + XBRL citation, else Not Enough Info with a typed `NeiReason` in `rationale`. Value and direction claims only; growth %, ratios, TTM/YTD, Q4 derivation and the guard chain are deferred (they abstain). The design doc was not edited: it stays as reference (see tasks/lessons.md 2026-11-15).
 - 2026-11-15: Company resolution lets the LLM propose a ticker for a short name ("Boeing" → BA), but code accepts it only if the text itself contains that ticker or a distinctive word of the SEC name. Exact-match-only would abstain on almost every news sentence; an unchecked LLM ticker could compare against the wrong company.
 - 2026-11-15: Rounding rule: Supported when the filed value rounds to the stated figure (|diff| ≤ half the last digit, inclusive); sign must agree. Trailing integer zeros ("$10,900 million") are ambiguous precision: a match only at the coarse precision abstains instead of Refuted. No extra hedge allowance yet ("about $95B" for 94.93 already matches by rounding).
 - 2026-11-15: A year without "fiscal"/"calendar" counts as the fiscal year only if the company's fiscal years end in December; otherwise Not Enough Info (Apple's "2024" is ambiguous). "Calendar" always abstains this sprint.
+- 2026-11-17: Run-level spend guard on `eval` (from RAG_dev `UsageMeter`, its $20 sweep bill). `--max-usd` (default $5) stops before the call that would cross the cap; after 10 claims it extrapolates and stops if the whole run is projected over the cap. Cost = tokens x `LLM_PRICE_PER_MTOK`, cached answers cost 0. A stopped run exits 2 and writes no result file, because a partial run would be scored as the whole set. The result records `max_usd` and `usage.cost_usd`. Per-claim cap for the agent is in `docs/agent.md`.
+- 2026-11-17: Failure attribution in every eval result (`eval/attribution.py`, from RAG_dev `crag_eval`): each claim gets `correct`, `error`, `answered_wrong`, `retrieval_miss`, `refused_on_hit` (abstained although the gold quote was retrieved) or `abstained` (gold evidence is XBRL). Verifiers that retrieve (`filingcheck_agent`, `plain_rag`) return the passages they saw in `Prediction.seen`; the runner saves chunk ids only, not texts.
+
+RAG decisions moved to `docs/rag.md`; agent decisions to `docs/agent.md` (2026-11-17).
+
+## 19 Nov 2026: Opus 5.5 pre-check of the hand-check sheets
+
+Decision: `scripts/opus_judge.py` has `claude-opus-5-5` label all three hand-check sheets, writing
+`<sheet>.opus_judge.csv` beside each. It never fills the human columns (`label_correct`,
+`label_still_correct`). Why: Opus is a second opinion that lets Deepak read the disagreements
+first, not a sign-off. The same model family wrote and now judges the claims, so agreement is
+not independent proof; the advisor reviewed the first run and asked for the checks below.
+
+Method: silent = claim plus 12 passages retrieved from that company's 10-K for the named fiscal
+year (filters set from the sheet), verdict silent / supported / contradicted. Pilot = claim plus
+the stored gold quote, relation supports / contradicts / neither, compared with the label in
+code. Paraphrase = original vs paraphrase, same meaning yes/no.
+
+Results (tokens only, no Opus price in the table; ~195k input / 13k output for the main run):
+- Silent 19/19 agree (re-run with the year and form filter; same). Retriever-independent check
+  (`scripts/silent_sanity.py`, SQL only): all 19 named 10-Ks are indexed (196-731 chunks). The
+  rarest claim words are absent, or never appear together (Chrome + divest, spin off + gaming,
+  hospital + build: 0 chunks). Limit: "silent" means not found in the indexed text.
+- Paraphrase 55/55 agree. Negative control: 21 planted errors (number, scale, direction,
+  period) on 12 rows, 21 caught.
+- Silent control: 6 claims the filing states, 4 caught as not silent. The 2 misses are my
+  control's fault: those claims come from 10-Q facts and the judge only sees the 10-K, so
+  "silent" is right for them. Treat 4/4 valid controls as caught.
+- Pilot 43/46 agree. The 3 disagreements are all "supported" rows. Checked against the full
+  chunk: Oracle (gold-32f32f34ba-s) and Salesforce (gold-b93b807890-s) have a truncated evidence
+  span; the full passage does state the claim, so the label stands and the stored quote needs
+  extending. Meta (gold-6f1c14a6b9-s): the quote covers mobile-OS challenges only; the claim
+  adds carriers, handset makers and browsers, so the label is doubtful. Needs a human.
+Still open: the pilot judge cannot see company, period or accession; a code check that each
+quote's chunk belongs to the claim's filing is not written.
+
+### 19 Nov 2026: pilot gold evidence spans fixed (5 rows)
+
+All 3 Opus disagreements were evidence-span problems, not wrong labels. Meta: the full chunk
+does say "if our relationships with such third parties deteriorate, our user growth,
+engagement, and monetization could be adversely affected", just in a different sentence from
+the stored quote, so the earlier "doubtful label" note was wrong. Extended spans (all verbatim
+from the chunk): Oracle -s/-r (through "continued demand for our software offerings"),
+Salesforce -s/-r (the revenue-recognition bullet), Meta -s (the "Such actions may adversely
+affect ... could be harmed" passage). Labels and claim text unchanged. Opus re-run: pilot 46/46.
+The pre-fix files are kept as `gold_pilot_..._asof2026-11-03.v1.*` and the manifest records both
+sha256 values, because the 17-18 Nov eval results cite the old sha (verifiers never read the
+evidence text, so their numbers stand; the retrieval eval matches by chunk, and the new spans
+sit in the same chunks). Data files are gitignored.
+
+### 19 Nov 2026: agent prompt rule for direction flips
+
+The agent labelled a claim Supported while citing a quote that says the opposite direction
+(pilot gold-0a440dd100-r); only the quote check saved it. Added one prompt rule (opposite
+direction in the cited quote/XBRL value -> refuted, not supported) rather than letting the
+check's verdict set the label, so a second Haiku call never overrules the agent. Measured:
+pilot 46/46 (was 45/46), silent 19/19 (unchanged), false Supported 0 on both. Details in
+`docs/agent.md`.
+
+### 19 Nov 2026: unsigned golden candidate set
+
+`build-goldset --with-numeric --exclude <pilot>` composes the two existing builders: qualitative
+claims from `make_gold_claims` (Sonnet, filing passages) and numeric rows from `build_test_set`
+(XBRL, no LLM), at most one per company per kind (true, wrong number, wrong period, direction) so
+each company weighs the same. Before writing, every row is checked against the stores, not the
+generator: a filing quote must be verbatim (`strpos`, case kept) in a stored chunk of that
+accession and company; an XBRL citation must equal a stored fact (accession, concept, value,
+period). Any failure writes nothing. Not Enough Info rows are left out: they carry no evidence.
+Pilot passages are excluded so the set stays held out from the prompt tuning above.
+
+### 19 Nov 2026: numeric-path scope guard (deterministic, no LLM)
+
+The numeric path decided two qualitative candidate rows as Supported at confidence 1.0: a
+Merck product-line claim (Januvia/Janumet sales) checked against total company revenue, and a
+Walmart "rose mainly because ..." claim where only the direction was checked. The CIK filter
+was fine; the gap was scope. Two regexes in `domain/claim_text.py` (`SUB_SCOPE`: segment,
+division, product line, brand, region/geography, "sales of <non-$>"; `CAUSAL`: because, due
+to, driven, mainly, attributable to ...) screen the text before the extraction call and abstain
+as `sub_company_scope` / `causal_clause`, which the agent hands to the research loop. Kept as
+text screens next to the existing ones, not a guard-chain class: `domain/guards.py` from
+PLAN.md does not exist and two regexes don't need one. Tuned to fire on 0 of 12,316 numeric
+claims in `data/testsets` (template + paraphrase), checked by a unit test. Known ceiling: a bare
+brand with no scope word or cause ("Januvia sales fell") still reaches the extractor.
+
+### 20 Nov 2026: scope guard checks that the metric is "bare", not a word list of brands
+
+A brand lexicon would always be behind real articles. Instead, once the company is resolved, the
+words right before the metric must be the company's own name/ticker or generic words, then a
+closed set of link words; any other word ("iPhone", "automotive", "data center") means a sub-
+company scope and the claim goes to the research loop. Fails closed: an unseen verb or no metric
+wording abstains. Runs after extraction because the eval strips the company from the claim; it
+adds no LLM call. Cost on 13,342 numeric rows: 1 abstention ("Magic Kingdom's top line").
+"International Business" is excluded with a lookahead in the pre-LLM regex, which can't know the
+company yet. Details and remaining gaps in `docs/agent.md`.
+

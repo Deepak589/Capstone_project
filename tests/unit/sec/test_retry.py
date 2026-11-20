@@ -26,3 +26,10 @@ def test_non_retryable_error_is_not_retried() -> None:
     with pytest.raises(SourceUnavailableError):
         RetryingFetcher(inner, attempts=3, sleep=FakeClock().sleep).get_json("u")
     assert len(inner.urls) == 1
+
+
+def test_text_fetch_is_retried_too() -> None:
+    clock = FakeClock()
+    inner = RecordingFetcher(texts={"u": "<p>hi</p>"}, fail_first=1)
+    assert RetryingFetcher(inner, sleep=clock.sleep).get_text("u") == "<p>hi</p>"
+    assert inner.urls == ["u", "u"]

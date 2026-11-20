@@ -155,6 +155,15 @@ class Verdict(_Frozen):
         return self
 
 
+class SeenChunk(_Frozen):
+    """A filing passage a verifier retrieved. Lets the eval tell a retrieval miss from a
+    wrong abstention; the runner keeps only the chunk id in the saved result."""
+
+    accession: str
+    chunk_id: str
+    text: str
+
+
 class Prediction(_Frozen):
     """What a `Verifier` asserts about one claim, as scored by the eval. Unlike `Verdict` it
     allows Supported/Refuted without a citation: baselines answer without evidence, and the eval
@@ -169,6 +178,10 @@ class Prediction(_Frozen):
     output_tokens: int = 0
     cached: bool = False  # answer came from the LLM cache (cost 0)
     error: str | None = None  # exception class name when the verifier failed and abstained
+    seen: tuple[SeenChunk, ...] = ()  # passages retrieved for this claim (agent, plain_rag)
+    steps: int = 0  # agent LLM steps and tool calls, logged so the caps can be audited
+    tool_calls: int = 0
+    cost_usd: float = 0.0  # agent only: tokens x model price, compared against the spend cap
 
 
 class LabelledClaim(_Frozen):

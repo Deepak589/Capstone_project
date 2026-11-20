@@ -26,6 +26,33 @@ class _Frozen(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
+class Block(_Frozen):
+    """One paragraph or one whole table of filing text."""
+
+    text: str
+    is_table: bool = False
+
+
+class FilingSection(_Frozen):
+    section: Section
+    title: str  # "Item 1A. Risk Factors"; "" for text outside any item
+    blocks: tuple[Block, ...]
+
+
+class Filing(_Frozen):
+    """One 10-K / 10-Q / 8-K document and the period it reports on."""
+
+    cik: str
+    ticker: str | None = None
+    form: str
+    accession: str
+    filed: date
+    fiscal_year: int
+    fiscal_period: FiscalPeriod
+    period_end: date
+    url: str
+
+
 class ChunkMetadata(_Frozen):
     cik: str
     ticker: str | None = None
@@ -36,6 +63,7 @@ class ChunkMetadata(_Frozen):
     fiscal_period: FiscalPeriod
     period_end: date
     section: Section
+    section_title: str = ""
     is_table: bool = False
     chunk_index: int = Field(ge=0)
     parent_id: str | None = None
@@ -51,25 +79,41 @@ class RetrievalFilter(_Frozen):
     """Hard filters narrow the candidate set and are never relaxed: too few hits
     means Not Enough Info. `prefer_*` fields only boost ranking."""
 
-    ciks: tuple[str, ...]
+    ciks: tuple[str, ...] = ()
+    any_company: bool = False  # plain-RAG baseline only: no company filter
     forms: tuple[str, ...] = ()
     fiscal_years: tuple[int, ...] = ()
     fiscal_periods: tuple[FiscalPeriod, ...] = ()
+    as_of: date | None = None  # only filings filed on or before this date (reproducible evals)
     prefer_sections: tuple[Section, ...] = ()
     prefer_fiscal_year: int | None = None
 
     @model_validator(mode="after")
     def _company_required(self) -> RetrievalFilter:
-        # Company is always required. Cross-company search is out of scope:
-        # an unresolved company goes to Not Enough Info.
-        if not self.ciks:
-            raise ValueError("RetrievalFilter needs at least one CIK")
+        # The product always filters by company: an unresolved company goes to Not Enough
+        # Info. Only the plain-RAG baseline searches everything, and must ask for it.
+        if self.any_company == bool(self.ciks):
+            raise ValueError("RetrievalFilter needs CIKs, or any_company=True without CIKs")
         return self
 
 
 class RetrievedChunk(_Frozen):
     chunk: Chunk
     score: float
+
+
+YEAR_BOOST = SECTION_BOOST = 0.2  # ponytail: fixed multipliers; tune on the S3 retrieval set
+
+
+def boosted(score: float, meta: ChunkMetadata, filt: RetrievalFilter) -> float:
+    """Soft boosts for the exact claim year and preferred sections: they reorder, never
+    filter, so a misrouted claim still finds its evidence."""
+    boost = 1.0
+    if filt.prefer_fiscal_year is not None and meta.fiscal_year == filt.prefer_fiscal_year:
+        boost += YEAR_BOOST
+    if meta.section in filt.prefer_sections:
+        boost += SECTION_BOOST
+    return score * boost
 
 
 _DEFAULT_SECTIONS: dict[ClaimType, tuple[Section, ...]] = {

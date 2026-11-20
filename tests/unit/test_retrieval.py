@@ -55,3 +55,10 @@ def test_filters_are_never_relaxed() -> None:
     # No relaxation ladder: too few hits means Not Enough Info, not looser filters.
     with pytest.raises(ValidationError):
         RetrievalFilter(ciks=("0000320193",), relaxation_level=1)  # type: ignore[call-arg]
+
+
+def test_any_company_is_explicit_and_exclusive() -> None:
+    # only the plain-RAG baseline searches across companies, and it has to say so
+    assert RetrievalFilter(any_company=True).ciks == ()
+    with pytest.raises(ValidationError):
+        RetrievalFilter(ciks=("0000320193",), any_company=True)

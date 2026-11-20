@@ -7,14 +7,16 @@ which is what the product would do, and is counted in `usage.errors` so it can't
 from __future__ import annotations
 
 import json
+from collections import Counter
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 from typing import Any
 
-from filingcheck.domain.errors import FilingCheckError
+from filingcheck.domain.errors import BudgetExceededError, FilingCheckError
 from filingcheck.domain.models import Label, LabelledClaim, Prediction
 from filingcheck.domain.ports import Verifier
+from filingcheck.eval.attribution import attribute
 from filingcheck.eval.metrics import (
     blind,
     bootstrap_ci,
@@ -36,6 +38,14 @@ def _predict(verifier: Verifier, lc: LabelledClaim) -> Prediction:
         )
 
 
+PROJECT_AFTER = 10  # claims run before the whole run's cost is extrapolated and checked
+
+
+def _cost(p: Prediction, price: tuple[float, float]) -> float:
+    """Dollar cost of one prediction; a cached answer cost nothing."""
+    return 0.0 if p.cached else (p.input_tokens * price[0] + p.output_tokens * price[1]) / 1e6
+
+
 def _scores(gold: Sequence[Label], pred: Sequence[Label]) -> dict[str, Any]:
     return {
         "n": len(gold),
@@ -45,12 +55,37 @@ def _scores(gold: Sequence[Label], pred: Sequence[Label]) -> dict[str, Any]:
 
 
 def run_eval(
-    test_set: Sequence[LabelledClaim], verifier: Verifier, *, cutoff: date | None = None
+    test_set: Sequence[LabelledClaim],
+    verifier: Verifier,
+    *,
+    cutoff: date | None = None,
+    price_per_mtok: tuple[float, float] | None = None,
+    max_usd: float | None = None,
 ) -> dict[str, Any]:
-    preds = [_predict(verifier, lc) for lc in test_set]
+    """With `price_per_mtok` the result reports cost. With `max_usd` as well, the run stops
+    before the call that would cross the cap, and after PROJECT_AFTER claims it stops if the
+    whole run is projected to cost more (the first claims are a rough guide only)."""
+    preds: list[Prediction] = []
+    spent = 0.0
+    for i, lc in enumerate(test_set, start=1):
+        if price_per_mtok is not None and max_usd is not None:
+            if spent >= max_usd:
+                raise BudgetExceededError(f"spent ${spent:.4f} >= cap ${max_usd:.2f}")
+            if i == PROJECT_AFTER + 1:
+                projected = spent / PROJECT_AFTER * len(test_set)
+                if projected > max_usd:
+                    raise BudgetExceededError(
+                        f"projected ${projected:.2f} for {len(test_set)} claims > cap "
+                        f"${max_usd:.2f} (spent ${spent:.4f} on {PROJECT_AFTER})"
+                    )
+        p = _predict(verifier, lc)
+        preds.append(p)
+        if price_per_mtok is not None:
+            spent += _cost(p, price_per_mtok)
     gold = [lc.label for lc in test_set]
     pred = [p.label for p in preds]
     kinds = [lc.perturbation or "true" for lc in test_set]
+    buckets = [attribute(lc, p) for lc, p in zip(test_set, preds, strict=True)]
 
     by_cutoff = None
     if cutoff is not None:
@@ -83,7 +118,9 @@ def run_eval(
             "output_tokens": sum(p.output_tokens for p in preds),
             "errors": sum(p.error is not None for p in preds),
             "cache_hits": sum(p.cached for p in preds),
+            "cost_usd": spent if price_per_mtok is not None else None,
         },
+        "attribution": dict(Counter(buckets)),
         "predictions": [
             {
                 "claim_id": p.claim_id,
@@ -93,8 +130,13 @@ def run_eval(
                 "perturbation": k,
                 "error": p.error,
                 "rationale": p.rationale,
+                "attribution": b,
+                "seen_chunk_ids": [s.chunk_id for s in p.seen],  # texts are not saved
+                "steps": p.steps,
+                "tool_calls": p.tool_calls,
+                "cost_usd": p.cost_usd,
             }
-            for p, g, k in zip(preds, gold, kinds, strict=True)
+            for p, g, k, b in zip(preds, gold, kinds, buckets, strict=True)
         ],
     }
 

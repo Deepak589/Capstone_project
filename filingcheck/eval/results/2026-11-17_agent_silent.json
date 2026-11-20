@@ -1,0 +1,502 @@
+{
+  "verifier": "filingcheck_agent",
+  "n": 19,
+  "false_supported_rate": {
+    "value": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ]
+  },
+  "macro_f1": {
+    "value": 0.45714285714285713,
+    "ci95": [
+      0.3870967741935484,
+      1.0
+    ]
+  },
+  "by_perturbation": {
+    "silent": {
+      "n": 19,
+      "accuracy": 0.8421052631578947
+    }
+  },
+  "by_cutoff": {
+    "cutoff": "2026-06-30",
+    "before": {
+      "n": 19,
+      "false_supported_rate": 0.0,
+      "macro_f1": 0.45714285714285713
+    },
+    "after": {
+      "n": 0,
+      "false_supported_rate": 0.0,
+      "macro_f1": 0.0
+    }
+  },
+  "usage": {
+    "input_tokens": 234705,
+    "output_tokens": 11765,
+    "errors": 0,
+    "cache_hits": 0,
+    "cost_usd": 0.029353
+  },
+  "attribution": {
+    "correct": 16,
+    "answered_wrong": 3
+  },
+  "predictions": [
+    {
+      "claim_id": "silent-f405246130",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "Two searches of Apple's FY2025 10-K business, risk factors, and MD&A sections returned only generic language about product introductions and competition, with no mention of a planned branded electric vehicle. Absence from the retrieved passages does not establish the claim is false, so the verdict is not_enough_info.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0000320193-25-000079:section-v1:7",
+        "0000320193-25-000079:section-v1:30",
+        "0000320193-25-000079:section-v1:4",
+        "0000320193-24-000123:section-v1:7",
+        "0000320193-24-000123:section-v1:30",
+        "0000320193-24-000123:section-v1:31",
+        "0000320193-25-000079:section-v1:3",
+        "0000320193-25-000079:section-v1:6",
+        "0000320193-25-000079:section-v1:27",
+        "0000320193-25-000079:section-v1:20"
+      ],
+      "steps": 3,
+      "tool_calls": 2,
+      "cost_usd": 0.0021192
+    },
+    {
+      "claim_id": "silent-c907d7549d",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "Two searches of Apple's FY2025 10-K, covering business, risk factors, financial statements and notes, returned no passage mentioning a joint venture or any relationship with a Chinese state-owned bank. The retrieved text covers segments, supply chain and risk factors, none of which states the claim. Absence in the retrieved passages does not prove the claim false, so the label is not_enough_info rather than refuted.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0000320193-25-000079:section-v1:34",
+        "0000320193-25-000079:section-v1:51",
+        "0000320193-24-000123:section-v1:50",
+        "0000320193-24-000123:section-v1:35",
+        "0000320193-24-000123:section-v1:13",
+        "0000320193-25-000079:section-v1:52",
+        "0000320193-25-000079:section-v1:157",
+        "0000320193-25-000079:section-v1:21",
+        "0000320193-25-000079:section-v1:150",
+        "0000320193-25-000079:section-v1:2",
+        "0000320193-25-000079:section-v1:13"
+      ],
+      "steps": 3,
+      "tool_calls": 2,
+      "cost_usd": 0.0022168
+    },
+    {
+      "claim_id": "silent-73abb17fd4",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "The retrieved FY2025 10-K passages describe Apple's products, services, and outsourced manufacturing and logistics, including that Apple has outsourced much of its transportation and logistics management. None mention Apple owning or operating a fleet of delivery aircraft, so the claim is neither stated nor contradicted in the retrieved text.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0000320193-25-000079:section-v1:1",
+        "0000320193-25-000079:section-v1:7",
+        "0000320193-25-000079:section-v1:0",
+        "0000320193-25-000079:section-v1:28",
+        "0000320193-25-000079:section-v1:21",
+        "0000320193-25-000079:section-v1:24"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010989
+    },
+    {
+      "claim_id": "silent-30717b6414",
+      "gold": "not_enough_info",
+      "label": "refuted",
+      "confidence": 0.8,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "Across two FY2026 searches, the 10-K describes XBOX as a continuing segment within More Personal Computing, with investment in studios and growth plans, and contains no mention of a spin-off or separation of the gaming business. The filing describes the opposite of the claim, but no passage directly contradicts it, so this is a weak refutation and confidence is moderate.",
+      "attribution": "answered_wrong",
+      "seen_chunk_ids": [
+        "0001193125-26-323660:section-v1:45",
+        "0000950170-25-100235:section-v1:17",
+        "0001193125-26-323660:section-v1:16",
+        "0000950170-25-100235:section-v1:19",
+        "0000950170-25-100235:section-v1:44",
+        "0000950170-25-100235:section-v1:15",
+        "0001193125-26-323660:section-v1:18",
+        "0001193125-26-323660:section-v1:19",
+        "0001193125-26-323660:section-v1:125",
+        "0001193125-26-323660:section-v1:17"
+      ],
+      "steps": 3,
+      "tool_calls": 2,
+      "cost_usd": 0.0022381000000000002
+    },
+    {
+      "claim_id": "silent-25084f29e8",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "The retrieved FY2026 10-K passages describe Azure, datacenters, colocation facilities, and third-party cloud infrastructure providers, but none mention a company-owned satellite fleet or satellites for Azure connectivity. The claim is not supported by the passages shown, and nothing in them contradicts it, so the label is not_enough_info.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001193125-26-323660:section-v1:12",
+        "0001193125-26-323660:section-v1:38",
+        "0001193125-26-323660:section-v1:132",
+        "0001193125-26-323660:section-v1:14",
+        "0001193125-26-323660:section-v1:41",
+        "0001193125-26-323660:section-v1:70"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010484000000000001
+    },
+    {
+      "claim_id": "silent-7fe76f96ce",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "The FY2026 10-K results discuss datacenter buildout, AI investments, and land availability, but none mention a theme park. The claim is not stated in the passages shown, and no passage contradicts it, so there is insufficient evidence either way.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001193125-26-323660:section-v1:38",
+        "0000950170-25-100235:section-v1:306",
+        "0001193125-26-323660:section-v1:312",
+        "0000950170-25-100235:section-v1:297",
+        "0001193125-26-323660:section-v1:21",
+        "0000950170-25-100235:section-v1:22"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010084
+    },
+    {
+      "claim_id": "silent-601c38ab1b",
+      "gold": "not_enough_info",
+      "label": "refuted",
+      "confidence": 0.8,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "The FY2025 10-K describes antitrust remedies in the Search case (distribution restrictions, data sharing, syndication) and an appeal, but none of the retrieved passages mention a plan to divest Chrome. The filing describes remedies that do not include divesting Chrome, which contradicts the claim, though the retrieved text does not state a Chrome divestiture is ruled out, so confidence is moderate.",
+      "attribution": "answered_wrong",
+      "seen_chunk_ids": [
+        "0001652044-25-000014:section-v1:77",
+        "0001652044-26-000018:section-v1:89",
+        "0001652044-26-000018:section-v1:429",
+        "0001652044-25-000014:section-v1:96",
+        "0001652044-25-000014:section-v1:433",
+        "0001652044-26-000018:section-v1:344"
+      ],
+      "steps": 3,
+      "tool_calls": 2,
+      "cost_usd": 0.0015296
+    },
+    {
+      "claim_id": "silent-8081363331",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "The retrieved FY2025 10-K passages cover risk factors, segments, cash flows, purchase commitments and accounting policies, but none mention building a retail banking arm. Absence from these results is not proof the 10-K lacks such a statement, so the claim cannot be confirmed or refuted on this evidence.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001652044-26-000018:section-v1:43",
+        "0001652044-26-000018:section-v1:245",
+        "0001652044-26-000018:section-v1:393",
+        "0001652044-26-000018:section-v1:164",
+        "0001652044-26-000018:section-v1:301",
+        "0001652044-26-000018:section-v1:172"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010838000000000002
+    },
+    {
+      "claim_id": "silent-a32ef88823",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "Two searches of Alphabet's fiscal 2025 10-K across business, notes, MD&A, risk factors and market risk sections returned only general disclosures about non-marketable equity investments and no passage mentioning an ownership stake in a professional sports team. The claim can be neither confirmed nor contradicted from the retrieved passages.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001652044-26-000018:section-v1:196",
+        "0001652044-26-000018:section-v1:20",
+        "0001652044-25-000014:section-v1:102",
+        "0001652044-26-000018:section-v1:432",
+        "0001652044-26-000018:section-v1:189",
+        "0001652044-26-000018:section-v1:103",
+        "0001652044-26-000018:section-v1:47",
+        "0001652044-26-000018:section-v1:164",
+        "0001652044-26-000018:section-v1:247",
+        "0001652044-26-000018:section-v1:268",
+        "0001652044-26-000018:section-v1:183"
+      ],
+      "steps": 3,
+      "tool_calls": 2,
+      "cost_usd": 0.0022318000000000004
+    },
+    {
+      "claim_id": "silent-04b5311507",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "Searches of the FY2025 10-K business, MD&A, and risk factor sections describe Meta Quest VR headsets, Ray-Ban/Oakley Meta AI glasses, and Meta Ray-Ban Display, with consumer hardware risk language, but no passage states that Meta has begun selling smartphones under the Meta brand. The claim is neither confirmed nor contradicted by the retrieved passages.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001628280-26-003942:section-v1:203",
+        "0001628280-26-003942:section-v1:8",
+        "0001628280-26-003942:section-v1:2",
+        "0001628280-26-003942:section-v1:12",
+        "0001628280-26-003942:section-v1:13",
+        "0001628280-26-003942:section-v1:3",
+        "0001628280-26-003942:section-v1:80",
+        "0001628280-26-003942:section-v1:15",
+        "0001628280-26-003942:section-v1:132",
+        "0001628280-26-003942:section-v1:45",
+        "0001628280-26-003942:section-v1:33",
+        "0001628280-26-003942:section-v1:32"
+      ],
+      "steps": 3,
+      "tool_calls": 2,
+      "cost_usd": 0.0021638
+    },
+    {
+      "claim_id": "silent-de2fd70b68",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "Two searches of Meta's FY2025 10-K, using terms for cryptocurrency treasury, bitcoin, and digital assets, returned no passage mentioning a cryptocurrency treasury allocation or any board approval of one. The returned passages cover accounting policies, the balance sheet, risk factors, and market risk, none of which address the claim. The filing evidence is therefore insufficient to support or refute the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001628280-26-003942:section-v1:283",
+        "0001628280-26-003942:section-v1:273",
+        "0001628280-26-003942:section-v1:284",
+        "0001326801-25-000017:section-v1:283",
+        "0001628280-26-003942:section-v1:329",
+        "0001326801-25-000017:section-v1:238",
+        "0001628280-26-003942:section-v1:254",
+        "0001628280-26-003942:section-v1:14",
+        "0001628280-26-003942:section-v1:251",
+        "0001628280-26-003942:section-v1:95"
+      ],
+      "steps": 3,
+      "tool_calls": 2,
+      "cost_usd": 0.0021899000000000003
+    },
+    {
+      "claim_id": "silent-3de906f1b3",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "The search results from Meta's fiscal 2025 10-K cover cost of revenue, R&D, marketing, legal proceedings, cybersecurity, IP, and content costs, but none mention owning a professional football team. No passage supports or contradicts the claim, so the evidence is insufficient.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001628280-26-003942:section-v1:204",
+        "0001628280-26-003942:section-v1:150",
+        "0001628280-26-003942:section-v1:9",
+        "0001628280-26-003942:section-v1:148",
+        "0001628280-26-003942:section-v1:270",
+        "0001628280-26-003942:section-v1:135"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010151000000000001
+    },
+    {
+      "claim_id": "silent-2a08055afe",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "The search of NVIDIA's FY2026 10-K returned only generic risk-factor language about acquisitions and investments, along with unrelated business and accounting passages. None of the passages states that NVIDIA plans to acquire a car manufacturer, and none contradicts it, so the claim can be neither supported nor refuted from these results.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001045810-26-000021:section-v1:65",
+        "0001045810-26-000021:section-v1:67",
+        "0001045810-26-000021:section-v1:203",
+        "0001045810-25-000023:section-v1:67",
+        "0001045810-26-000021:section-v1:17",
+        "0001045810-25-000023:section-v1:66"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010808000000000003
+    },
+    {
+      "claim_id": "silent-71d0093d16",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "Two searches of Salesforce's FY2025 10-K (fiscal year ended January 31, 2025) found no statement that the company owns a professional sports franchise. The properties and risk factor passages mention office and transit-center naming rights and a strategic investment portfolio, but nothing about owning a sports team. Absence of evidence in the retrieved passages does not establish the claim is false, so the label is not_enough_info rather than refuted.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001108524-25-000006:section-v1:215",
+        "0001108524-26-000060:section-v1:219",
+        "0001108524-26-000060:section-v1:23",
+        "0001108524-25-000006:section-v1:213",
+        "0001108524-26-000060:section-v1:217",
+        "0001108524-26-000060:section-v1:220",
+        "0001108524-25-000006:section-v1:18",
+        "0001108524-26-000060:section-v1:108",
+        "0001108524-25-000006:section-v1:106",
+        "0001108524-25-000006:section-v1:185",
+        "0001108524-25-000006:section-v1:260",
+        "0001108524-25-000006:section-v1:55"
+      ],
+      "steps": 3,
+      "tool_calls": 2,
+      "cost_usd": 0.0020739
+    },
+    {
+      "claim_id": "silent-002e9ac8e0",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "Two searches of Salesforce's FY2025 10-K (filed 2025 and 2026) returned no passage mentioning a consumer retail banking licence. The results covered export controls, industry regulation, indemnification, and audit reports, none of which states that Salesforce holds a banking licence. The claim is therefore unsupported by the retrieved filings, but I have not found a passage that contradicts it either.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001108524-25-000006:section-v1:78",
+        "0001108524-26-000060:section-v1:82",
+        "0001108524-24-000005:section-v1:77",
+        "0001108524-26-000060:section-v1:72",
+        "0001108524-25-000006:section-v1:69",
+        "0001108524-26-000060:section-v1:23",
+        "0001108524-25-000006:section-v1:234",
+        "0001108524-26-000060:section-v1:236",
+        "0001108524-26-000060:section-v1:188",
+        "0001108524-25-000006:section-v1:185",
+        "0001108524-26-000060:section-v1:351",
+        "0001108524-26-000060:section-v1:195"
+      ],
+      "steps": 3,
+      "tool_calls": 2,
+      "cost_usd": 0.0021403000000000004
+    },
+    {
+      "claim_id": "silent-adf59f8897",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "The FY2025 10-K property and lease passages retrieved describe San Francisco Bay Area offices and general international office space but do not mention a Dubai regional headquarters or any lease signed for one. Absence from these results is not a contradiction, so the claim cannot be confirmed or refuted from the evidence available.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001108524-26-000060:section-v1:228",
+        "0001108524-26-000060:section-v1:108",
+        "0001108524-25-000006:section-v1:106",
+        "0001108524-24-000005:section-v1:171",
+        "0001108524-24-000005:section-v1:107",
+        "0001108524-26-000060:section-v1:229"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010033000000000002
+    },
+    {
+      "claim_id": "silent-00b163b8fa",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "The fiscal 2025 10-K passages retrieved cover the planned Orthopaedics separation, cybersecurity risks, and critical accounting estimates. None mention entering the cryptocurrency business, so the claim is neither stated nor contradicted in the retrieved evidence.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0000200406-26-000016:section-v1:64",
+        "0000200406-26-000016:section-v1:68",
+        "0000200406-26-000016:section-v1:73",
+        "0000200406-25-000038:section-v1:64",
+        "0000200406-26-000016:section-v1:169",
+        "0000200406-25-000038:section-v1:68"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010158
+    },
+    {
+      "claim_id": "silent-b0280273a4",
+      "gold": "not_enough_info",
+      "label": "refuted",
+      "confidence": 0.8,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "The fiscal 2025 10-K describes a planned separation of the Orthopaedics business, not a plan to build a hospital chain. The retrieved passages contain no mention of building hospitals, so the claim is contradicted by the stated strategic direction of divesting a business rather than expanding into hospitals.",
+      "attribution": "answered_wrong",
+      "seen_chunk_ids": [
+        "0000200406-26-000016:section-v1:96",
+        "0000200406-26-000016:section-v1:64",
+        "0000200406-26-000016:section-v1:169",
+        "0000200406-26-000016:section-v1:333",
+        "0000200406-26-000016:section-v1:171",
+        "0000200406-26-000016:section-v1:113"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010107
+    },
+    {
+      "claim_id": "silent-e89f098547",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "The fiscal 2026 10-K excerpts returned discuss product development, AI products, and restructuring, but none state a plan to launch a consumer smartphone. Absence from these passages does not prove the claim is false, so it cannot be refuted, and no passage supports it.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001193125-26-277521:section-v1:63",
+        "0001193125-26-277521:section-v1:43",
+        "0001193125-26-277521:section-v1:45",
+        "0001193125-26-277521:section-v1:283",
+        "0001193125-26-277521:section-v1:242",
+        "0001193125-26-277521:section-v1:161"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010844000000000001
+    }
+  ],
+  "config": {
+    "verifier": "filingcheck_agent",
+    "llm_provider": "anthropic",
+    "llm_model": "claude-haiku-5-5",
+    "testset": "data/testsets/gold/silent_pilot_asof2026-11-03.jsonl",
+    "testset_sha256": "8e616fcf5f9f22e90fe80b64fab6732d217c7b721f288b41291e25e5b612ce33",
+    "sample": null,
+    "seed": 42,
+    "cutoff": "2026-06-30",
+    "as_of": "2026-11-03",
+    "max_usd": 0.5,
+    "git_hash": "b6f6ca9ae7d00bf4f7137ec3129ed31d2ad20efd-dirty"
+  }
+}

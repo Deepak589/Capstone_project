@@ -182,3 +182,19 @@ def test_decorators_pass_thinking_through() -> None:
     llm = TracedLLM(CachedLLM(RetryingLLM(inner), FakeCache(), model="m"), RecordingTracer())
     llm.complete(MSGS, thinking=False)
     assert inner.thinking == [False]
+
+
+def test_metered_llm_adds_up_tokens_across_calls_until_reset() -> None:
+    from filingcheck.adapters.llm.decorators import MeteredLLM
+    from filingcheck.domain.llm import Message, TokenMeter
+    from tests.fakes import QueuedLLM
+
+    meter = TokenMeter()
+    llm = MeteredLLM(QueuedLLM(["a", "b", "c"]), meter)  # fake: 7 in, 3 out per call
+    msg = [Message(role="user", content="q")]
+    assert llm.complete(msg).text == "a"
+    llm.complete(msg)
+    assert (meter.input_tokens, meter.output_tokens) == (14, 6)
+    meter.reset()
+    llm.complete(msg)
+    assert (meter.input_tokens, meter.output_tokens) == (7, 3)

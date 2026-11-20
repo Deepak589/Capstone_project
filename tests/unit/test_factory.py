@@ -58,3 +58,34 @@ def test_default_verifier_factory_has_filingcheck_and_needs_key() -> None:
     assert "filingcheck" in factory.names()
     with pytest.raises(ConfigurationError, match="ANTHROPIC_API_KEY"):
         factory.create("filingcheck", Settings(anthropic_api_key=None))
+
+
+def test_default_verifier_factory_has_plain_rag_and_needs_key() -> None:
+    from filingcheck.bootstrap import default_verifier_factory
+
+    factory = default_verifier_factory()
+    assert "plain_rag" in factory.names()
+    with pytest.raises(ConfigurationError, match="ANTHROPIC_API_KEY"):
+        factory.create("plain_rag", Settings(anthropic_api_key=None))
+
+
+def test_default_verifier_factory_has_the_agent_and_needs_key() -> None:
+    from filingcheck.bootstrap import default_verifier_factory
+
+    factory = default_verifier_factory()
+    assert "filingcheck_agent" in factory.names()
+    with pytest.raises(ConfigurationError, match="ANTHROPIC_API_KEY"):
+        factory.create("filingcheck_agent", Settings(anthropic_api_key=None))
+
+
+def test_with_hyde_wraps_only_when_the_setting_is_on() -> None:
+    from filingcheck.bootstrap import with_hyde
+    from filingcheck.retrieval.search.hyde import HydeRetriever
+
+    class _R:
+        def search(self, query, filt, k=8):  # type: ignore[no-untyped-def]
+            return []
+
+    inner = _R()
+    assert isinstance(with_hyde(inner, Settings(hyde=True), FakeLLM()), HydeRetriever)
+    assert with_hyde(inner, Settings(hyde=False), FakeLLM()) is inner

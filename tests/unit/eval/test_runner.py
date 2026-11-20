@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from filingcheck.domain.errors import LLMError
+from filingcheck.domain.errors import BudgetExceededError, LLMError
 from filingcheck.domain.models import (
     Claim,
     ClaimType,
@@ -14,6 +14,7 @@ from filingcheck.domain.models import (
     Metric,
     Period,
     Prediction,
+    SeenChunk,
 )
 from filingcheck.eval.runner import run_eval, save_result
 
@@ -74,7 +75,13 @@ def test_result_has_headline_metrics_with_intervals_and_per_perturbation_accurac
     assert set(res["macro_f1"]) == {"value", "ci95"}
     assert res["by_perturbation"]["true"] == {"n": 1, "accuracy": 1.0}
     assert res["by_perturbation"]["number"]["accuracy"] == 0.0
-    assert res["usage"] == {"input_tokens": 40, "output_tokens": 8, "errors": 0, "cache_hits": 0}
+    assert res["usage"] == {
+        "input_tokens": 40,
+        "output_tokens": 8,
+        "errors": 0,
+        "cache_hits": 0,
+        "cost_usd": None,  # no price given
+    }
 
 
 def test_result_is_split_at_the_llm_training_cutoff() -> None:
@@ -107,3 +114,48 @@ def test_save_result_writes_dated_file_and_never_overwrites(tmp_path: Path) -> N
 def test_save_result_rejects_names_that_escape_the_results_dir(tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         save_result({}, tmp_path, "../x", today=date(2026, 11, 3))
+
+
+def test_run_cost_is_priced_from_tokens_and_cached_calls_are_free() -> None:
+    # $1 per token: 12 tokens per claim, 4 claims
+    res = run_eval(TEST_SET, _AlwaysSupported(), price_per_mtok=(1e6, 1e6))
+    assert res["usage"]["cost_usd"] == 48.0
+
+
+def test_run_stops_before_the_call_that_would_cross_the_cap() -> None:
+    v = _AlwaysSupported()
+    with pytest.raises(BudgetExceededError, match="spent"):
+        run_eval(TEST_SET, v, price_per_mtok=(1e6, 1e6), max_usd=25.0)
+    assert len(v.seen) == 3  # $12, $24, $36: stopped before the fourth
+
+
+def test_projection_aborts_early_when_the_whole_run_would_cost_too_much() -> None:
+    many = [_lc(f"x{i}", S, date(2023, 12, 31)) for i in range(40)]
+    v = _AlwaysSupported()
+    with pytest.raises(BudgetExceededError, match="projected"):
+        # $12 per claim: $120 after 10 claims is under the $200 cap, but 40 claims = $480
+        run_eval(many, v, price_per_mtok=(1e6, 1e6), max_usd=200.0)
+    assert len(v.seen) == 10
+
+
+def test_no_cap_means_no_guard() -> None:
+    assert run_eval(TEST_SET, _AlwaysSupported(), price_per_mtok=(1e6, 1e6))["n"] == 4
+
+
+def test_result_attributes_every_claim_and_keeps_chunk_ids_not_texts() -> None:
+    class _Seen:
+        name = "seen"
+
+        def verify(self, claim: Claim) -> Prediction:
+            return Prediction(
+                claim_id=claim.id, label=N, confidence=0.0,
+                seen=(SeenChunk(accession="a", chunk_id="k1", text="big text"),),
+                steps=2, tool_calls=1, cost_usd=0.01,
+            )  # fmt: skip
+
+    res = run_eval(TEST_SET, _Seen())
+    assert res["attribution"] == {"abstained": 3, "correct": 1}  # a,b,d gold S/R; c gold NEI
+    row = res["predictions"][0]
+    assert row["attribution"] == "abstained" and row["seen_chunk_ids"] == ["k1"]
+    assert (row["steps"], row["tool_calls"], row["cost_usd"]) == (2, 1, 0.01)
+    assert "big text" not in json.dumps(res)

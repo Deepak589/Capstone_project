@@ -71,18 +71,20 @@ class FakeClock:
 
 
 class RecordingFetcher:
-    """JsonFetcher fake: records URLs, returns canned JSON, can fail N times."""
+    """SecFetcher fake: records URLs, returns canned JSON or text, can fail N times."""
 
     def __init__(
         self,
         responses: dict[str, dict[str, object]] | None = None,
         *,
+        texts: dict[str, str] | None = None,
         fail_first: int = 0,
         retryable: bool = True,
     ) -> None:
         from filingcheck.domain.errors import SourceUnavailableError
 
         self._responses = responses or {}
+        self._texts = texts or {}
         self._fail_left = fail_first
         self._error = lambda: SourceUnavailableError("boom", service="sec", retryable=retryable)
         self.urls: list[str] = []
@@ -93,6 +95,13 @@ class RecordingFetcher:
             self._fail_left -= 1
             raise self._error()
         return self._responses.get(url, {})
+
+    def get_text(self, url: str) -> str:
+        self.urls.append(url)
+        if self._fail_left > 0:
+            self._fail_left -= 1
+            raise self._error()
+        return self._texts[url]
 
 
 class InMemoryFactRepository:

@@ -100,3 +100,60 @@ def test_filingcheck_eval_requires_as_of_and_records_it(
     assert main(args, verifier=_Echo()) == 0
     (path,) = results.iterdir()
     assert json.loads(path.read_text())["config"]["as_of"] == "2026-11-03"
+
+
+def test_plain_rag_eval_also_requires_as_of(tmp_path: Path) -> None:
+    ts, results = _testset(tmp_path), tmp_path / "results"
+    with pytest.raises(SystemExit):
+        main(
+            [
+                "eval",
+                "--testset",
+                str(ts),
+                "--verifier",
+                "plain_rag",
+                "--results-dir",
+                str(results),
+            ],
+            verifier=_Echo(),
+        )
+
+
+def test_agent_eval_also_requires_as_of(tmp_path: Path) -> None:
+    ts, results = _testset(tmp_path), tmp_path / "results"
+    argv = ["eval", "--testset", str(ts), "--verifier", "filingcheck_agent"]
+    with pytest.raises(SystemExit):
+        main([*argv, "--results-dir", str(results)], verifier=_Echo())
+
+
+class _Spender:
+    """1M input tokens per claim = $0.10 on the default Haiku price."""
+
+    name = "spender"
+
+    def verify(self, claim: Claim) -> Prediction:
+        return Prediction(
+            claim_id=claim.id, label=Label.NOT_ENOUGH_INFO, confidence=0.0, input_tokens=1_000_000
+        )
+
+
+def test_eval_stops_at_the_spend_cap_and_writes_no_partial_result(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    results = tmp_path / "results"
+    args = ["eval", "--testset", str(_testset(tmp_path)), "--results-dir", str(results)]
+    assert main([*args, "--max-usd", "0.15"], verifier=_Spender()) == 2
+    assert "spent $0.2000 >= cap $0.15" in capsys.readouterr().err
+    assert not results.exists() or not list(results.iterdir())  # a partial run would mislead
+
+
+def test_eval_records_cap_and_cost_in_the_result(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    results = tmp_path / "results"
+    args = ["eval", "--testset", str(_testset(tmp_path)), "--results-dir", str(results)]
+    assert main([*args, "--max-usd", "1"], verifier=_Spender()) == 0
+    saved = json.loads(next(results.iterdir()).read_text())
+    assert saved["config"]["max_usd"] == 1.0
+    assert saved["usage"]["cost_usd"] == pytest.approx(0.3)
+    assert saved["attribution"]  # every claim has a bucket

@@ -28,3 +28,12 @@ def test_no_sleep_when_calls_are_already_slow() -> None:
 def test_sec_limit_enforced() -> None:
     with pytest.raises(ValueError, match="10"):
         RateLimitedFetcher(RecordingFetcher(), max_per_second=11)
+
+
+def test_text_and_json_share_one_limit() -> None:
+    clock = FakeClock()
+    inner = RecordingFetcher(texts={"t": "x"})
+    limited = RateLimitedFetcher(inner, max_per_second=5, clock=clock.now, sleep=clock.sleep)
+    limited.get_json("j")
+    assert limited.get_text("t") == "x"
+    assert clock.sleeps == pytest.approx([0.2])

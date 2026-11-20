@@ -19,13 +19,14 @@ from pydantic import BaseModel
 from filingcheck.domain.claim_text import AMOUNT as _AMOUNT
 from filingcheck.domain.claim_text import DOWN as _DOWN
 from filingcheck.domain.claim_text import LOSS as _LOSS
+from filingcheck.domain.claim_text import METRIC_WORDS as _METRIC
 from filingcheck.domain.claim_text import NEGATION as _NEGATION
 from filingcheck.domain.claim_text import SCALE as _SCALE
 from filingcheck.domain.claim_text import UP as _UP
 from filingcheck.domain.claim_text import normalize_quarters
 from filingcheck.domain.errors import LLMOutputInvalidError
 from filingcheck.domain.llm import Message
-from filingcheck.domain.models import LabelledClaim, Metric
+from filingcheck.domain.models import LabelledClaim
 from filingcheck.domain.ports import LLMPort
 
 PARAPHRASE_SYSTEM = """\
@@ -80,21 +81,6 @@ _HEDGE = re.compile(
     r"|more than|less than|upwards of|north of|south of)\b|~",
     re.IGNORECASE,
 )
-_EPS = r"per (basic |diluted )?share|\ba share\b|/share|\bEPS\b"
-_METRIC = {
-    Metric.REVENUE: r"revenue|\bsales\b|top[- ]line|turnover",
-    Metric.NET_INCOME: r"net (income|profit|earnings|loss)|bottom[- ]line|\bprofit\b"
-    r"|\bearn(ed|ings)?\b|\blost\b|\bloss\b",
-    Metric.OPERATING_INCOME: r"operating (income|profit|loss|earnings)",
-    Metric.EPS_BASIC: _EPS,
-    Metric.EPS_DILUTED: _EPS,
-    Metric.TOTAL_ASSETS: r"\bassets\b",
-    Metric.TOTAL_LIABILITIES: r"\bliabilities\b",
-    Metric.CASH: r"\bcash\b",
-    Metric.OPERATING_CASH_FLOW: r"cash flow|cash from operations|operating activities"
-    r"|cash (generated|provided) (by|from)",
-    Metric.RND_EXPENSE: r"r ?& ?d|research and development|research (spending|costs|expense)",
-}
 _NAME_STOP = {"INC", "CORP", "CORPORATION", "COMPANY", "CO", "LTD", "LIMITED", "GROUP"}
 _NAME_STOP |= {"HOLDINGS", "THE", "PLC", "COM"}
 

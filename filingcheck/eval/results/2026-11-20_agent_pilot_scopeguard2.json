@@ -1,0 +1,1025 @@
+{
+  "verifier": "filingcheck_agent",
+  "n": 46,
+  "false_supported_rate": {
+    "value": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ]
+  },
+  "macro_f1": {
+    "value": 1.0,
+    "ci95": [
+      1.0,
+      1.0
+    ]
+  },
+  "by_perturbation": {
+    "true": {
+      "n": 23,
+      "accuracy": 1.0
+    },
+    "contradiction": {
+      "n": 23,
+      "accuracy": 1.0
+    }
+  },
+  "by_cutoff": {
+    "cutoff": "2026-06-30",
+    "before": {
+      "n": 46,
+      "false_supported_rate": 0.0,
+      "macro_f1": 1.0
+    },
+    "after": {
+      "n": 0,
+      "false_supported_rate": 0.0,
+      "macro_f1": 0.0
+    }
+  },
+  "usage": {
+    "input_tokens": 386401,
+    "output_tokens": 25211,
+    "errors": 0,
+    "cache_hits": 1,
+    "cost_usd": 0.05105070000000001
+  },
+  "attribution": {
+    "correct": 46
+  },
+  "predictions": [
+    {
+      "claim_id": "gold-0d790136e3-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "The fiscal 2022 Johnson & Johnson 10-K (filed 2023-02-16), Item 1 Business, states almost verbatim that transparency laws require disclosure of payments and transfers of value to physicians and teaching hospitals and, beginning with disclosures in 2022, to certain non-physician practitioners, matching the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0000200406-23-000016:section-v1:16",
+        "0000200406-23-000016:section-v1:18",
+        "0000200406-23-000016:section-v1:46",
+        "0000200406-23-000016:section-v1:55",
+        "0000200406-23-000016:section-v1:177",
+        "0000200406-23-000016:section-v1:519"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0012636
+    },
+    {
+      "claim_id": "gold-0d790136e3-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.95,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "The FY2022 10-K states that beginning with disclosures in 2022, transparency requirements extend to certain non-physician practitioners. The claim says the requirements do not extend to any non-physician practitioners, which is the opposite of what the filing says.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0000200406-23-000016:section-v1:16",
+        "0000200406-23-000016:section-v1:46",
+        "0000200406-23-000016:section-v1:549",
+        "0000200406-23-000016:section-v1:18",
+        "0000200406-23-000016:section-v1:258",
+        "0000200406-23-000016:section-v1:43"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.001086
+    },
+    {
+      "claim_id": "gold-f3956c1ec2-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.97,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "JNJ's Q2 2024 10-Q MD&A states that U.S. Innovative Medicine sales increased 8.9% versus the same period a year earlier, matching the claim for the fiscal second quarter of 2024.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0000200406-24-000075:section-v1:206",
+        "0000200406-24-000075:section-v1:203",
+        "0000200406-24-000075:section-v1:200",
+        "0000200406-24-000075:section-v1:245",
+        "0000200406-24-000075:section-v1:222",
+        "0000200406-24-000075:section-v1:121"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010717
+    },
+    {
+      "claim_id": "gold-f3956c1ec2-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.95,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "The JNJ Q2 2024 10-Q states U.S. Innovative Medicine sales increased 8.9% year over year, the opposite direction of the claimed decline.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0000200406-24-000075:section-v1:206",
+        "0000200406-24-000075:section-v1:203",
+        "0000200406-24-000075:section-v1:245",
+        "0000200406-24-000075:section-v1:200",
+        "0000200406-24-000075:section-v1:217",
+        "0000200406-24-000075:section-v1:222"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010135
+    },
+    {
+      "claim_id": "gold-820b7e8703-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "The FY2023 10-K risk factors section states that public policy, both within and outside the U.S., has become increasingly unfavorable toward intellectual property rights, matching the claim.}",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0000200406-24-000013:section-v1:48",
+        "0000200406-24-000013:section-v1:59",
+        "0000200406-24-000013:section-v1:58",
+        "0000200406-24-000013:section-v1:34",
+        "0000200406-24-000013:section-v1:40",
+        "0000200406-24-000013:section-v1:57"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0009819000000000002
+    },
+    {
+      "claim_id": "gold-820b7e8703-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.95,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "The FY2023 10-K risk factors state that public policy, both within and outside the U.S., has become increasingly unfavorable toward intellectual property rights, the opposite of the claim's characterization as favorable.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0000200406-24-000013:section-v1:48",
+        "0000200406-24-000013:section-v1:49",
+        "0000200406-24-000013:section-v1:59",
+        "0000200406-24-000013:section-v1:34",
+        "0000200406-24-000013:section-v1:10",
+        "0000200406-24-000013:section-v1:57"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0009524000000000001
+    },
+    {
+      "claim_id": "gold-3ab83d3734-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.97,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Apple's FY2024 10-K states fiscal 2024 spanned 52 weeks and fiscal 2023 spanned 53 weeks, with the extra week falling in the first quarter of 2023. This matches the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0000320193-24-000123:section-v1:98",
+        "0000320193-23-000106:section-v1:63",
+        "0000320193-23-000106:section-v1:94",
+        "0000320193-24-000123:section-v1:86",
+        "0000320193-24-000123:section-v1:66",
+        "0000320193-23-000106:section-v1:82"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0013045
+    },
+    {
+      "claim_id": "gold-3ab83d3734-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.97,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "The FY2024 10-K states fiscal 2024 spanned 52 weeks and fiscal 2023 spanned 53 weeks, the reverse of the claim. The FY2023 10-K confirms fiscal 2023 was the 53-week year.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0000320193-24-000123:section-v1:98",
+        "0000320193-24-000123:section-v1:66",
+        "0000320193-24-000123:section-v1:86",
+        "0000320193-23-000106:section-v1:63",
+        "0000320193-23-000106:section-v1:94",
+        "0000320193-24-000123:section-v1:179"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0013168000000000001
+    },
+    {
+      "claim_id": "gold-acc9156d53-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.97,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Apple's Q3 2024 Form 10-Q (quarter ended June 29, 2024) MD&A states there have been no material changes to its critical accounting estimates since the 2023 Form 10-K, which matches the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0000320193-24-000081:section-v1:54",
+        "0000320193-24-000081:section-v1:38",
+        "0000320193-24-000081:section-v1:48",
+        "0000320193-24-000081:section-v1:53",
+        "0000320193-24-000081:section-v1:40",
+        "0000320193-24-000081:section-v1:52"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010092
+    },
+    {
+      "claim_id": "gold-acc9156d53-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.93,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "Apple's fiscal Q3 2024 10-Q (filed 2024-08-02) explicitly states there have been no material changes to its critical accounting estimates since the 2023 Form 10-K, directly contradicting the claim that material changes were disclosed.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0000320193-24-000081:section-v1:54",
+        "0000320193-24-000081:section-v1:38",
+        "0000320193-23-000077:section-v1:64",
+        "0000320193-24-000081:section-v1:59",
+        "0000320193-24-000081:section-v1:60",
+        "0000320193-23-000077:section-v1:68"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0011673000000000002
+    },
+    {
+      "claim_id": "gold-7ee04d4cdd-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.97,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Microsoft's FY2026 10-K Item 1 Business states \"Founded in 1975, we develop and support software, services, devices, and solutions,\" which matches the claim directly.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001193125-26-323660:section-v1:1",
+        "0001193125-26-323660:section-v1:13",
+        "0001193125-26-323660:section-v1:21",
+        "0001193125-26-323660:section-v1:116",
+        "0001193125-26-323660:section-v1:42",
+        "0001193125-26-323660:section-v1:16"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0011599000000000002
+    },
+    {
+      "claim_id": "gold-7ee04d4cdd-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.97,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "The fiscal 2026 10-K states Microsoft was founded in 1975, not 1985, and says it designs and sells devices, contradicting the claim that it sells only software with no hardware of its own.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001193125-26-323660:section-v1:1",
+        "0001193125-26-323660:section-v1:16",
+        "0001193125-26-323660:section-v1:13",
+        "0001193125-26-323660:section-v1:116",
+        "0001193125-26-323660:section-v1:17",
+        "0001193125-26-323660:section-v1:23"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010016
+    },
+    {
+      "claim_id": "gold-bb9528fb44-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "The FY2026 10-K risk factors state that expanding vertically-integrated capabilities, including proprietary hardware, infrastructure, and AI models, could increase the cost structure, reduce margins, and expose Microsoft to operational risks, matching the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001193125-26-323660:section-v1:34",
+        "0001193125-26-323660:section-v1:64",
+        "0001193125-26-323660:section-v1:36",
+        "0001193125-26-323660:section-v1:66",
+        "0001193125-26-323660:section-v1:38",
+        "0001193125-26-323660:section-v1:70"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0012281
+    },
+    {
+      "claim_id": "gold-bb9528fb44-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "The FY2026 10-K risk factor says expanding vertically-integrated capabilities such as proprietary hardware, infrastructure, and AI models could increase the cost structure and reduce margins. This is the opposite direction of the claim that it would lower costs and improve margins.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001193125-26-323660:section-v1:34",
+        "0000950170-25-100235:section-v1:37",
+        "0001193125-26-323660:section-v1:36",
+        "0001193125-26-323660:section-v1:132",
+        "0001193125-26-323660:section-v1:40",
+        "0001193125-26-323660:section-v1:324"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0012055
+    },
+    {
+      "claim_id": "gold-0a440dd100-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Microsoft's FY2024 10-K risk factors state that efforts to compete with competitors' content and application marketplaces may increase its cost of revenue and lower its operating margins, matching the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0000950170-24-087843:section-v1:53",
+        "0000950170-24-087843:section-v1:52",
+        "0000950170-24-087843:section-v1:51",
+        "0000950170-24-087843:section-v1:55",
+        "0000950170-24-087843:section-v1:346",
+        "0000950170-24-087843:section-v1:54"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0011587000000000001
+    },
+    {
+      "claim_id": "gold-0a440dd100-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.93,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "The fiscal 2024 Microsoft 10-K states that efforts to compete with rivals' marketplaces may increase cost of revenue and lower operating margins, the opposite direction of the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0000950170-24-087843:section-v1:53",
+        "0000950170-24-087843:section-v1:52",
+        "0000950170-23-035122:section-v1:57",
+        "0000950170-24-087843:section-v1:51",
+        "0000950170-24-087843:section-v1:55",
+        "0000950170-23-035122:section-v1:56"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0011324
+    },
+    {
+      "claim_id": "gold-766ff2282d-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "NVIDIA's FY2025 10-K MD&A states it has critical accounting estimates in the areas of inventories, income taxes, and revenue recognition, matching the claim exactly.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001045810-25-000023:section-v1:129",
+        "0001045810-25-000023:section-v1:127",
+        "0001045810-25-000023:section-v1:188",
+        "0001045810-25-000023:section-v1:174",
+        "0001045810-25-000023:section-v1:194",
+        "0001045810-25-000023:section-v1:139"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0012344
+    },
+    {
+      "claim_id": "gold-766ff2282d-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.95,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "NVIDIA's FY2025 10-K MD&A explicitly states it has critical accounting estimates in inventories, income taxes, and revenue recognition, directly contradicting the claim that it had none.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001045810-25-000023:section-v1:127",
+        "0001045810-25-000023:section-v1:188",
+        "0001045810-25-000023:section-v1:129",
+        "0001045810-25-000023:section-v1:193",
+        "0001045810-25-000023:section-v1:174",
+        "0001045810-25-000023:section-v1:200"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0009998000000000001
+    },
+    {
+      "claim_id": "gold-fce2303893-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "The Q2 FY2026 10-Q risk factors (filed 2025-08-27) state that export controls increase the risk of investing in U.S. advanced semiconductor products because a new product may face new unilateral export controls by the time it reaches market, resulting in excess inventory and purchase obligations as experienced with the H20. This matches the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001045810-25-000209:section-v1:128",
+        "0001045810-25-000209:section-v1:119",
+        "0001045810-25-000209:section-v1:121",
+        "0001045810-25-000209:section-v1:127",
+        "0001045810-25-000209:section-v1:129",
+        "0001045810-25-000209:section-v1:125"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010569000000000002
+    },
+    {
+      "claim_id": "gold-fce2303893-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.95,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "NVIDIA's Q2 fiscal 2026 10-Q states that new export license requirements for the H20 led to a $4.5 billion charge for excess inventory and purchase obligations. The claim says the opposite, that export controls left no excess inventory or purchase obligations on any product including the H20, so it is refuted.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001045810-25-000209:section-v1:128",
+        "0001045810-25-000209:section-v1:121",
+        "0001045810-25-000209:section-v1:78",
+        "0001045810-25-000209:section-v1:127",
+        "0001045810-25-000209:section-v1:119",
+        "0001045810-25-000209:section-v1:125"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010778000000000003
+    },
+    {
+      "claim_id": "gold-5f19914fe5-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.97,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "NVIDIA's FY2026 10-K Item 1 states it unveiled the Rubin platform in fiscal year 2026 and that it is expected to commence production shipments in the second half of fiscal year 2027, matching the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001045810-26-000021:section-v1:7",
+        "0001045810-26-000021:section-v1:127",
+        "0001045810-26-000021:section-v1:120",
+        "0001045810-26-000021:section-v1:121",
+        "0001045810-26-000021:section-v1:43",
+        "0001045810-26-000021:section-v1:44"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0011957
+    },
+    {
+      "claim_id": "gold-5f19914fe5-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "The FY2026 10-K says Rubin was unveiled in fiscal 2026 but production shipments are expected to commence in the second half of fiscal 2027, not in fiscal 2026. The claim that production shipments began in fiscal 2026, ahead of Blackwell, contradicts this. The filing also states Blackwell Ultra (GB300) production shipments began in Q2 fiscal 2026, which is the opposite of the claimed sequencing.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001045810-26-000021:section-v1:7",
+        "0001045810-26-000021:section-v1:120",
+        "0001045810-26-000021:section-v1:43",
+        "0001045810-26-000021:section-v1:44",
+        "0001045810-25-000023:section-v1:44",
+        "0001045810-25-000023:section-v1:120"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0012233
+    },
+    {
+      "claim_id": "gold-b93b807890-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.97,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "The Q1 fiscal 2026 10-Q (filed 2025-05-29) Item 1A risk factors lists, among acquisition risks, challenges converting the acquired company's revenue recognition policies and forecasting the related revenues, matching the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001108524-25-000030:section-v1:175",
+        "0001108524-25-000030:section-v1:176",
+        "0001108524-24-000009:section-v1:172",
+        "0001108524-25-000030:section-v1:177",
+        "0001108524-24-000009:section-v1:173",
+        "0001108524-24-000009:section-v1:174"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0012744000000000002
+    },
+    {
+      "claim_id": "gold-b93b807890-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.93,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "The Q1 fiscal 2026 10-Q states the company expects to make acquisitions in the future, the opposite of not expecting further acquisitions. It also lists converting acquired companies' revenue recognition policies as an integration challenge, contradicting the claim that it poses none.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001108524-25-000030:section-v1:175",
+        "0001108524-25-000030:section-v1:176",
+        "0001108524-24-000009:section-v1:172",
+        "0001108524-25-000030:section-v1:38",
+        "0001108524-25-000030:section-v1:23",
+        "0001108524-25-000030:section-v1:112"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010818000000000002
+    },
+    {
+      "claim_id": "gold-f248ab1efa-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "The FY2024 10-K risk factors state that the GDPR imposes obligations directly on Salesforce as both a data controller and a data processor, matching the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001108524-24-000005:section-v1:62",
+        "0001108524-24-000005:section-v1:64",
+        "0001108524-24-000005:section-v1:69",
+        "0001108524-24-000005:section-v1:77",
+        "0001108524-24-000005:section-v1:68",
+        "0001108524-24-000005:section-v1:65"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0012008000000000001
+    },
+    {
+      "claim_id": "gold-f248ab1efa-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.95,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "The Salesforce FY2024 10-K states that the GDPR imposes obligations directly on Salesforce as both a data controller and a data processor, as well as on its customers. This contradicts the claim that the GDPR places obligations only on customers and not directly on the company.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001108524-24-000005:section-v1:62",
+        "0001108524-24-000005:section-v1:66",
+        "0001108524-24-000005:section-v1:64",
+        "0001108524-24-000005:section-v1:69",
+        "0001108524-24-000005:section-v1:68",
+        "0001108524-23-000011:section-v1:64"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010525999999999999
+    },
+    {
+      "claim_id": "gold-a5f1a9ef13-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "The Q2 FY2024 10-Q risk factors (filed 2023-08-31) state that in-country data localization legislation may impose financial costs and add complexity that is difficult and costly to integrate with global processes, matching the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001108524-23-000040:section-v1:216",
+        "0001108524-23-000040:section-v1:183",
+        "0001108524-23-000040:section-v1:190",
+        "0001108524-23-000040:section-v1:208",
+        "0001108524-23-000040:section-v1:215",
+        "0001108524-23-000040:section-v1:224"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0012155
+    },
+    {
+      "claim_id": "gold-a5f1a9ef13-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "The Q2 fiscal 2024 10-Q states that data localization laws impose financial costs, require storing data in jurisdictions not of the company's choosing, and add operational complexity. This is the opposite of the claim that such laws simplify operations and lower costs.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001108524-23-000040:section-v1:216",
+        "0001108524-23-000040:section-v1:208",
+        "0001108524-23-000040:section-v1:179",
+        "0001108524-23-000040:section-v1:210",
+        "0001108524-23-000040:section-v1:227",
+        "0001108524-23-000040:section-v1:211"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.001236
+    },
+    {
+      "claim_id": "gold-564a0fd6bd-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.9,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "The Q2 2024 10-Q risk factors state that inability to maintain or increase the user base and engagement, or a significant decrease in user retention, growth, or engagement, may adversely affect revenue, financial results, and business, matching the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001326801-24-000069:section-v1:156",
+        "0001326801-24-000069:section-v1:152",
+        "0001326801-24-000069:section-v1:167",
+        "0001326801-24-000069:section-v1:169",
+        "0001326801-24-000069:section-v1:184",
+        "0001326801-24-000069:section-v1:185"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0012385999999999999
+    },
+    {
+      "claim_id": "gold-564a0fd6bd-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.95,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "The Q2 2024 10-Q risk factors state that losing users or lower engagement could materially and adversely affect revenue, business, and financial results, the opposite of the claim that such effects would be insignificant.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001326801-24-000069:section-v1:152",
+        "0001326801-24-000069:section-v1:156",
+        "0001326801-24-000069:section-v1:151",
+        "0001326801-24-000069:section-v1:184",
+        "0001326801-24-000069:section-v1:157",
+        "0001326801-24-000069:section-v1:167"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010382
+    },
+    {
+      "claim_id": "gold-dc6bcb025e-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "The FY2023 10-K MD&A states cash, cash equivalents, and marketable securities were $65.40 billion at December 31, 2023, with the increase mostly due to cash generated from operations and net proceeds from fixed-rate senior unsecured notes issued in May 2023. All parts of the claim match the filing.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001326801-24-000012:section-v1:219",
+        "0001326801-24-000012:section-v1:294",
+        "0001326801-24-000012:section-v1:265",
+        "0001326801-24-000012:section-v1:229",
+        "0001326801-24-000012:section-v1:262",
+        "0001326801-24-000012:section-v1:292"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0011089000000000001
+    },
+    {
+      "claim_id": "gold-dc6bcb025e-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 1.0,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "claimed down: filed 41862000000 vs 14681000000 a year earlier",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.0001949
+    },
+    {
+      "claim_id": "gold-6f1c14a6b9-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "The FY2025 10-K risk factors state that if relationships with mobile operating system operators, handset manufacturers, mobile carriers, and browser developers deteriorate, user growth, engagement, and monetization could be adversely affected, matching the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001628280-26-003942:section-v1:33",
+        "0001628280-26-003942:section-v1:32",
+        "0001628280-26-003942:section-v1:18",
+        "0001628280-26-003942:section-v1:48",
+        "0001628280-26-003942:section-v1:30",
+        "0001628280-26-003942:section-v1:47"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0012653000000000002
+    },
+    {
+      "claim_id": "gold-6f1c14a6b9-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.95,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "The FY2025 10-K risk factors state that Meta has experienced challenges operating with mobile operating systems, networks, technologies, products, and standards that it does not control. This directly contradicts the claim that it has not experienced any such challenges.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001628280-26-003942:section-v1:33",
+        "0001628280-26-003942:section-v1:80",
+        "0001628280-26-003942:section-v1:32",
+        "0001628280-26-003942:section-v1:136",
+        "0001628280-26-003942:section-v1:77",
+        "0001628280-26-003942:section-v1:54"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0009713
+    },
+    {
+      "claim_id": "gold-0ea3a76310-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "The Oracle fiscal 2026 10-K risk factors state that a claim including products or services resulting from a violation of the Anti-Kickback Statute constitutes a violation of the False Claims Act, matching the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001193125-26-277521:section-v1:87",
+        "0001193125-26-277521:section-v1:77",
+        "0000950170-25-087926:section-v1:73",
+        "0001193125-26-277521:section-v1:81",
+        "0000950170-25-087926:section-v1:69",
+        "0000950170-25-087926:section-v1:68"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.00105
+    },
+    {
+      "claim_id": "gold-0ea3a76310-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.95,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "Oracle's fiscal 2026 10-K states that a claim resulting from an Anti-Kickback Statute violation constitutes a violation of the False Claims Act, which is the opposite of the claim that an AKS violation has no bearing on FCA liability.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001193125-26-277521:section-v1:87",
+        "0001193125-26-277521:section-v1:91",
+        "0001193125-26-277521:section-v1:78",
+        "0001193125-26-277521:section-v1:77",
+        "0000950170-25-087926:section-v1:81",
+        "0001193125-26-277521:section-v1:67"
+      ],
+      "steps": 3,
+      "tool_calls": 2,
+      "cost_usd": 0.0013432000000000001
+    },
+    {
+      "claim_id": "gold-32f32f34ba-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.97,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "The Q3 fiscal 2026 10-Q (filed 2026-03-11) MD&A states that on a constant currency basis Oracle expects total cloud and software revenues generally to continue increasing, due to expected growth in cloud offerings and continued demand for software offerings, matching the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001193125-26-101045:section-v1:86",
+        "0001193125-26-101045:section-v1:77",
+        "0001193125-26-101045:section-v1:99",
+        "0001193125-26-101045:section-v1:71",
+        "0001193125-26-101045:section-v1:76",
+        "0001193125-26-101045:section-v1:95"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010543000000000002
+    },
+    {
+      "claim_id": "gold-32f32f34ba-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.95,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "Oracle's fiscal 2026 Q3 10-Q MD&A states that, on a constant currency basis, it expects total cloud and software revenues generally to continue to increase, citing continued demand for its software offerings. This is the opposite of the claimed decline due to weakening software demand.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001193125-26-101045:section-v1:77",
+        "0001193125-26-101045:section-v1:95",
+        "0001193125-26-101045:section-v1:71",
+        "0001193125-26-101045:section-v1:86",
+        "0001193125-26-101045:section-v1:76",
+        "0001193125-26-101045:section-v1:99"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010109000000000001
+    },
+    {
+      "claim_id": "gold-7bdf7a1a61-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.93,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "The fiscal 2026 Q1 10-Q filed 2025-09-10 (accession 0001193125-25-200095) states that the timing of a few large software license transactions can substantially affect quarterly software license revenues due to point-in-time recognition, unlike cloud and software support revenues recognized over time. This matches the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001193125-25-200095:section-v1:62",
+        "0001193125-26-389274:section-v1:66",
+        "0001193125-26-389274:section-v1:67",
+        "0001193125-25-200095:section-v1:83",
+        "0001193125-25-200095:section-v1:65",
+        "0001193125-25-200095:section-v1:63"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010158
+    },
+    {
+      "claim_id": "gold-7bdf7a1a61-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.95,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "Oracle's Q1 fiscal 2026 10-Q states that software license revenues are recognized up front at a point in time, not evenly over the contract term, and that the timing of a few large license transactions can substantially affect quarterly results. This contradicts the claim's assertion of even recognition and little effect on quarterly results.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001193125-25-200095:section-v1:62",
+        "0001193125-26-389274:section-v1:66",
+        "0001193125-25-200095:section-v1:43",
+        "0001193125-26-389274:section-v1:47",
+        "0001193125-25-200095:section-v1:83",
+        "0001193125-26-389274:section-v1:67"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0011960999999999999
+    },
+    {
+      "claim_id": "gold-da6c280217-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Alphabet's FY2024 10-K Item 1A states it requires suppliers and business partners to comply with laws and, where applicable, company policies, but does not control them or their practices, matching the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001652044-25-000014:section-v1:46",
+        "0001652044-25-000014:section-v1:70",
+        "0001652044-25-000014:section-v1:24",
+        "0001652044-25-000014:section-v1:60",
+        "0001652044-25-000014:section-v1:67",
+        "0001652044-25-000014:section-v1:86"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.00094
+    },
+    {
+      "claim_id": "gold-da6c280217-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.9,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "The FY2024 10-K risk factors state that Alphabet requires suppliers and business partners to comply with workplace and employment practices under its Supplier Code of Conduct, but explicitly says it does not control them or their practices. This contradicts the claim of direct control.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001652044-25-000014:section-v1:46",
+        "0001652044-25-000014:section-v1:21",
+        "0001652044-25-000014:section-v1:60",
+        "0001652044-25-000014:section-v1:408",
+        "0001652044-25-000014:section-v1:67",
+        "0001652044-25-000014:section-v1:55"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.001137
+    },
+    {
+      "claim_id": "gold-0b51d5a68e-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.95,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Alphabet's FY2022 10-K risk factors state that implementing its ESG goals and initiatives may require considerable investments and that it cannot guarantee it will achieve them, matching the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001652044-23-000016:section-v1:72",
+        "0001652044-23-000016:section-v1:81",
+        "0001652044-23-000016:section-v1:27",
+        "0001652044-23-000016:section-v1:45",
+        "0001652044-23-000016:section-v1:30",
+        "0001652044-23-000016:section-v1:71"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0011895
+    },
+    {
+      "claim_id": "gold-0b51d5a68e-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.93,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "The FY2022 10-K explicitly says Alphabet cannot guarantee it will achieve its ESG goals, and that implementing them may require considerable investments. This directly contradicts both parts of the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001652044-23-000016:section-v1:27",
+        "0001652044-23-000016:section-v1:72",
+        "0001652044-23-000016:section-v1:30",
+        "0001652044-23-000016:section-v1:16",
+        "0001652044-23-000016:section-v1:106",
+        "0001652044-23-000016:section-v1:15"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0009953
+    },
+    {
+      "claim_id": "gold-73e4acab3d-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.97,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "Alphabet's FY2025 10-K states that in March 2025 it entered a definitive agreement to acquire Wiz, a cloud security platform, for $32.0 billion, expected to close in 2026 subject to customary conditions including regulatory approvals, matching every element of the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001652044-26-000018:section-v1:173",
+        "0001652044-26-000018:section-v1:130",
+        "0001652044-26-000018:section-v1:166",
+        "0001652044-26-000018:section-v1:337",
+        "0001652044-26-000018:section-v1:172",
+        "0001652044-26-000018:section-v1:315"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0012659000000000001
+    },
+    {
+      "claim_id": "gold-73e4acab3d-r",
+      "gold": "refuted",
+      "label": "refuted",
+      "confidence": 0.93,
+      "perturbation": "contradiction",
+      "error": null,
+      "rationale": "Alphabet's FY2025 10-K describes the Wiz deal as a pending acquisition, signed in March 2025 and expected to close in 2026, not completed within fiscal 2025. This contradicts the claim that the acquisition closed within the year.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001652044-26-000018:section-v1:254",
+        "0001652044-26-000018:section-v1:337",
+        "0001652044-26-000018:section-v1:173",
+        "0001652044-26-000018:section-v1:91",
+        "0001652044-26-000018:section-v1:242",
+        "0001652044-26-000018:section-v1:226"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0013283000000000001
+    }
+  ],
+  "config": {
+    "verifier": "filingcheck_agent",
+    "llm_provider": "anthropic",
+    "llm_model": "claude-haiku-5-5",
+    "testset": "data/testsets/gold/gold_pilot_seed42_pc3_asof2026-11-03.jsonl",
+    "testset_sha256": "8364f8c3b76b98ac658e2e79ff9863c0edaf45034900c1a08c12f25c317e34da",
+    "sample": null,
+    "seed": 42,
+    "cutoff": "2026-06-30",
+    "as_of": "2026-11-03",
+    "max_usd": 1.0,
+    "git_hash": "b6f6ca9ae7d00bf4f7137ec3129ed31d2ad20efd-dirty"
+  }
+}

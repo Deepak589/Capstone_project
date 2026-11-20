@@ -10,14 +10,26 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Generic, TypeVar
+from typing import TYPE_CHECKING, Generic, TypeVar
 
 import httpx
 
 from filingcheck.adapters.tracing.null import NullTracer
-from filingcheck.config import Settings
+from filingcheck.config import Settings, llm_price_per_mtok
 from filingcheck.domain.errors import ConfigurationError
-from filingcheck.domain.ports import JsonFetcher, KeyValueCache, LLMPort, Tracer, Verifier
+from filingcheck.domain.llm import TokenMeter
+from filingcheck.domain.ports import (
+    Embedder,
+    KeyValueCache,
+    LLMPort,
+    Retriever,
+    SecFetcher,
+    Tracer,
+    Verifier,
+)
+
+if TYPE_CHECKING:
+    from filingcheck.adapters.storage.chunk_store import PgVectorChunkStore
 
 T = TypeVar("T")
 Builder = Callable[[Settings], T]
@@ -138,11 +150,56 @@ def _build_filingcheck(settings: Settings) -> Verifier:
     return NumericVerifier(llm, resolver, repo, as_of=settings.facts_as_of)
 
 
+def _build_plain_rag(settings: Settings) -> Verifier:
+    from filingcheck.eval.baselines import PlainRAGVerifier
+
+    llm = build_llm(settings, tracer=build_tracer(settings), cache=build_cache(settings))
+    store = build_chunk_store(settings, build_embedder(settings))
+    return PlainRAGVerifier(llm, store, as_of=settings.facts_as_of)
+
+
+def _build_filingcheck_agent(settings: Settings) -> Verifier:
+    """The full system: numeric path + research agent over the MCP tools, guards in code."""
+    from filingcheck.adapters.llm.decorators import MeteredLLM
+    from filingcheck.adapters.sec.company_resolver import SecCompanyResolver
+    from filingcheck.adapters.storage.postgres import PostgresFactRepository
+    from filingcheck.agents.claim_agent import ClaimAgent
+    from filingcheck.application.check_numeric import NumericVerifier
+    from filingcheck.tools.filing_tools import FilingTools
+
+    llm = build_llm(settings, tracer=build_tracer(settings), cache=build_cache(settings))
+    facts = PostgresFactRepository(settings.database_url)
+    facts.create_schema()
+    store = build_chunk_store(settings, build_embedder(settings))
+    resolver = SecCompanyResolver(build_sec_fetcher(settings))
+    as_of = settings.facts_as_of
+    numeric = NumericVerifier(llm, resolver, facts, as_of=as_of)
+    # HyDE runs inside the search tool: its tokens go on a meter the agent adds to the claim's cost
+    meter = TokenMeter()
+    tools = FilingTools(
+        resolver,
+        with_hyde(build_retriever(settings, store), settings, MeteredLLM(llm, meter)),
+        store,
+        facts,
+        as_of=as_of,
+    )
+    return ClaimAgent(
+        llm,
+        numeric,
+        tools,
+        price_per_mtok=llm_price_per_mtok(settings.llm_model),
+        max_cost_usd=settings.max_cost_per_claim_usd,
+        meter=meter,
+    )
+
+
 def default_verifier_factory() -> ProviderFactory[Verifier]:
     """Full system and baselines register here as they are built."""
     factory: ProviderFactory[Verifier] = ProviderFactory("verifier")
     factory.register("plain_llm", _build_plain_llm)
     factory.register("filingcheck", _build_filingcheck)
+    factory.register("plain_rag", _build_plain_rag)
+    factory.register("filingcheck_agent", _build_filingcheck_agent)
     return factory
 
 
@@ -152,7 +209,7 @@ def build_sec_fetcher(
     cache_dir: Path | None = None,
     transport: httpx.BaseTransport | None = None,
     retry_delay_s: float = 1.0,
-) -> JsonFetcher:
+) -> SecFetcher:
     """retry -> rate limit -> disk cache -> HTTP. Cache hits skip the rate limiter's
     network cost but still pass through it; retries re-enter the rate limiter."""
     from filingcheck.adapters.sec.decorators import (
@@ -168,6 +225,41 @@ def build_sec_fetcher(
     cached = CachedFetcher(http, cache_dir or settings.sec_cache_dir)
     limited = RateLimitedFetcher(cached, settings.sec_max_rps)
     return RetryingFetcher(limited, base_delay_s=retry_delay_s)
+
+
+def build_embedder(settings: Settings) -> Embedder:
+    from filingcheck.adapters.embedding.sentence_transformer import SentenceTransformerEmbedder
+
+    return SentenceTransformerEmbedder(settings.embed_model)
+
+
+def build_chunk_store(settings: Settings, embedder: Embedder) -> PgVectorChunkStore:
+    """Creates the table and pgvector extension if missing (fails early if Postgres is down)."""
+    from filingcheck.adapters.storage.chunk_store import PgVectorChunkStore
+
+    store = PgVectorChunkStore(settings.database_url, embedder)
+    store.create_schema()
+    return store
+
+
+def build_retriever(settings: Settings, store: PgVectorChunkStore | None = None) -> Retriever:
+    """Hybrid search (dense + keyword, RRF), reranked only when RERANK_MODEL is set."""
+    store = store or build_chunk_store(settings, build_embedder(settings))
+    if not settings.rerank_model:
+        return store
+    from filingcheck.adapters.embedding.cross_encoder import CrossEncoderReranker
+    from filingcheck.retrieval.search.rerank import RerankingRetriever
+
+    return RerankingRetriever(store, CrossEncoderReranker(settings.rerank_model))
+
+
+def with_hyde(retriever: Retriever, settings: Settings, llm: LLMPort) -> Retriever:
+    """Wrap a retriever with HyDE unless HYDE is off."""
+    if not settings.hyde:
+        return retriever
+    from filingcheck.retrieval.search.hyde import HydeRetriever
+
+    return HydeRetriever(retriever, llm)
 
 
 @dataclass(frozen=True)

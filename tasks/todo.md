@@ -79,3 +79,62 @@
 - Template F1 1.00 is circular (claims made from the same XBRL facts): quote the paraphrase number. Real-article set (S4) is the honest test.
 - Remaining paraphrase misses: single-letter tickers (F, T) the extractor doesn't resolve, one null metric. Safe abstentions.
 - ~1,530 input + 83 output tokens per claim, 0 errors.
+
+## Sprint 3: RAG + agents (started 16 Nov, due 7 Dec)
+1. [x] `adapters/sec/filing_text.py`: filing HTML -> blocks (text/table) -> sections by Item title -> verify: unit on fixture HTML (ToC skipped, 10-K and 10-Q titles map to same `Section`)
+2. [x] `retrieval/chunking`: section-aware chunker, tables marked, `chunk_hash`, `chunker_version` -> verify: unit
+3. [x] Submissions adapter: 10-K/10-Q list (accession, filed, reportDate, primaryDocument) + fiscal year/period from companyfacts `fy`/`fp` per accession -> verify: unit + recorded fixture
+4. [x] SEC HTML fetch (same allow-list, rate limit, disk cache) -> verify: unit with fake transport
+5. [x] BGE-M3 embedder adapter (sentence-transformers, local) -> verify: unit fake + one integration
+6. [x] pgvector chunk store: append-only table, filter-first exact dense + FTS OR leg, same filters, RRF -> verify: Postgres integration
+7. [~] `filingcheck ingest-text` CLI -> smoke done; AAPL 15 filings / 1,515 chunks in 2m24s; full 41-company run started 16 Nov
+8. [~] Reranker done (decorator, `RERANK_MODEL` switch); HyDE done 17 Nov (decorator + `eval-retrieval --hyde`); query rewrite not done -> ablation numbers in `docs/rag.md`
+9. [x] `plain_rag` baseline verifier (no company filter, as_of only, registered, `--as-of` required)
+10. [x] MCP server (filing_search, section_reader, xbrl_lookup; MCP 2.x, in-memory client) + LangGraph agent `filingcheck_agent` (numeric -> research loop -> guards), 6-step cap. Not done: `mcp-serve` stdio command for outside clients, per-claim spend cap in dollars
+11. [ ] Qualitative claim set (100-150 hand-labelled, Deepak) -> eval all three systems
+12. [ ] 8-K Exhibit 99.1 source
+
+### Review (16 Nov)
+- 380 tests, 98% coverage, `make check` green. New: filing text parser, chunker, filing list, HTML fetch + cache, BGE-M3 embedder, pgvector hybrid store (dense + FTS, RRF, filters on both legs), reranker decorator, `plain_rag` baseline, tools + MCP server, LangGraph agent with citation guards.
+- Real data: AAPL 15 filings -> 1,515 chunks. Hybrid search finds the right risk-factor and MD&A passages; dense-only ranked Americas above Greater China, and the reranker fixes that case (integration test on the real model).
+- Full 41-company index running (~5 chunks/s on MPS while other work runs, est. 4-6 h). Log: `data/logs/ingest_text_2026-11-16.json`.
+- Not run yet (paid API, needs go-ahead): `plain_rag` and `filingcheck_agent` evals on the numeric sets; no qualitative claim set exists yet.
+
+### 17 Nov (advisor review)
+- [x] Retrieval eval run: product/plain, reranker on/off (`docs/rag.md`)
+- [x] HyDE decorator, unit + smoke, eval run
+- [x] Per-claim dollar cap in the agent (`MAX_COST_PER_CLAIM_USD`), `steps`/`tool_calls`/`cost_usd` logged
+- [x] 19 silent Not Enough Info claims drafted (`silent_pilot_...`), hand-check CSV for Deepak
+- [x] Ingest resumed in background (log `data/logs/ingest_text_2026-11-17.json`)
+- [ ] Reranker miss diagnosis (parked by Deepak): compare per-claim ranks in the two 17 Nov files
+- [ ] Hand-check the silent claims; then score `filingcheck_agent` and `plain_rag` on them
+- [ ] 3-5 claim paid agent run (needs go-ahead)
+- [x] Ported from RAG_dev: run-level `--max-usd` guard + projection, failure attribution buckets in eval results
+- [ ] Not yet ported from RAG_dev: leaky-wording validator for generated gold claims, context line in the keyword index, answer cache (Sprint 4)
+- [x] First paid agent run: 19 silent claims, $0.029, 0 false Supported, 3 false Refuted (guard gap measured)
+- [ ] Fix false Refuted: prompt rule + quote-vs-claim check; rerun on silent set and 46 pilot
+- [ ] Run `plain_rag` on the 19 silent claims
+
+
+## 17 Nov (quote-vs-claim check)
+- [x] Prompt rule (absence is not refutation) + Haiku quote check in guard, test-first; make check 441 pass.
+- [x] Reran silent (19/19) and pilot (45/46, 1 refused_on_hit). Next: inspect that 1 row; run plain_rag on both sets for the comparison.
+- [x] plain_rag baseline run on silent (19/19) and pilot (32/46); agent 45/46. Logged in docs/agent.md.
+- [x] Inspected pilot refused_on_hit: agent said supported on a direction flip; quote check caught it (would be false Supported). Next: direction-flip prompt line, measure on perturbation=direction rows.
+- [x] Opus 5.5 pre-check of the three sheets, advisor-reviewed, negative controls run (21/21 paraphrase, 4/4 valid silent). Oracle+Salesforce quotes truncated (extend span); Meta gold-6f1c14a6b9-s doubtful. Details in docs/decisions.md. Human sign-off still needed.
+- [x] Fixed 5 pilot gold evidence spans; Opus pilot 46/46; v1 backups kept. Human sign-off still needed.
+- [x] Retrieval re-run 19 Nov: product unchanged (R@8 80%); plain fell to 50% because index grew to 34 companies. Quote index size with plain numbers.
+
+## 19 Nov: direction-flip fix + unsigned golden candidate set
+1. [x] Prompt rule: cited quote/XBRL value in the opposite direction -> refuted, not supported (test first, red then green)
+2. [x] Re-measure, same flags as 17 Nov: pilot 46/46 (was 45/46), silent 19/19, false Supported 0; gold-0a440dd100-r now Refuted 0.93 -> `docs/agent.md`
+3. [x] Ingest state: 34/41 tickers indexed (116,309 chunks). Missing INTC, GE, NFLX, T, VZ, TSLA, F; DIS 1 filing; MCD has no 10-Ks. Both 16 and 17 Nov runs died on "Postgres connection refused".
+4. [x] `build-goldset --with-numeric --exclude`: XBRL rows via `build_test_set` + `pick_numeric`, `validate_gold` against stores (chunk `has_span`, stored facts), nothing written on failure; unit + integration + smoke
+5. [x] Built `data/testsets/gold/gold_candidates_seed2026_pc2_asof2026-11-03.*`: 252 rows (116 qualitative, 136 numeric), 34 companies, 0 validation problems, 0 pilot overlap. **Unsigned**: Deepak fills `label_correct` in the `.handcheck.csv`.
+6. [ ] Deepak signs the candidate CSV; only then call it gold
+7. [ ] Re-ingest missing tickers (background, see report); then extend the set to autos/telecom
+8. [ ] Plain-LLM baseline on the candidate set (not run: no live calls this round)
+9. [x] Candidate-set evals (unsigned): agent 241/252, 2 false Supported (both numeric path: Merck product sales mapped to company revenue; Walmart causal clause ignored); plain_rag 126/252, 0 false Supported. $0.16 each.
+10. [x] Numeric path scope guard: `SUB_SCOPE`/`CAUSAL` text screens abstain before extraction and hand off to research (test first; 0 of 12,316 numeric claims fire). Candidate 241 -> 245/252, false Supported 2 -> 0, numeric 136/136 unchanged; pilot 46/46, silent 19/19. $0.21 for the three runs. Correction: the Merck false Supported was a scope mismatch (product line vs company revenue), not a missing CIK filter as an earlier chat report said; the CIK filter works.
+11. [x] Bare brand names: `scoped_metric` bare-metric check after company resolution + tightened CAUSAL (20 Nov, test first). Probe (pure function): 11/11 brand + 4/4 causal misses caught; 2 of 3 false catches gone (Meta "free cash flow" now abstains on purpose); 1 of 13,342 numeric rows newly abstains (DIS "Magic Kingdom's top line"); agent re-run identical (245/252, 46/46, 19/19, false Supported 0), $0.21.
+12. [ ] Remaining scope gaps: qualifier after the metric ("cash, cash equivalents, and marketable securities", pilot gold-dc6bcb025e-r), "as <noun> outweighed" causes, name-based brands ("Disney+"), "net cash"/"net assets" pass as bare, company names with scope words trip the pre-LLM regex (171 SEC titles, none of ours). No eval row is a brand claim yet: add some when real articles arrive.

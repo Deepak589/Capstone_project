@@ -1,7 +1,8 @@
 """FilingCheck numeric verifier: one LLM extraction, then code decides against XBRL facts.
 
     claim text -> text screens -> LLM extraction -> grounding checks -> company resolver
-               -> facts filed <= as_of -> rounding rule / direction -> verdict + citation
+               -> bare-metric scope check -> facts filed <= as_of -> rounding rule / direction
+               -> verdict + citation
 
 The LLM only copies parts of the sentence (company, metric, period, amount as written,
 direction). Every copied part is checked against the text in code, and anything this sprint
@@ -21,20 +22,23 @@ from pydantic import BaseModel
 
 from filingcheck.domain.claim_text import (
     AMOUNT,
+    CAUSAL,
     DOWN,
     LOSS,
     NEGATION,
+    SUB_SCOPE,
     UP,
     Match,
     compare,
+    names_company,
     parse_amount,
     quarters_in,
+    scoped_metric,
 )
 from filingcheck.domain.errors import LLMOutputInvalidError
 from filingcheck.domain.llm import Message
 from filingcheck.domain.models import (
     Claim,
-    Company,
     Fact,
     FiscalPeriod,
     Label,
@@ -82,6 +86,8 @@ class NeiReason(StrEnum):
     EXTRACTION_FAILED = "extraction_failed"  # the LLM answer didn't fit the schema
     EXTRACTION_REJECTED = "extraction_rejected"  # a copied field isn't in the text
     UNSUPPORTED_CLAIM = "unsupported_claim"  # %, ratios, negation, several amounts...
+    SUB_COMPANY_SCOPE = "sub_company_scope"  # segment, product, region: not a company concept
+    CAUSAL_CLAUSE = "causal_clause"  # "mainly because ...": the cause isn't checked here
     METRIC_UNKNOWN = "metric_unknown"
     EPS_BASIS_UNSTATED = "eps_basis_unstated"
     PERIOD_UNSTATED = "period_unstated"
@@ -93,23 +99,11 @@ class NeiReason(StrEnum):
     AMBIGUOUS_PRECISION = "ambiguous_precision"
 
 
-_NAME_STOP = {"INC", "CORP", "CORPORATION", "COMPANY", "CO", "LTD", "LIMITED", "GROUP"}
-_NAME_STOP |= {"HOLDINGS", "THE", "PLC", "COM", "NEW"}
 _EPS_BASIS = {Metric.EPS_BASIC: ("basic", "diluted"), Metric.EPS_DILUTED: ("diluted", "basic")}
 
 
 def _has(word: str, text: str) -> bool:
     return re.search(rf"\b{re.escape(word)}\b", text, re.IGNORECASE) is not None
-
-
-def _names(company: Company, text: str) -> bool:
-    """The text itself names this company: its ticker, or a distinctive word of its SEC name.
-    Stops an LLM-guessed ticker from checking the claim against the wrong company."""
-    if company.ticker and re.search(rf"\b{re.escape(company.ticker)}\b", text):
-        return True
-    both = text + " " + re.sub("['’]", "", text)  # "McDonald's" also names MCDONALDS
-    words = re.findall(r"[A-Za-z0-9&]+", company.name)
-    return any(len(w) >= 3 and w.upper() not in _NAME_STOP and _has(w, both) for w in words)
 
 
 class NumericVerifier:
@@ -134,6 +128,10 @@ class NumericVerifier:
 
     def verify(self, claim: Claim) -> Prediction:
         text = claim.text
+        if SUB_SCOPE.search(text):
+            return self._nei(claim, NeiReason.SUB_COMPANY_SCOPE)
+        if CAUSAL.search(text):
+            return self._nei(claim, NeiReason.CAUSAL_CLAUSE)
         if "%" in text or _has("percent", text) or NEGATION.search(text):
             return self._nei(claim, NeiReason.UNSUPPORTED_CLAIM)
         if len(AMOUNT.findall(text)) > 1:
@@ -178,8 +176,10 @@ class NumericVerifier:
         company = None
         for query in (x.ticker, x.company):
             company = company or (self._resolver.resolve(query) if query else None)
-        if company is None or not _names(company, text):
+        if company is None or not names_company(company, text):
             return nei(NeiReason.COMPANY_UNRESOLVED)
+        if scoped_metric(text, x.metric, company):  # "iPhone sales", "AWS operating income"
+            return nei(NeiReason.SUB_COMPANY_SCOPE)
 
         claimed = None
         up, down = bool(UP.search(text)), bool(DOWN.search(text))

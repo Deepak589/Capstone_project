@@ -1,4 +1,4 @@
-"""Adapter: HTTP GET of SEC JSON. Translates httpx errors into domain errors
+"""Adapter: HTTP GET of SEC JSON and filing documents. Translates httpx errors into domain errors
 and refuses any host outside the SEC allow-list (least privilege)."""
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ class SecHttpClient:
             follow_redirects=False,
         )
 
-    def get_json(self, url: str) -> JsonDict:
+    def _get(self, url: str) -> httpx.Response:
         host = urlparse(url).hostname
         if host not in ALLOWED_HOSTS:
             raise ConfigurationError(f"{host!r} is not an allowed SEC host")
@@ -47,6 +47,10 @@ class SecHttpClient:
             raise SourceUnavailableError(
                 f"SEC returned {resp.status_code} for {url}", service="sec", retryable=retryable
             )
+        return resp
+
+    def get_json(self, url: str) -> JsonDict:
+        resp = self._get(url)
         try:
             data = resp.json()
         except json.JSONDecodeError as e:
@@ -56,6 +60,9 @@ class SecHttpClient:
         if not isinstance(data, dict):
             raise SourceUnavailableError(f"unexpected JSON shape from {url}", service="sec")
         return data
+
+    def get_text(self, url: str) -> str:
+        return self._get(url).text
 
     def close(self) -> None:
         self._client.close()

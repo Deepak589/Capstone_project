@@ -1,4 +1,4 @@
-"""Decorators around any JsonFetcher: retry, rate limit, disk cache.
+"""Decorators around any SecFetcher (JSON + filing text): retry, rate limit, disk cache.
 
 Each adds one behaviour and keeps the same interface, so they stack in any
 order. bootstrap.build_sec_fetcher sets the order: retry(rate_limit(cache(http))).
@@ -6,6 +6,7 @@ order. bootstrap.build_sec_fetcher sets the order: retry(rate_limit(cache(http))
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import logging
@@ -13,13 +14,15 @@ import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
+from typing import TypeVar
 
 from filingcheck.domain.errors import ExternalServiceError
-from filingcheck.domain.ports import JsonDict, JsonFetcher
+from filingcheck.domain.ports import JsonDict, SecFetcher
 
 log = logging.getLogger(__name__)
 
 SEC_MAX_RPS = 10
+_T = TypeVar("_T")
 
 
 class RateLimitedFetcher:
@@ -27,7 +30,7 @@ class RateLimitedFetcher:
 
     def __init__(
         self,
-        inner: JsonFetcher,
+        inner: SecFetcher,
         max_per_second: float,
         *,
         clock: Callable[[], float] = time.monotonic,
@@ -41,7 +44,7 @@ class RateLimitedFetcher:
         self._last: float | None = None
         self._lock = threading.Lock()
 
-    def get_json(self, url: str) -> JsonDict:
+    def _wait(self) -> None:
         with self._lock:
             now = self._clock()
             if self._last is not None:
@@ -49,7 +52,14 @@ class RateLimitedFetcher:
                 if wait > 0:
                     self._sleep(wait)
             self._last = self._clock()
+
+    def get_json(self, url: str) -> JsonDict:
+        self._wait()
         return self._inner.get_json(url)
+
+    def get_text(self, url: str) -> str:
+        self._wait()
+        return self._inner.get_text(url)
 
 
 class CachedFetcher:
@@ -57,7 +67,7 @@ class CachedFetcher:
 
     def __init__(
         self,
-        inner: JsonFetcher,
+        inner: SecFetcher,
         cache_dir: Path,
         *,
         ttl_s: float | None = None,
@@ -88,13 +98,28 @@ class CachedFetcher:
         tmp.replace(path)  # atomic: a crash never leaves a half-written entry
         return data
 
+    def get_text(self, url: str) -> str:
+        """Filing documents are immutable once filed, so they never expire (ttl ignored).
+        Stored gzipped: a 10-K is ~1.5 MB of HTML."""
+        path = self._dir / f"{hashlib.sha256(url.encode()).hexdigest()}.html.gz"
+        if path.exists():
+            try:
+                return gzip.decompress(path.read_bytes()).decode()
+            except (OSError, EOFError, UnicodeDecodeError):
+                log.warning("ignoring corrupt cache entry %s", path.name)
+        text = self._inner.get_text(url)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_bytes(gzip.compress(text.encode()))
+        tmp.replace(path)
+        return text
+
 
 class RetryingFetcher:
     """Retries only errors marked retryable, with exponential backoff."""
 
     def __init__(
         self,
-        inner: JsonFetcher,
+        inner: SecFetcher,
         *,
         attempts: int = 3,
         base_delay_s: float = 1.0,
@@ -105,10 +130,10 @@ class RetryingFetcher:
         self._inner = inner
         self._attempts, self._base, self._sleep = attempts, base_delay_s, sleep
 
-    def get_json(self, url: str) -> JsonDict:
+    def _retry(self, url: str, call: Callable[[str], _T]) -> _T:
         for attempt in range(1, self._attempts + 1):
             try:
-                return self._inner.get_json(url)
+                return call(url)
             except ExternalServiceError as e:
                 if not e.retryable or attempt == self._attempts:
                     raise
@@ -116,3 +141,9 @@ class RetryingFetcher:
                 log.info("retrying %s in %.1fs (attempt %d): %s", url, delay, attempt, e)
                 self._sleep(delay)
         raise AssertionError("unreachable")
+
+    def get_json(self, url: str) -> JsonDict:
+        return self._retry(url, self._inner.get_json)
+
+    def get_text(self, url: str) -> str:
+        return self._retry(url, self._inner.get_text)
