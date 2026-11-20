@@ -73,3 +73,21 @@ def test_ingest_text_indexes_then_skips_on_rerun(capsys: pytest.CaptureFixture[s
     assert main(argv, fetcher=fetcher, chunks=store, embedder=_Embedder()) == 0
     (row,) = json.loads(capsys.readouterr().out)
     assert (row["filings"], row["skipped"]) == (0, 1)
+
+
+def test_filing_with_no_chunks_fails_the_run(capsys: pytest.CaptureFixture[str]) -> None:
+    fetcher = RecordingFetcher(
+        {
+            COMPANY_TICKERS_URL: json.loads((FIX / "company_tickers.json").read_text()),
+            companyfacts_url("320193"): json.loads((FIX / "aapl_companyfacts.json").read_text()),
+            submissions_url("320193"): SUBMISSIONS,
+        },
+        texts={DOC: "<html><body></body></html>"},  # nothing to chunk
+    )
+    store = _Store()
+    argv = ["ingest-text", "--tickers", "AAPL", "--since", "2026-01-01"]
+    assert main(argv, fetcher=fetcher, chunks=store, embedder=_Embedder()) == 1
+    (row,) = json.loads(capsys.readouterr().out)
+    assert (row["filings"], row["chunks"]) == (0, 0)
+    assert row["failed"] == ["0000320193-26-000020: no text chunks extracted"]
+    assert store.chunks == []

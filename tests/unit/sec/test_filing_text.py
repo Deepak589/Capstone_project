@@ -70,8 +70,15 @@ def test_ten_q_items_map_by_title_not_number() -> None:
     assert secs[0].blocks[-1].text == "Balance sheet."  # PART II heading is not content
 
 
-def test_no_item_headings_gives_no_sections() -> None:
-    assert split_sections(html_to_blocks("<p>Just a press release.</p>")) == []
+def test_no_item_headings_keeps_whole_document_as_other() -> None:
+    # Intel, GE and McDonald's 10-Ks put the "Item N." list only in a cross-reference index
+    # table at the end; the body has no Item or PART heading lines. Was [] -> 0 chunks.
+    html = """<p>Revenue was $53.1 billion.</p><p>Foundry losses widened.</p>
+    <table><tr><td>Item 1.</td><td>Business</td><td>Pages 3-5</td></tr>
+    <tr><td>Item 1A.</td><td>Risk Factors</td><td>Pages 40-55</td></tr></table>"""
+    blocks = html_to_blocks(html)
+    secs = split_sections(blocks)
+    assert [(s.section, s.title, s.blocks) for s in secs] == [(Section.OTHER, "", tuple(blocks))]
 
 
 def test_text_outside_item_sections_is_kept_as_other() -> None:

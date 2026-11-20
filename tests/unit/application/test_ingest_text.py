@@ -78,8 +78,10 @@ def test_ingests_new_filings_skips_stored_ones_and_reports_failures() -> None:
     (res,) = ingest_text(
         ["AAPL"], _Resolver(), filings, docs, store, embedder, since=date(2023, 1, 1)
     )
-    assert (res.ticker, res.filings, res.skipped, res.error) == ("AAPL", 2, 1, None)
+    assert (res.ticker, res.filings, res.skipped, res.error) == ("AAPL", 1, 1, None)
     assert res.chunks == 2
+    # a filing that yields no chunks is a failure, not a silent success (INTC/GE, 19 Nov)
+    assert res.failed == ["broken: no text chunks extracted"]
     assert filings.since == date(2023, 1, 1)
     assert old.url not in docs.urls  # already stored: not even downloaded
     ((chunks, _),) = store.added
@@ -102,4 +104,4 @@ def test_one_failing_filing_or_ticker_never_stops_the_rest() -> None:
     )  # fmt: skip
     assert results[0].error == "unknown ticker"
     aapl = results[1]
-    assert aapl.chunks == 2 and aapl.failed == ["bad"] and aapl.error is None
+    assert aapl.chunks == 2 and aapl.failed == ["bad: boom"] and aapl.error is None

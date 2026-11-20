@@ -152,3 +152,19 @@ adds no LLM call. Cost on 13,342 numeric rows: 1 abstention ("Magic Kingdom's to
 "International Business" is excluded with a lookahead in the pre-LLM regex, which can't know the
 company yet. Details and remaining gaps in `docs/agent.md`.
 
+
+### 20 Nov 2026: filings with no "Item" heading are indexed whole; 0 chunks is a failure
+
+The 19 Nov ingest reported INTC 16 filings / 0 chunks, GE 16 / 0 and MCD 4 / 0 with no error.
+Cause: Intel, GE and McDonald's (10-K only) list "Item N." only in a cross-reference index table
+at the end; the body has no Item or PART heading line. `split_sections` then kept nothing (the
+"text outside sections" pass started at the first heading, and there was none), and
+`ingest_text` counted a filing with 0 chunks as ingested. Nothing was stored, so `has_filing`
+was not fooled. Fix: with no heading at all the whole document is one `other` section (cover
+page included); a filing that still yields 0 chunks goes to `failed` as "accession: no text
+chunks extracted" and the CLI exits 1. Every `failed` entry now carries its reason. Re-chunking
+all 599 stored filings from cache gives identical chunk hashes except one ORCL 10-Q
+(0001564590-23-003413, 229 stored vs 221), which the pre-fix parser also gives: an older
+parser revision, not this change. Known ceiling: these filings get no section boost; mapping
+the cross-reference index to sections is not built. HON's FY2024 10-K had the same 0-chunk
+failure and is not re-ingested yet (`ingest-text --tickers HON`).

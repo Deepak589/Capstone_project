@@ -133,6 +133,11 @@
 5. [x] Built `data/testsets/gold/gold_candidates_seed2026_pc2_asof2026-11-03.*`: 252 rows (116 qualitative, 136 numeric), 34 companies, 0 validation problems, 0 pilot overlap. **Unsigned**: Deepak fills `label_correct` in the `.handcheck.csv`.
 6. [ ] Deepak signs the candidate CSV; only then call it gold
 7. [ ] Re-ingest missing tickers (background, see report); then extend the set to autos/telecom
+   - [x] 19 Nov run: NFLX, T, VZ, TSLA, F, DIS indexed; INTC, GE, MCD 10-Ks gave 0 chunks with no error
+   - [x] 20 Nov root cause: no "Item" heading line (cross-reference index filers) -> `split_sections` returned []; 0 chunks counted as success. Fixed test-first; 0-chunk filing now in `failed` + exit 1 (docs/decisions.md)
+   - [x] 20 Nov re-ingest INTC (16 filings, 6,202 chunks), GE (16, 3,685), MCD (4 10-Ks, 1,163), 0 failed; log `data/logs/ingest_text_2026-11-20.json`. Index now 41 tickers, 635 filings, 150,268 chunks. INTC/GE (10-K and 10-Q) and MCD 10-K chunks are all `other` (no section boost)
+   - [ ] HON FY2024 10-K (0000773840-25-000010) has the same gap: `ingest-text --tickers HON`
+   - [ ] Optional: map cross-reference index to sections so INTC/GE/MCD 10-K chunks get section boosts
 8. [ ] Plain-LLM baseline on the candidate set (not run: no live calls this round)
 9. [x] Candidate-set evals (unsigned): agent 241/252, 2 false Supported (both numeric path: Merck product sales mapped to company revenue; Walmart causal clause ignored); plain_rag 126/252, 0 false Supported. $0.16 each.
 10. [x] Numeric path scope guard: `SUB_SCOPE`/`CAUSAL` text screens abstain before extraction and hand off to research (test first; 0 of 12,316 numeric claims fire). Candidate 241 -> 245/252, false Supported 2 -> 0, numeric 136/136 unchanged; pilot 46/46, silent 19/19. $0.21 for the three runs. Correction: the Merck false Supported was a scope mismatch (product line vs company revenue), not a missing CIK filter as an earlier chat report said; the CIK filter works.

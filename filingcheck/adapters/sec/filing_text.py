@@ -179,8 +179,10 @@ def split_sections(blocks: list[Block]) -> list[FilingSection]:
     used = {j for h in best.values() for j in range(h.index, h.end)}
     used |= {j for h in heads for j in range(h.line, h.index)}
     used |= set(bounds)
+    # No Item or PART line at all (Intel, GE, McDonald's: Items only in a cross-reference index
+    # table) -> the whole document is one OTHER section, cover page included.
     run: list[int] = []
-    for j in range(bounds[0] if bounds else len(blocks), len(blocks) + 1):
+    for j in range(bounds[0] if bounds else 0, len(blocks) + 1):
         if j < len(blocks) and j not in used:
             run.append(j)
             continue

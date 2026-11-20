@@ -32,7 +32,7 @@ class TextIngestResult:
     filings: int = 0  # downloaded and chunked this run
     skipped: int = 0  # already stored
     chunks: int = 0
-    failed: list[str] = field(default_factory=list)  # accession numbers
+    failed: list[str] = field(default_factory=list)  # "accession: reason"
     error: str | None = None
 
 
@@ -66,11 +66,13 @@ def ingest_text(
             try:
                 html = docs.get_text(filing.url)
                 chunks = chunk_filing(filing, split_sections(html_to_blocks(html)))
-                if chunks:
-                    vectors = embedder.embed([embedding_text(c) for c in chunks])
-                    store.add(chunks, vectors, chunker_version=CHUNKER_VERSION)
-            except ExternalServiceError:
-                res.failed.append(filing.accession)
+                if not chunks:  # never a silent success: nothing would be searchable
+                    res.failed.append(f"{filing.accession}: no text chunks extracted")
+                    continue
+                vectors = embedder.embed([embedding_text(c) for c in chunks])
+                store.add(chunks, vectors, chunker_version=CHUNKER_VERSION)
+            except ExternalServiceError as e:
+                res.failed.append(f"{filing.accession}: {e}")
                 continue
             res.filings += 1
             res.chunks += len(chunks)
