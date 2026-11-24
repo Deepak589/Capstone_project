@@ -207,7 +207,12 @@ def test_agent_factory_wires_real_stores_without_network(dsn: str) -> None:
     from filingcheck.bootstrap import default_verifier_factory
     from filingcheck.config import Settings
 
-    s = Settings(database_url=dsn, anthropic_api_key="sk-test", facts_as_of=date(2026, 11, 3))
+    s = Settings(
+        database_url=dsn,
+        anthropic_api_key="sk-test",
+        sec_user_agent="CI test ci@example.com",
+        facts_as_of=date(2026, 11, 3),
+    )
     agent = default_verifier_factory().create("filingcheck_agent", s)
     assert isinstance(agent, ClaimAgent)
 
