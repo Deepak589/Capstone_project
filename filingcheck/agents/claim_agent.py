@@ -179,6 +179,7 @@ class ClaimAgent:
     ) -> None:
         self._llm = llm
         self._numeric = numeric
+        self._tools = tools
         self._server = build_mcp_server(tools)
         self._max_steps = max_steps
         self._max_tokens = max_tokens

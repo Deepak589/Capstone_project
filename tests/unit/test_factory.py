@@ -78,6 +78,15 @@ def test_default_verifier_factory_has_the_agent_and_needs_key() -> None:
         factory.create("filingcheck_agent", Settings(anthropic_api_key=None))
 
 
+def test_default_verifier_factory_has_crag_and_needs_key() -> None:
+    from filingcheck.bootstrap import default_verifier_factory
+
+    factory = default_verifier_factory()
+    assert "filingcheck_crag" in factory.names()
+    with pytest.raises(ConfigurationError, match="ANTHROPIC_API_KEY"):
+        factory.create("filingcheck_crag", Settings(anthropic_api_key=None))
+
+
 def test_with_hyde_wraps_only_when_the_setting_is_on() -> None:
     from filingcheck.bootstrap import with_hyde
     from filingcheck.retrieval.search.hyde import HydeRetriever

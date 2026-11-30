@@ -30,6 +30,7 @@ from filingcheck.domain.ports import (
 
 if TYPE_CHECKING:
     from filingcheck.adapters.storage.chunk_store import PgVectorChunkStore
+    from filingcheck.agents.claim_agent import ClaimAgent
 
 T = TypeVar("T")
 Builder = Callable[[Settings], T]
@@ -160,10 +161,22 @@ def _build_plain_rag(settings: Settings) -> Verifier:
 
 def _build_filingcheck_agent(settings: Settings) -> Verifier:
     """The full system: numeric path + research agent over the MCP tools, guards in code."""
+    from filingcheck.agents.claim_agent import ClaimAgent
+
+    return _build_agent(settings, ClaimAgent)
+
+
+def _build_filingcheck_crag(settings: Settings) -> Verifier:
+    """CRAG experiment: the same stores, tools and guards, a fixed grade-and-retry flow."""
+    from filingcheck.agents.crag import CragVerifier
+
+    return _build_agent(settings, CragVerifier)
+
+
+def _build_agent(settings: Settings, cls: type[ClaimAgent]) -> Verifier:
     from filingcheck.adapters.llm.decorators import MeteredLLM
     from filingcheck.adapters.sec.company_resolver import SecCompanyResolver
     from filingcheck.adapters.storage.postgres import PostgresFactRepository
-    from filingcheck.agents.claim_agent import ClaimAgent
     from filingcheck.application.check_numeric import NumericVerifier
     from filingcheck.tools.filing_tools import FilingTools
 
@@ -183,7 +196,7 @@ def _build_filingcheck_agent(settings: Settings) -> Verifier:
         facts,
         as_of=as_of,
     )
-    return ClaimAgent(
+    return cls(
         llm,
         numeric,
         tools,
@@ -200,6 +213,7 @@ def default_verifier_factory() -> ProviderFactory[Verifier]:
     factory.register("filingcheck", _build_filingcheck)
     factory.register("plain_rag", _build_plain_rag)
     factory.register("filingcheck_agent", _build_filingcheck_agent)
+    factory.register("filingcheck_crag", _build_filingcheck_crag)
     return factory
 
 

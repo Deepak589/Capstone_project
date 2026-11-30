@@ -215,6 +215,8 @@ def test_agent_factory_wires_real_stores_without_network(dsn: str) -> None:
     )
     agent = default_verifier_factory().create("filingcheck_agent", s)
     assert isinstance(agent, ClaimAgent)
+    crag = default_verifier_factory().create("filingcheck_crag", s)
+    assert isinstance(crag, ClaimAgent) and crag.name == "filingcheck_crag"
 
 
 def test_sample_passages_is_seeded_per_company_and_skips_tables_and_late_filings(

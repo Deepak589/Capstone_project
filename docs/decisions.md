@@ -195,3 +195,15 @@ transaction as its chunks, with `parse_hash`, `n_blocks`, `n_chunks` (recounted 
   0000773840-25-000010). HON was then ingested with plain `ingest-text --tickers HON` (682 chunks,
   all `other`: no Item headings, like Intel); the other 150,268 chunks are byte-identical.
   ORCL is not refreshed (needs a decision: `--refresh` would re-embed it under the current parser).
+
+- **2026-11-30: CRAG grader tested, not adopted.** `filingcheck_crag` (`agents/crag.py`): fixed flow of
+  scope (company, year, period read from the claim text) -> search -> grade each passage (correct /
+  ambiguous / incorrect) -> one query rewrite and retry if none kept -> one verdict call -> the agent's
+  own guards. Same numeric path and guards, so only retrieval grading and the fixed flow differ. Haiku
+  5.5, `as_of` 2026-11-03, one run each: silent 19/19 (agent 19/19), pilot 38/46 (46/46), candidate
+  231/252 (245/252, unsigned). False Supported 0 for both. Cost about the same ($0.141 vs $0.133 on
+  candidate): the scoping and grading calls are added to every claim, so a fixed flow did not save money.
+  Candidate misses: 12 refused-on-hit, 8 retrieval misses, 1 wrong answer. Kept as an experiment, not
+  used in the product; the agent stays the full system. No separate grade cache: the Redis LLM cache
+  already replays identical grading prompts. First CRAG runs (`crag.json`, `_2`, `_3`) abandoned: the
+  eval blinds claims to text, so company and period were missing and every claim abstained.
