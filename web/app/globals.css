@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-plex);
+  --font-serif: var(--font-source-serif);
+  /* landing and sign-in palette */
+  --color-paper: #f7f8fa;
+  --color-ink: #14233a;
+  --color-rule: #d6dde5;
+  --color-supported: #1d6f47;
+  --color-refuted: #b3261e;
+  --color-review: #8a5a00;
+  --color-mark: #fcebb0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-plex), system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mark-in {
+    animation: mark-in 700ms ease-out both;
+  }
+}
+@keyframes mark-in {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
