@@ -1,0 +1,328 @@
+{
+  "verifier": "filingcheck_crag",
+  "n": 19,
+  "false_supported_rate": {
+    "value": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ]
+  },
+  "macro_f1": {
+    "value": 1.0,
+    "ci95": [
+      1.0,
+      1.0
+    ]
+  },
+  "by_perturbation": {
+    "silent": {
+      "n": 19,
+      "accuracy": 1.0
+    }
+  },
+  "by_cutoff": {
+    "cutoff": "2026-06-30",
+    "before": {
+      "n": 19,
+      "false_supported_rate": 0.0,
+      "macro_f1": 1.0
+    },
+    "after": {
+      "n": 0,
+      "false_supported_rate": 0.0,
+      "macro_f1": 0.0
+    }
+  },
+  "usage": {
+    "input_tokens": 25968,
+    "output_tokens": 1174,
+    "errors": 0,
+    "cache_hits": 0,
+    "cost_usd": 0.0031838
+  },
+  "attribution": {
+    "correct": 19
+  },
+  "predictions": [
+    {
+      "claim_id": "silent-f405246130",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.0001861
+    },
+    {
+      "claim_id": "silent-c907d7549d",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.0001867
+    },
+    {
+      "claim_id": "silent-73abb17fd4",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.00018620000000000003
+    },
+    {
+      "claim_id": "silent-30717b6414",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.0001876
+    },
+    {
+      "claim_id": "silent-25084f29e8",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.00018810000000000002
+    },
+    {
+      "claim_id": "silent-7fe76f96ce",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.0001867
+    },
+    {
+      "claim_id": "silent-601c38ab1b",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.0001876
+    },
+    {
+      "claim_id": "silent-8081363331",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.0001873
+    },
+    {
+      "claim_id": "silent-a32ef88823",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.0001876
+    },
+    {
+      "claim_id": "silent-04b5311507",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.0
+    },
+    {
+      "claim_id": "silent-de2fd70b68",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.00018720000000000002
+    },
+    {
+      "claim_id": "silent-3de906f1b3",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.0001863
+    },
+    {
+      "claim_id": "silent-2a08055afe",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.0001878
+    },
+    {
+      "claim_id": "silent-71d0093d16",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.0001864
+    },
+    {
+      "claim_id": "silent-002e9ac8e0",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.00018659999999999998
+    },
+    {
+      "claim_id": "silent-adf59f8897",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.0
+    },
+    {
+      "claim_id": "silent-00b163b8fa",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.00018970000000000003
+    },
+    {
+      "claim_id": "silent-b0280273a4",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.00018930000000000002
+    },
+    {
+      "claim_id": "silent-e89f098547",
+      "gold": "not_enough_info",
+      "label": "not_enough_info",
+      "confidence": 0.0,
+      "perturbation": "silent",
+      "error": null,
+      "rationale": "claim_unscoped",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.00018659999999999998
+    }
+  ],
+  "config": {
+    "verifier": "filingcheck_crag",
+    "llm_provider": "anthropic",
+    "llm_model": "claude-haiku-5-5",
+    "testset": "data/testsets/gold/silent_pilot_asof2026-11-03.jsonl",
+    "testset_sha256": "8e616fcf5f9f22e90fe80b64fab6732d217c7b721f288b41291e25e5b612ce33",
+    "sample": null,
+    "seed": 42,
+    "cutoff": "2026-06-30",
+    "as_of": "2026-11-03",
+    "max_usd": 1.0,
+    "git_hash": "065f7503a629ec6ad59150bcaf4520ecedc7fb32-dirty"
+  }
+}

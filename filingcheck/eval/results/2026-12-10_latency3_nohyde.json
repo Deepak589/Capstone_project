@@ -1,0 +1,125 @@
+{
+  "verifier": "filingcheck_agent",
+  "n": 3,
+  "false_supported_rate": {
+    "value": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ]
+  },
+  "macro_f1": {
+    "value": 1.0,
+    "ci95": [
+      1.0,
+      1.0
+    ]
+  },
+  "by_perturbation": {
+    "true": {
+      "n": 3,
+      "accuracy": 1.0
+    }
+  },
+  "by_cutoff": {
+    "cutoff": "2026-06-30",
+    "before": {
+      "n": 3,
+      "false_supported_rate": 0.0,
+      "macro_f1": 1.0
+    },
+    "after": {
+      "n": 0,
+      "false_supported_rate": 0.0,
+      "macro_f1": 0.0
+    }
+  },
+  "usage": {
+    "input_tokens": 16335,
+    "output_tokens": 1097,
+    "errors": 0,
+    "cache_hits": 0,
+    "cost_usd": 0.0021820000000000003,
+    "latency_s": {
+      "median": 5.199,
+      "max": 12.153
+    }
+  },
+  "attribution": {
+    "correct": 3
+  },
+  "predictions": [
+    {
+      "claim_id": "gold-27e989222e-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.93,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "The Q2 2026 10-Q states BCA revenues rose $877 million for the three months ended June 30, 2026 versus 2025, driven by higher 737 deliveries partly offset by lower 777 deliveries. The delivery table also shows 737 deliveries of 129 in Q2 2026 versus 104 in Q2 2025, and 777 deliveries of 7 versus 13, consistent with the claim.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0001628280-26-050038:section-v1:126",
+        "0001628280-26-050038:section-v1:131",
+        "0001628280-26-050038:section-v1:127",
+        "0001628280-26-050038:section-v1:129",
+        "0000012927-25-000062:section-v1:114",
+        "0000012927-25-000062:section-v1:130"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0009076,
+      "latency_s": 12.153
+    },
+    {
+      "claim_id": "gold-709682e73d-s",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 0.9,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "The FY2023 10-K states operating cash flow increased in fiscal 2023 versus fiscal 2022 primarily due to moderated levels of inventory purchases, matching the claim. The filing also notes partial offsets from lower operating income and payment timing, which the claim does not dispute.",
+      "attribution": "correct",
+      "seen_chunk_ids": [
+        "0000104169-23-000020:section-v1:131",
+        "0000104169-23-000020:section-v1:151",
+        "0000104169-23-000020:section-v1:148",
+        "0000104169-23-000020:section-v1:137",
+        "0000104169-23-000020:section-v1:141",
+        "0000104169-23-000020:section-v1:136"
+      ],
+      "steps": 2,
+      "tool_calls": 1,
+      "cost_usd": 0.0010828,
+      "latency_s": 5.199
+    },
+    {
+      "claim_id": "AAPL-net_income-2025Q2-dir-sup",
+      "gold": "supported",
+      "label": "supported",
+      "confidence": 1.0,
+      "perturbation": "true",
+      "error": null,
+      "rationale": "claimed up: filed 24780000000 vs 23636000000 a year earlier",
+      "attribution": "correct",
+      "seen_chunk_ids": [],
+      "steps": 0,
+      "tool_calls": 0,
+      "cost_usd": 0.0001916,
+      "latency_s": 1.108
+    }
+  ],
+  "config": {
+    "verifier": "filingcheck_agent",
+    "llm_provider": "anthropic",
+    "llm_model": "claude-haiku-5-5",
+    "testset": "/private/tmp/claude-501/s/884048361818/scratchpad/latency3.jsonl",
+    "testset_sha256": "3c8ba23a99df485da49ac7e2f900ea40484fadedf96c16b221370c95da812f0a",
+    "sample": null,
+    "seed": 42,
+    "cutoff": "2026-06-30",
+    "as_of": "2026-11-03",
+    "max_usd": 0.1,
+    "git_hash": "21225ea08e29af1a0c208c311b19cfa49be67233-dirty"
+  }
+}
