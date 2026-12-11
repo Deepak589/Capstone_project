@@ -1,0 +1,38 @@
+# BGE-M3 embedding service. No auth: only the api pods may reach it (networkpolicy.yaml).
+apiVersion: v1
+kind: Service
+metadata:
+  name: embed
+spec:
+  selector: { app: embed }
+  ports: [{ port: 8001 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: embed
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: embed }
+  template:
+    metadata:
+      labels: { app: embed }
+    spec:
+      securityContext: { runAsNonRoot: true }
+      containers:
+        - name: embed
+          image: filingcheck/embed
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8001 }]
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          startupProbe:  # the model loads before the server answers
+            httpGet: { path: /v1/health, port: 8001 }
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: { path: /v1/health, port: 8001 }
+            periodSeconds: 10
+          resources:
+            requests: { memory: 1536Mi, cpu: 500m }  # ~0.8 GiB measured after warm-up
+            limits: { memory: 3Gi }

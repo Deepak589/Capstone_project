@@ -1,0 +1,24 @@
+# FilingCheck on k3s: kubectl apply -k deploy/k8s/base   (local / plain HTTP on the node IP)
+#                     kubectl apply -k deploy/k8s/aws  (adds your domain + HTTPS)
+# Secrets come from deploy/k8s/base/secrets.env (gitignored); copy secrets.env.example first.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: filingcheck
+resources:
+  - namespace.yaml
+  - postgres.yaml
+  - embed.yaml
+  - api.yaml
+  - web.yaml
+  - ingress.yaml
+  - networkpolicy.yaml
+secretGenerator:
+  - name: filingcheck
+    envs: [secrets.env]
+images:  # built by `make images`; change the tags here when you ship a new build
+  - name: filingcheck/api
+    newTag: "0.1"
+  - name: filingcheck/embed
+    newTag: "0.1"
+  - name: filingcheck/web
+    newTag: "0.1"

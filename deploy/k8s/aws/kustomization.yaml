@@ -1,0 +1,20 @@
+# Production on the EC2 node: everything in ../ plus your domain and an HTTPS certificate.
+# Needs cert-manager installed once (see docs/deploy.md). Replace filingcheck.example.com and
+# the email in cluster-issuer.yaml with your own.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base
+  - cluster-issuer.yaml
+patches:
+  - target: { kind: Ingress, name: web }
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value: { cert-manager.io/cluster-issuer: letsencrypt }
+      - op: add
+        path: /spec/tls
+        value: [{ hosts: [filingcheck.example.com], secretName: web-tls }]
+      - op: add
+        path: /spec/rules/0/host
+        value: filingcheck.example.com

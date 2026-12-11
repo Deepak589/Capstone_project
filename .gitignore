@@ -17,3 +17,4 @@ graphify-out/
 # session summary written by SessionEnd hook
 .claude/session-summary.md
 .claude/session-summary.md
+deploy/k8s/base/secrets.env
