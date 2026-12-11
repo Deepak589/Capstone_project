@@ -54,6 +54,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql://filingcheck:filingcheck@localhost:5433/filingcheck"
     # Local sentence-transformers model for filing chunks (BGE-M3 dense, 1024 dims).
     embed_model: str = "BAAI/bge-m3"
+    # BGE-M3 embedding service (`filingcheck.api.embed_service`). Unset = load the model in this
+    # process. Set it when API replicas should stay small, e.g. EMBED_URL=http://embed:8001
+    embed_url: str | None = None
     # Cross-encoder over the fused candidates. Unset = no reranking. Off by default: on the
     # 17 Nov pilot eval it lowered Recall@8 (e.g. plain 57% -> 46%); cause not yet diagnosed.
     # Set RERANK_MODEL=BAAI/bge-reranker-v2-m3 to switch it on.
@@ -61,6 +64,12 @@ class Settings(BaseSettings):
     # HyDE: one cheap LLM call per search adds a hypothetical-passage query (17 Nov pilot eval:
     # product Recall@8 80% -> 87%). HYDE=false turns it off.
     hyde: bool = True
+
+    # API: comma-separated keys for the X-API-Key header. Unset = every check is refused.
+    api_keys: SecretStr | None = None
+    api_rate_per_min: int = Field(default=10, gt=0)  # per key; a check is <= 10 claims
+    claim_workers: int = Field(default=4, gt=0)  # claims verified at once, across requests
+    db_pool_max: int = Field(default=10, gt=0)  # keep >= claim_workers
 
     # LLM answer cache. Unset = no cache. Compose publishes Redis on 6380.
     redis_url: str | None = None

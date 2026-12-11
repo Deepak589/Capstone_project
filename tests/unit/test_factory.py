@@ -98,3 +98,19 @@ def test_with_hyde_wraps_only_when_the_setting_is_on() -> None:
     inner = _R()
     assert isinstance(with_hyde(inner, Settings(hyde=True), FakeLLM()), HydeRetriever)
     assert with_hyde(inner, Settings(hyde=False), FakeLLM()) is inner
+
+
+def test_build_embedder_returns_one_shared_model_per_name() -> None:
+    from filingcheck.bootstrap import build_embedder
+
+    s = Settings()
+    assert build_embedder(s) is build_embedder(s)
+
+
+def test_build_embedder_calls_the_embedding_service_when_embed_url_is_set() -> None:
+    from filingcheck.adapters.embedding.http import HttpEmbedder
+    from filingcheck.bootstrap import build_embedder
+
+    e = build_embedder(Settings(embed_url="http://embed:8001"))
+    assert isinstance(e, HttpEmbedder) and e.model_name == "BAAI/bge-m3"
+    assert build_embedder(Settings(embed_url="http://embed:8001")) is e

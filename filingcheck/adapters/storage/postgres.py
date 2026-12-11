@@ -5,14 +5,15 @@ psycopg errors are translated into `ExternalServiceError` and never escape this 
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
-from contextlib import contextmanager
+from collections.abc import Sequence
+from contextlib import AbstractContextManager
 from typing import Any
 
 import psycopg
+from psycopg_pool import ConnectionPool
 
 from filingcheck.adapters.sec.endpoints import normalize_cik
-from filingcheck.domain.errors import ExternalServiceError
+from filingcheck.adapters.storage.connection import connection
 from filingcheck.domain.models import Fact, FiscalPeriod, Metric, Period
 
 # One table, created idempotently. No migration tool yet: add Alembic when a second table needs it.
@@ -55,18 +56,15 @@ ORDER BY period_end, metric
 
 
 class PostgresFactRepository:
-    def __init__(self, dsn: str, *, connect_timeout_s: int = 5) -> None:
+    def __init__(
+        self, dsn: str, *, connect_timeout_s: int = 5, pool: ConnectionPool | None = None
+    ) -> None:
         self._dsn = dsn
         self._timeout = connect_timeout_s
+        self._pool = pool
 
-    @contextmanager
-    def _connect(self) -> Iterator[psycopg.Connection]:
-        # ponytail: one connection per call, no pool; add psycopg_pool if ingest gets chatty
-        try:
-            with psycopg.connect(self._dsn, connect_timeout=self._timeout) as conn:
-                yield conn
-        except psycopg.Error as e:
-            raise ExternalServiceError(f"postgres: {e}", service="postgres") from e
+    def _connect(self) -> AbstractContextManager[psycopg.Connection]:
+        return connection(self._dsn, self._pool, self._timeout)
 
     def create_schema(self) -> None:
         with self._connect() as conn:

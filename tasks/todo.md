@@ -154,3 +154,10 @@
 7. [ ] ORCL 10-Q 0001564590-23-003413 is stale (stored 229 chunks from an older parser, current parser gives 221, re-measured 20 Nov): decide whether to `ingest-text --tickers ORCL --refresh`
 
 Review: deviations: hash covers `split_sections` output (not raw blocks); a 0-chunk filing is retried as new (nothing to delete), not `stale`; `--refresh` never replaces a filing with an empty parse; audit uses the normal (cached) fetcher, 0 cache files written during audits. Audit on the real index 636 listed / 636 rows after HON; 635 stamped, 1 stale (ORCL). Backfill created 635 rows, no embedding; chunk ids/hashes of all pre-existing chunks unchanged (md5 snapshot before/after). Logs: `data/logs/ingest_text_audit_2026-11-20*.json`, `ingest_text_hon_2026-11-20.json`.
+
+## Accounts + landing page (10 Dec)
+1. [x] `domain/accounts.py` (scrypt, session tokens, email check) -> verify: 10 unit tests
+2. [x] `PostgresUserStore` (`users`, `sessions`) -> verify: 5 integration tests on `filingcheck_test`
+3. [x] API `/v1/auth/signup|login|logout|me`, checks gated on session, per-user + login rate limits -> verify: 10 unit tests, smoke test on real app
+4. [x] Web: landing `/`, `/login`, `/signup`, gated `/app`, cookie proxy routes -> verify: tsc + eslint clean, browser: signup -> /app -> check 200 -> sign out -> check 401 -> /app redirects to /login
+5. [ ] Email verification and password reset (needs an email sender)

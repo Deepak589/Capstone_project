@@ -50,3 +50,7 @@ class ToolInputError(FilingCheckError):
     """An agent called a tool with arguments it may not use (unknown company, too wide a
     search, a filing after as_of). The message goes back to the agent so it can correct
     the call; nothing is searched."""
+
+
+class EmailTakenError(FilingCheckError):
+    """Sign-up with an email that already has an account."""

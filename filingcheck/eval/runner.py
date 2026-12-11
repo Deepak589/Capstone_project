@@ -7,6 +7,8 @@ which is what the product would do, and is counted in `usage.errors` so it can't
 from __future__ import annotations
 
 import json
+import statistics
+import time
 from collections import Counter
 from collections.abc import Sequence
 from datetime import date
@@ -27,15 +29,17 @@ from filingcheck.eval.metrics import (
 
 
 def _predict(verifier: Verifier, lc: LabelledClaim) -> Prediction:
+    start = time.perf_counter()
     try:
-        return verifier.verify(blind(lc.claim))
+        p = verifier.verify(blind(lc.claim))
     except FilingCheckError as e:
-        return Prediction(
+        p = Prediction(
             claim_id=lc.claim.id,
             label=Label.NOT_ENOUGH_INFO,
             confidence=0.0,
             error=type(e).__name__,
         )
+    return p.model_copy(update={"latency_s": time.perf_counter() - start})
 
 
 PROJECT_AFTER = 10  # claims run before the whole run's cost is extrapolated and checked
@@ -119,6 +123,10 @@ def run_eval(
             "errors": sum(p.error is not None for p in preds),
             "cache_hits": sum(p.cached for p in preds),
             "cost_usd": spent if price_per_mtok is not None else None,
+            "latency_s": {
+                "median": round(statistics.median(p.latency_s for p in preds), 3) if preds else 0.0,
+                "max": round(max((p.latency_s for p in preds), default=0.0), 3),
+            },
         },
         "attribution": dict(Counter(buckets)),
         "predictions": [
@@ -135,6 +143,7 @@ def run_eval(
                 "steps": p.steps,
                 "tool_calls": p.tool_calls,
                 "cost_usd": p.cost_usd,
+                "latency_s": round(p.latency_s, 3),
             }
             for p, g, k, b in zip(preds, gold, kinds, buckets, strict=True)
         ],

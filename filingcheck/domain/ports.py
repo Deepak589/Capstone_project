@@ -12,6 +12,7 @@ from typing import Any, Protocol, runtime_checkable
 
 from pydantic import BaseModel
 
+from filingcheck.domain.accounts import User
 from filingcheck.domain.llm import LLMResult, Message
 from filingcheck.domain.models import Claim, Company, Fact, Metric, Prediction
 from filingcheck.domain.retrieval import (
@@ -178,3 +179,27 @@ class Tracer(Protocol):
     def generation(self, name: str, **data: object) -> None:
         """One LLM call: model, input, output, input/output tokens, latency, cache flag, error."""
         ...
+
+
+@runtime_checkable
+class UserStore(Protocol):
+    """Accounts and login sessions. Stores hashes only: password hashes come from
+    `domain.accounts.hash_password`, session keys from `hash_token`."""
+
+    def create_schema(self) -> None: ...
+
+    def create_user(self, email: str, password_hash: str) -> User:
+        """Raises EmailTakenError if the email already has an account."""
+        ...
+
+    def get_credentials(self, email: str) -> tuple[User, str] | None:
+        """The user and their password hash, or None if no such email."""
+        ...
+
+    def create_session(self, user_id: int, token_hash: str, *, ttl_s: int) -> None: ...
+
+    def user_for_session(self, token_hash: str) -> User | None:
+        """None if the session is unknown or expired."""
+        ...
+
+    def delete_session(self, token_hash: str) -> None: ...

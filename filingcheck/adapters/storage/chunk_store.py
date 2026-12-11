@@ -11,15 +11,16 @@ Hard filters are never relaxed: too few hits stays too few. psycopg errors never
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
-from contextlib import contextmanager
+from collections.abc import Sequence
+from contextlib import AbstractContextManager
 from datetime import date
 from typing import Any
 
 import psycopg
 from psycopg import sql
+from psycopg_pool import ConnectionPool
 
-from filingcheck.domain.errors import ExternalServiceError
+from filingcheck.adapters.storage.connection import connection
 from filingcheck.domain.models import FiscalPeriod
 from filingcheck.domain.ports import Embedder
 from filingcheck.domain.retrieval import (
@@ -185,21 +186,23 @@ def _to_chunk(r: tuple[Any, ...]) -> Chunk:
 
 class PgVectorChunkStore:
     def __init__(
-        self, dsn: str, embedder: Embedder, *, dim: int = 1024, connect_timeout_s: int = 5
+        self,
+        dsn: str,
+        embedder: Embedder,
+        *,
+        dim: int = 1024,
+        connect_timeout_s: int = 5,
+        pool: ConnectionPool | None = None,
     ) -> None:
         self._dsn = dsn
         self._embedder = embedder
         self._dim = dim
         self._timeout = connect_timeout_s
+        self._pool = pool
         self._embed_model = str(getattr(embedder, "model_name", type(embedder).__name__))
 
-    @contextmanager
-    def _connect(self) -> Iterator[psycopg.Connection]:
-        try:
-            with psycopg.connect(self._dsn, connect_timeout=self._timeout) as conn:
-                yield conn
-        except psycopg.Error as e:
-            raise ExternalServiceError(f"postgres: {e}", service="postgres") from e
+    def _connect(self) -> AbstractContextManager[psycopg.Connection]:
+        return connection(self._dsn, self._pool, self._timeout)
 
     def create_schema(self) -> None:
         with self._connect() as conn:

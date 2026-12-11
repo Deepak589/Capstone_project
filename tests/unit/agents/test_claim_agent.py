@@ -316,3 +316,43 @@ def test_scope_guard_abstentions_go_to_the_research_loop() -> None:
     for reason in ("sub_company_scope", "causal_clause"):
         agent, llm, _ = _agent([SEARCH, ANSWER, SUPPORTS], _Numeric(Label.NOT_ENOUGH_INFO, reason))
         assert agent.verify(CLAIM).label is Label.SUPPORTED and len(llm.calls) == 3
+
+
+def test_concurrent_claims_on_one_agent_each_count_only_their_own_tool_tokens() -> None:
+    """The API runs claims on threads against one shared agent and one shared meter."""
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    from filingcheck.adapters.llm.decorators import MeteredLLM
+    from filingcheck.domain.llm import LLMResult, Message, TokenMeter
+
+    class AlwaysSearch:  # thread-safe: same reply every call
+        def complete(self, messages, *, schema=None, max_tokens=1024, thinking=True):  # type: ignore[no-untyped-def]
+            parsed = schema.model_validate_json(SEARCH) if schema else None
+            return LLMResult(text=SEARCH, parsed=parsed, model="f", input_tokens=7, output_tokens=3)
+
+    meter = TokenMeter()
+    hyde = MeteredLLM(AlwaysSearch(), meter)
+    tools, retriever = _tools([_chunk(i) for i in range(5)])
+    inner_search = retriever.search
+    barrier: list[threading.Barrier] = []
+
+    def search_with_hyde(query, filt, k=8):  # type: ignore[no-untyped-def]
+        hyde.complete([Message(role="user", content=query)])
+        if barrier:
+            barrier[0].wait()  # every claim is mid-run at the same moment
+        return inner_search(query, filt, k)
+
+    retriever.search = search_with_hyde  # type: ignore[method-assign]
+    agent = ClaimAgent(
+        AlwaysSearch(), _Numeric(Label.NOT_ENOUGH_INFO, "metric_unknown"), tools,
+        max_steps=3, min_quote_chars=5, price_per_mtok=(0.1, 0.5), max_cost_usd=1.0, meter=meter,
+    )  # fmt: skip
+    alone = agent.verify(CLAIM)
+
+    barrier.append(threading.Barrier(4, timeout=10))
+    with ThreadPoolExecutor(4) as pool:
+        together = list(pool.map(agent.verify, [CLAIM] * 4))
+    assert {(p.input_tokens, p.output_tokens, p.cost_usd) for p in together} == {
+        (alone.input_tokens, alone.output_tokens, alone.cost_usd)
+    }

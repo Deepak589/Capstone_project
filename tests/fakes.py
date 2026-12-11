@@ -6,6 +6,8 @@ from collections.abc import Sequence
 
 from pydantic import BaseModel
 
+from filingcheck.domain.accounts import User
+from filingcheck.domain.errors import EmailTakenError
 from filingcheck.domain.llm import LLMResult, Message
 from filingcheck.domain.retrieval import Chunk, FilingRecord, text_hash
 
@@ -195,3 +197,34 @@ class InMemoryChunkStore:
             self.added.append((list(chunks), len(vectors)))
         self.hashes.setdefault(acc, []).extend(text_hash(c.text) for c in chunks)
         self.records[acc] = record.model_copy(update={"n_chunks": len(self.hashes[acc])})
+
+
+class FakeUserStore:
+    """In-memory UserStore. Sessions never expire here; expiry is tested against Postgres."""
+
+    def __init__(self) -> None:
+        self.users: dict[str, tuple[User, str]] = {}
+        self.sessions: dict[str, User] = {}
+        self.schema_created = False
+
+    def create_schema(self) -> None:
+        self.schema_created = True
+
+    def create_user(self, email: str, password_hash: str) -> User:
+        if email in self.users:
+            raise EmailTakenError(email)
+        user = User(id=len(self.users) + 1, email=email)
+        self.users[email] = (user, password_hash)
+        return user
+
+    def get_credentials(self, email: str) -> tuple[User, str] | None:
+        return self.users.get(email)
+
+    def create_session(self, user_id: int, token_hash: str, *, ttl_s: int) -> None:
+        self.sessions[token_hash] = next(u for u, _ in self.users.values() if u.id == user_id)
+
+    def user_for_session(self, token_hash: str) -> User | None:
+        return self.sessions.get(token_hash)
+
+    def delete_session(self, token_hash: str) -> None:
+        self.sessions.pop(token_hash, None)

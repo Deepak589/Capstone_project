@@ -182,6 +182,7 @@ class Prediction(_Frozen):
     steps: int = 0  # agent LLM steps and tool calls, logged so the caps can be audited
     tool_calls: int = 0
     cost_usd: float = 0.0  # agent only: tokens x model price, compared against the spend cap
+    latency_s: float = 0.0  # wall time of verify(), set by the caller that timed it
 
 
 class LabelledClaim(_Frozen):

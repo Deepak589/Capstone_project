@@ -10,12 +10,15 @@ dependencies = [
     "pydantic-settings>=2.3",
     "httpx>=0.27",
     "anthropic>=0.40",
-    "psycopg[binary]>=3.2",
+    "psycopg[binary,pool]>=3.2",
     "redis>=8.1.0",
     "langfuse>=2.50,<3",
     "sentence-transformers>=3.0",
+    "torch>=2.4",  # direct, so [tool.uv.sources] can pick the CPU build on Linux
     "mcp>=1.2",
     "langgraph>=0.2",
+    "fastapi>=0.165.1",
+    "uvicorn[standard]>=0.54.0",
 ]
 
 [project.scripts]
@@ -28,7 +31,18 @@ dev = [
     "ruff>=0.6",
     "mypy>=1.11",
     "pre-commit>=3.7",
+    "pyyaml>=6.0",
 ]
+
+# Linux (Docker, EC2) gets CPU-only torch: PyPI's Linux wheels pull several GB of CUDA
+# libraries a CPU box never uses. macOS keeps PyPI torch.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [build-system]
 requires = ["hatchling"]
@@ -41,6 +55,10 @@ extend-exclude = ["*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "N"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's dependency markers are meant to sit in argument defaults
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Security"]
 
 [tool.mypy]
 python_version = "3.11"

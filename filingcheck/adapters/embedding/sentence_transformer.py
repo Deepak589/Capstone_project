@@ -7,6 +7,7 @@ this module or building the container stays fast.
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Sequence
 from typing import Any
 
@@ -30,6 +31,9 @@ class SentenceTransformerEmbedder:
         self._batch_size = batch_size
         self._local_only = local_files_only
         self._model = model
+        # one call at a time: fast tokenizers raise "Already borrowed" when shared across
+        # threads, and the API verifies claims in parallel
+        self._lock = threading.Lock()
 
     def _load(self) -> Any:
         if self._model is None:
@@ -43,13 +47,14 @@ class SentenceTransformerEmbedder:
         if not texts:
             return []
         try:
-            vectors = self._load().encode(
-                list(texts),
-                batch_size=self._batch_size,
-                normalize_embeddings=True,
-                convert_to_numpy=True,
-                show_progress_bar=False,
-            )
+            with self._lock:
+                vectors = self._load().encode(
+                    list(texts),
+                    batch_size=self._batch_size,
+                    normalize_embeddings=True,
+                    convert_to_numpy=True,
+                    show_progress_bar=False,
+                )
         except Exception as e:  # torch/HF raise many types; none may escape the adapter
             raise ExternalServiceError(f"embedding failed: {e}", service="embedder") from e
         return [[float(x) for x in row] for row in vectors]

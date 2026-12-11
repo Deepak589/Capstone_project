@@ -81,6 +81,7 @@ def test_result_has_headline_metrics_with_intervals_and_per_perturbation_accurac
         "errors": 0,
         "cache_hits": 0,
         "cost_usd": None,  # no price given
+        "latency_s": {"median": pytest.approx(0, abs=0.1), "max": pytest.approx(0, abs=0.1)},
     }
 
 
@@ -159,3 +160,21 @@ def test_result_attributes_every_claim_and_keeps_chunk_ids_not_texts() -> None:
     assert row["attribution"] == "abstained" and row["seen_chunk_ids"] == ["k1"]
     assert (row["steps"], row["tool_calls"], row["cost_usd"]) == (2, 1, 0.01)
     assert "big text" not in json.dumps(res)
+
+
+class _Slow(_AlwaysSupported):
+    name = "slow"
+
+    def verify(self, claim: Claim) -> Prediction:
+        import time
+
+        time.sleep(0.02)
+        return super().verify(claim)
+
+
+def test_every_prediction_records_its_latency_and_usage_summarises_it() -> None:
+    result = run_eval(TEST_SET, _Slow())
+    lat = [p["latency_s"] for p in result["predictions"]]
+    assert all(x >= 0.02 for x in lat)
+    assert result["usage"]["latency_s"]["median"] >= 0.02
+    assert result["usage"]["latency_s"]["max"] == max(lat)

@@ -207,3 +207,77 @@ transaction as its chunks, with `parse_hash`, `n_blocks`, `n_chunks` (recounted 
   used in the product; the agent stays the full system. No separate grade cache: the Redis LLM cache
   already replays identical grading prompts. First CRAG runs (`crag.json`, `_2`, `_3`) abandoned: the
   eval blinds claims to text, so company and period were missing and every claim abstained.
+
+- **2026-12-04: local UI + API.** `filingcheck/api/app.py` (FastAPI) and `web/` (Next.js, port 3001; Langfuse
+  owns 3000). `POST /v1/check` splits the draft into sentences (regex, `application/split_draft.py`), runs
+  `filingcheck_agent` per claim, returns label, confidence, rationale, citations, cost. Code overrides the
+  model: Supported/Refuted with no citation becomes Not Enough Info; a `FilingCheckError` on one claim
+  abstains that claim only. Capped at 10 claims and 5,000 characters per request (spend bound). The
+  verifier is built on first request (embedding model load), not at import. CORS allows only the local UI.
+  No run store, auth or review queue yet (Sprint 4). Claims run one after another.
+
+- **2026-12-04: API ready to scale out.** (1) **Auth:** every check needs `X-API-Key` matching one of
+  `API_KEYS` (comma-separated, `.env`); none set means every check is refused, not open. Health and CORS
+  preflight stay open. The browser never holds the key: `web/app/api/check/route.ts` is a server-side proxy
+  that adds it (`FILINGCHECK_API_KEY` in `web/.env.local`); a `NEXT_PUBLIC_` variable would ship it to every
+  visitor. (2) **Rate limit:** sliding 60 s window per API key (`API_RATE_PER_MIN`, default 10), keyed on the
+  key, not the IP, because behind a load balancer every IP is the balancer's. In-process, so N processes
+  allow N x the limit; move it to Redis before running more than one. (3) **Parallel claims:** one app-wide
+  thread pool (`CLAIM_WORKERS`, default 4) caps concurrent claims across all requests; results keep
+  document order. This exposed a real bug: the per-claim `TokenMeter` was shared, so concurrent claims
+  added each other's HyDE tokens to their cost and spend cap (test: 115 vs 52 tokens). Its counts now live
+  in a ContextVar, one per claim run. The embedder and reranker serialise model calls (fast tokenizers fail
+  when shared across threads). (4) **Connection pool:** one `psycopg_pool` (`DB_POOL_MAX`, default 10, keep
+  >= workers) shared by the fact repository and chunk store in the agent; checked before use so a Postgres
+  restart does not hand out dead connections. CLI and eval keep one connection per call. (5) **Streaming:**
+  `POST /v1/check/stream` sends NDJSON events (start, one per claim as it finishes with its index, done with
+  totals); every event goes through the same no-citation guard. NDJSON over SSE because the UI posts a
+  body and a header, which EventSource cannot. If the client leaves, claims not yet started are cancelled;
+  a running claim finishes.
+
+- **2026-12-10: latency logged, warm start, no prompt caching.** Every eval prediction and API claim
+  now records `latency_s` (eval `usage.latency_s` has median and max; API totals give the document's wall
+  time). 3-claim run with the LLM cache off (`2026-12-10_latency3.json`, Haiku 5.5): text claims 13.4 s
+  (first, includes 5.6 s embedding-model load) and 5.4 s; number claim 2.5 s. A warm text claim is ~98% LLM
+  wait: 2 agent steps, 1 HyDE, 1 quote check, about 1-2 s each in series; filtered search 0.07-0.14 s.
+  Fixes: the API builds the verifier and runs one encode at startup (`warm=True`, startup ~7 s, first
+  request no longer pays it); `build_embedder` returns one shared model per name. Prompt caching not
+  added: system prompts are 90-390 tokens, below the cache minimum; the bulk of input is tool results.
+  Next lever, unmeasured: drop HyDE in the agent (saves ~1 s per search, cost 7 recall points on pilot).
+
+- **2026-12-10: HyDE kept.** Same 3 claims, cache off, HyDE off (`2026-12-10_latency3_nohyde.json`) vs on
+  (`latency3.json`): all 3 correct both ways; warm text claim 5.2 s vs 5.4 s; cost $0.0022 vs $0.0023. The
+  HyDE call itself takes ~1.1 s, but Claude's own call-to-call variation is about as large (the number
+  claim, which never runs HyDE, took 1.1 s vs 2.5 s), so 3 claims show no reliable saving. HyDE stays on:
+  it gave +7 points Recall@8 on the pilot. A 46-claim HyDE-on run (`pilot_hyde_true.json`, $0.051, median
+  7.3 s/claim) exists; its HyDE-off pair was stopped (3-claim limit).
+
+- **2026-12-10: user accounts + landing page.** Accounts live in FastAPI + Postgres (`users`,
+  `sessions` in `adapters/storage/users.py`, behind a `UserStore` port), so the rules sit in pytest, not
+  in Next.js or a hosted service. Passwords: stdlib scrypt (N=2^14, r=8, p=5, OWASP minimum), salted,
+  parameters kept in the hash; no new dependency. Sessions are opaque random tokens stored as sha256
+  (logout revokes at once, a leaked table can't be replayed), not JWT. The Next.js server keeps the
+  `X-API-Key`; the session token sits in an httpOnly, SameSite=Lax cookie and is forwarded as `Bearer`.
+  Checks need a session and are rate limited per user, not per shared web key; login is 5 tries/min per
+  email, and unknown email vs wrong password get the same 401 and the same hashing work. Open sign-up,
+  no email verification or password reset yet. With the store wired, the API has no key-only access for
+  per-document API customers. Landing page at `/` uses real filed figures; <5% false-supported is shown
+  as a target. Checker moved to `/app`.
+- **2026-12-10: BGE-M3 as an optional service.** `filingcheck/api/embed_service.py` holds the model;
+  `HttpEmbedder` (behind the existing `Embedder` port) calls it when `EMBED_URL` is set, else the
+  model loads in-process as before. Requests are not routed by need at the front door: only the agent
+  knows mid-claim whether it will search, so the API calls the service per `filing_search`. The
+  service reuses `SentenceTransformerEmbedder`, so vectors match the stored chunks (cosine 1.0 in the
+  integration test), and the reply names its model: a mismatch is refused. Measured on localhost, 20
+  single queries: 19.7 ms in-process vs 20.6 ms via the service (median). Worth turning on only with
+  2+ API replicas; the service has no auth, so it must stay on the private network.
+- **2026-12-11: Docker + k3s deploy.** One `Dockerfile` with `api` and `embed` targets plus
+  `web/Dockerfile` (Next.js standalone); manifests in `deploy/k8s/base` and an `aws` overlay for
+  domain + Let's Encrypt. k3s on one EC2 machine, not EKS (no control-plane fee, same manifests later).
+  Linux installs CPU-only torch from PyTorch's index (`[tool.uv.sources]`; torch made a direct
+  dependency so the source applies): PyPI's Linux wheels pull GBs of CUDA. The embed image bakes BGE-M3
+  at the pinned revision used for the stored vectors (container vs local cosine 1.0). NetworkPolicies:
+  default deny, then ingress -> web -> api -> embed/db only. api stays at 1 replica (in-process rate
+  limits). Tested on a local k3d cluster: sign-up, check stream, logout/401, web blocked from embed and
+  db. Measured: embed 841 MiB, api 144 MiB, web ~38 MiB, so the earlier "several GB per API pod"
+  estimate was too high.

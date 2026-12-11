@@ -7,6 +7,7 @@ search, so it only rescores the fused top candidates. Loads on first use.
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Sequence
 from typing import Any
 
@@ -30,6 +31,9 @@ class CrossEncoderReranker:
         self._max_length = max_length
         self._local_only = local_files_only
         self._model = model
+        # one call at a time: fast tokenizers raise "Already borrowed" when shared across
+        # threads, and the API verifies claims in parallel
+        self._lock = threading.Lock()
 
     def _load(self) -> Any:
         if self._model is None:
@@ -44,11 +48,12 @@ class CrossEncoderReranker:
 
     def score(self, query: str, texts: Sequence[str]) -> list[float]:
         try:
-            scores = self._load().predict(
-                [(query, t) for t in texts],
-                batch_size=self._batch_size,
-                show_progress_bar=False,
-            )
+            with self._lock:
+                scores = self._load().predict(
+                    [(query, t) for t in texts],
+                    batch_size=self._batch_size,
+                    show_progress_bar=False,
+                )
         except Exception as e:  # torch/HF raise many types; none may escape the adapter
             raise ExternalServiceError(f"reranking failed: {e}", service="reranker") from e
         return [float(s) for s in scores]

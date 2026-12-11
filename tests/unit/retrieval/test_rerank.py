@@ -100,3 +100,28 @@ def test_cross_encoder_scores_query_passage_pairs() -> None:
     assert model.pairs == [("q", "a"), ("q", "b")]
     with pytest.raises(ExternalServiceError):
         CrossEncoderReranker(model=_Model(fail=True)).score("q", ["a"])
+
+
+def test_concurrent_rerank_calls_never_overlap_inside_the_model() -> None:
+    import threading
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    from filingcheck.adapters.embedding.cross_encoder import CrossEncoderReranker
+
+    active, peak, lock = [0], [0], threading.Lock()
+
+    class SlowModel:
+        def predict(self, pairs, **kw):  # type: ignore[no-untyped-def]
+            with lock:
+                active[0] += 1
+                peak[0] = max(peak[0], active[0])
+            time.sleep(0.02)
+            with lock:
+                active[0] -= 1
+            return [0.5] * len(pairs)
+
+    r = CrossEncoderReranker(model=SlowModel())
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(lambda _: r.score("q", ["a"]), range(8)))
+    assert peak[0] == 1

@@ -7,6 +7,8 @@ state. New providers are one `register()` call in a `default_*_factory()`.
 
 from __future__ import annotations
 
+import atexit
+import functools
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -29,6 +31,8 @@ from filingcheck.domain.ports import (
 )
 
 if TYPE_CHECKING:
+    from psycopg_pool import ConnectionPool
+
     from filingcheck.adapters.storage.chunk_store import PgVectorChunkStore
     from filingcheck.agents.claim_agent import ClaimAgent
 
@@ -161,6 +165,7 @@ def _build_plain_rag(settings: Settings) -> Verifier:
 
 def _build_filingcheck_agent(settings: Settings) -> Verifier:
     """The full system: numeric path + research agent over the MCP tools, guards in code."""
+
     from filingcheck.agents.claim_agent import ClaimAgent
 
     return _build_agent(settings, ClaimAgent)
@@ -181,9 +186,10 @@ def _build_agent(settings: Settings, cls: type[ClaimAgent]) -> Verifier:
     from filingcheck.tools.filing_tools import FilingTools
 
     llm = build_llm(settings, tracer=build_tracer(settings), cache=build_cache(settings))
-    facts = PostgresFactRepository(settings.database_url)
+    pool = build_db_pool(settings)  # claims run in parallel in the API; share connections
+    facts = PostgresFactRepository(settings.database_url, pool=pool)
     facts.create_schema()
-    store = build_chunk_store(settings, build_embedder(settings))
+    store = build_chunk_store(settings, build_embedder(settings), pool=pool)
     resolver = SecCompanyResolver(build_sec_fetcher(settings))
     as_of = settings.facts_as_of
     numeric = NumericVerifier(llm, resolver, facts, as_of=as_of)
@@ -242,16 +248,47 @@ def build_sec_fetcher(
 
 
 def build_embedder(settings: Settings) -> Embedder:
+    """One embedder per model name per process: the model is ~2 GB, loads once, and the API
+    can warm the same instance the agent searches with. With EMBED_URL set, the model lives
+    in the embedding service instead and this process only sends text."""
+    return _embedder(settings.embed_model, settings.embed_url)
+
+
+@functools.cache
+def _embedder(model_name: str, url: str | None) -> Embedder:
+    if url:
+        from filingcheck.adapters.embedding.http import HttpEmbedder
+
+        return HttpEmbedder(url, model_name)
     from filingcheck.adapters.embedding.sentence_transformer import SentenceTransformerEmbedder
 
-    return SentenceTransformerEmbedder(settings.embed_model)
+    return SentenceTransformerEmbedder(model_name)
 
 
-def build_chunk_store(settings: Settings, embedder: Embedder) -> PgVectorChunkStore:
+def build_db_pool(settings: Settings) -> ConnectionPool:
+    """Opens now (fails early if Postgres is down); closed at process exit. `check` replaces
+    connections Postgres dropped (restart, failover) before handing them out."""
+    from psycopg_pool import ConnectionPool
+
+    pool = ConnectionPool(
+        settings.database_url,
+        min_size=1,
+        max_size=settings.db_pool_max,
+        kwargs={"connect_timeout": 5},
+        check=ConnectionPool.check_connection,
+        open=True,
+    )
+    atexit.register(pool.close)
+    return pool
+
+
+def build_chunk_store(
+    settings: Settings, embedder: Embedder, *, pool: ConnectionPool | None = None
+) -> PgVectorChunkStore:
     """Creates the table and pgvector extension if missing (fails early if Postgres is down)."""
     from filingcheck.adapters.storage.chunk_store import PgVectorChunkStore
 
-    store = PgVectorChunkStore(settings.database_url, embedder)
+    store = PgVectorChunkStore(settings.database_url, embedder, pool=pool)
     store.create_schema()
     return store
 

@@ -38,3 +38,32 @@ def test_empty_input_skips_the_model() -> None:
 def test_model_errors_become_domain_errors() -> None:
     with pytest.raises(ExternalServiceError):
         SentenceTransformerEmbedder(model=_Model(fail=True)).embed(["x"])
+
+
+def test_concurrent_embed_calls_never_overlap_inside_the_model() -> None:
+    """Fast tokenizers raise 'Already borrowed' under concurrent encode; the API runs
+    claims on threads, so the adapter serialises calls."""
+    import threading
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    import numpy as np
+
+    from filingcheck.adapters.embedding.sentence_transformer import SentenceTransformerEmbedder
+
+    active, peak, lock = [0], [0], threading.Lock()
+
+    class SlowModel:
+        def encode(self, texts, **kw):  # type: ignore[no-untyped-def]
+            with lock:
+                active[0] += 1
+                peak[0] = max(peak[0], active[0])
+            time.sleep(0.02)
+            with lock:
+                active[0] -= 1
+            return np.ones((len(texts), 2))
+
+    e = SentenceTransformerEmbedder(model=SlowModel())
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(lambda _: e.embed(["x"]), range(8)))
+    assert peak[0] == 1
