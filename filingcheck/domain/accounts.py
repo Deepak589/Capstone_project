@@ -12,6 +12,8 @@ import hashlib
 import hmac
 import re
 import secrets
+from datetime import date, datetime
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
@@ -57,3 +59,26 @@ def normalize_email(raw: str) -> str:
     if len(email) > 254 or not _EMAIL.fullmatch(email):
         raise ValueError("invalid email address")
     return email
+
+
+class HistoryItem(BaseModel, frozen=True):
+    """One past check or question, as listed on the History page."""
+
+    id: int
+    kind: Literal["check", "ask"]
+    title: str  # start of the draft, or the question
+    summary: str  # e.g. "3 claims: 2 supported, 1 refuted"
+    cost_usd: float
+    created_at: datetime
+
+
+class HistoryEntry(HistoryItem, frozen=True):
+    request: dict[str, Any]
+    result: dict[str, Any]
+
+
+class Usage(BaseModel, frozen=True):
+    since: date
+    checks: int
+    questions: int
+    cost_usd: float

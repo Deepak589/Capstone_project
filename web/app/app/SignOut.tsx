@@ -10,7 +10,7 @@ export default function SignOut() {
     router.refresh();
   }
   return (
-    <button onClick={signOut} className="underline underline-offset-4 ">
+    <button onClick={signOut} className="underline underline-offset-4">
       Sign out
     </button>
   );

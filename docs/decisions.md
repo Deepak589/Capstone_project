@@ -281,3 +281,22 @@ transaction as its chunks, with `parse_hash`, `n_blocks`, `n_chunks` (recounted 
   limits). Tested on a local k3d cluster: sign-up, check stream, logout/401, web blocked from embed and
   db. Measured: embed 841 MiB, api 144 MiB, web ~38 MiB, so the earlier "several GB per API pod"
   estimate was too high.
+- **2026-12-12: filing Q&A ("Ask a filing" tab).** A reviewer convenience next to claim checking, not
+  part of the evaluated system. `POST /v1/ask` (ticker + question) answers only from the company's
+  latest stored 10-K/10-Q (`filings` row with chunks): hybrid search inside that one filing plus its
+  XBRL facts, formatted in code. Same rules as verdicts: sources are data, no LLM arithmetic, a passage
+  quote must appear in its passage (checked in code), no valid citation = "not found". No HyDE (the
+  question is already a query; saves a call). Same API key, login and per-user rate limit as checks.
+  "Latest" is only as fresh as the last `ingest-text` run. Browser test: AAPL Q3 FY2026 answer with
+  3 quotes + XBRL revenue, $0.0007; off-topic question abstained; unknown ticker 422.
+- **2026-12-12: history, account page, app shell.** Each user's checks and questions are stored in a
+  `history` table (full draft, verdicts, citations, cost; JSONB) so they can be reopened. Drafts are
+  unpublished client content, so: only the owner can read them (every query scoped by user_id), the
+  user can delete one entry or all, and deleting the account deletes the history (ON DELETE CASCADE).
+  No automatic expiry yet. A failed history write is logged and never fails the check. Account page:
+  usage this month (counted from history, so deleted entries stop counting), change password (needs
+  the current one; other sessions signed out), sign out everywhere, delete account (password + typed
+  email). Password confirmations share the login rate limit. The signed-in app now uses the landing
+  page's light palette with a sidebar (Check, Ask, History, Account) instead of the system dark theme.
+  Next 16: each page checks the session and blocks (`instant = false`); the layout only streams the
+  email inside Suspense, because a blocking fetch in the layout still failed instant validation.

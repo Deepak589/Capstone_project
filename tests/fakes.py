@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import UTC, date, datetime
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
-from filingcheck.domain.accounts import User
+from filingcheck.domain.accounts import HistoryEntry, HistoryItem, Usage, User
 from filingcheck.domain.errors import EmailTakenError
 from filingcheck.domain.llm import LLMResult, Message
 from filingcheck.domain.retrieval import Chunk, FilingRecord, text_hash
@@ -205,6 +207,7 @@ class FakeUserStore:
     def __init__(self) -> None:
         self.users: dict[str, tuple[User, str]] = {}
         self.sessions: dict[str, User] = {}
+        self.deleted: list[int] = []
         self.schema_created = False
 
     def create_schema(self) -> None:
@@ -228,3 +231,75 @@ class FakeUserStore:
 
     def delete_session(self, token_hash: str) -> None:
         self.sessions.pop(token_hash, None)
+
+    def delete_sessions(self, user_id: int, *, keep: str | None = None) -> None:
+        self.sessions = {t: u for t, u in self.sessions.items() if u.id != user_id or t == keep}
+
+    def set_password(self, user_id: int, password_hash: str) -> None:
+        for email, (u, _) in self.users.items():
+            if u.id == user_id:
+                self.users[email] = (u, password_hash)
+
+    def delete_user(self, user_id: int) -> None:
+        self.users = {e: (u, h) for e, (u, h) in self.users.items() if u.id != user_id}
+        self.delete_sessions(user_id)
+        self.deleted.append(user_id)
+
+
+class FakeHistoryStore:
+    """In-memory HistoryStore. `usage` counts every entry: dates are tested against Postgres."""
+
+    def __init__(self) -> None:
+        self.entries: list[HistoryEntry] = []
+        self.user_of: dict[int, int] = {}
+        self.schema_created = False
+
+    def create_schema(self) -> None:
+        self.schema_created = True
+
+    def add(
+        self,
+        user_id: int,
+        kind: Literal["check", "ask"],
+        *,
+        title: str,
+        summary: str,
+        request: dict[str, Any],
+        result: dict[str, Any],
+        cost_usd: float,
+    ) -> int:
+        entry = HistoryEntry(
+            id=len(self.user_of) + 1, kind=kind, title=title, summary=summary,
+            cost_usd=cost_usd, created_at=datetime.now(UTC), request=request, result=result,
+        )  # fmt: skip
+        self.entries.append(entry)
+        self.user_of[entry.id] = user_id
+        return entry.id
+
+    def _mine(self, user_id: int) -> list[HistoryEntry]:
+        return [e for e in self.entries if self.user_of[e.id] == user_id]
+
+    def recent(self, user_id: int, *, limit: int) -> list[HistoryItem]:
+        mine = self._mine(user_id)[::-1][:limit]
+        return [HistoryItem(**e.model_dump(exclude={"request", "result"})) for e in mine]
+
+    def get(self, user_id: int, entry_id: int) -> HistoryEntry | None:
+        return next((e for e in self._mine(user_id) if e.id == entry_id), None)
+
+    def delete(self, user_id: int, entry_id: int) -> bool:
+        e = self.get(user_id, entry_id)
+        if e is not None:
+            self.entries.remove(e)
+        return e is not None
+
+    def clear(self, user_id: int) -> int:
+        mine = self._mine(user_id)
+        self.entries = [e for e in self.entries if e not in mine]
+        return len(mine)
+
+    def usage(self, user_id: int, *, since: date) -> Usage:
+        mine = self._mine(user_id)
+        return Usage(
+            since=since, checks=sum(e.kind == "check" for e in mine),
+            questions=sum(e.kind == "ask" for e in mine), cost_usd=sum(e.cost_usd for e in mine),
+        )  # fmt: skip

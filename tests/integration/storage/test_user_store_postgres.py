@@ -51,3 +51,24 @@ def test_database_down_is_a_domain_error() -> None:
     s = PostgresUserStore("postgresql://x:y@localhost:1/none", connect_timeout_s=1)
     with pytest.raises(ExternalServiceError):
         s.get_credentials("ana@example.com")
+
+
+def test_set_password_and_delete_sessions_keeping_one(store: PostgresUserStore) -> None:
+    ana = store.create_user("ana@example.com", "old")
+    for t in ("t1", "t2", "t3"):
+        store.create_session(ana.id, t, ttl_s=60)
+    store.set_password(ana.id, "new")
+    assert store.get_credentials("ana@example.com") == (ana, "new")
+    store.delete_sessions(ana.id, keep="t2")
+    assert [store.user_for_session(t) for t in ("t1", "t2", "t3")] == [None, ana, None]
+    store.delete_sessions(ana.id)
+    assert store.user_for_session("t2") is None
+
+
+def test_delete_user_removes_sessions_and_frees_the_email(store: PostgresUserStore) -> None:
+    ana = store.create_user("ana@example.com", "h")
+    store.create_session(ana.id, "t", ttl_s=60)
+    store.delete_user(ana.id)
+    assert store.get_credentials("ana@example.com") is None
+    assert store.user_for_session("t") is None
+    store.create_user("ana@example.com", "h2")  # email can be used again

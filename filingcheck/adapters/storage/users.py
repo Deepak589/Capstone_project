@@ -83,3 +83,20 @@ class PostgresUserStore:
     def delete_session(self, token_hash: str) -> None:
         with self._connect() as conn:
             conn.execute("DELETE FROM sessions WHERE token_hash = %s", (token_hash,))
+
+    def delete_sessions(self, user_id: int, *, keep: str | None = None) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                "DELETE FROM sessions WHERE user_id = %s AND token_hash IS DISTINCT FROM %s",
+                (user_id, keep),
+            )
+
+    def set_password(self, user_id: int, password_hash: str) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                "UPDATE users SET password_hash = %s WHERE id = %s", (password_hash, user_id)
+            )
+
+    def delete_user(self, user_id: int) -> None:
+        with self._connect() as conn:
+            conn.execute("DELETE FROM users WHERE id = %s", (user_id,))

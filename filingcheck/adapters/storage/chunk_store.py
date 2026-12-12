@@ -275,6 +275,18 @@ class PgVectorChunkStore:
             return None
         return FilingRecord(**dict(zip(_FILING_COLS.split(", "), row, strict=True)))
 
+    def latest_filing(self, cik: str, *, as_of: date | None = None) -> FilingRecord | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                f"SELECT {_FILING_COLS} FROM filings WHERE cik = %s AND form IN ('10-K', '10-Q')"
+                " AND n_chunks > 0 AND (%s::date IS NULL OR filed <= %s)"
+                " ORDER BY filed DESC, accession DESC LIMIT 1",
+                (cik, as_of, as_of),
+            ).fetchone()
+        if row is None:
+            return None
+        return FilingRecord(**dict(zip(_FILING_COLS.split(", "), row, strict=True)))
+
     def stored_chunk_hashes(self, accession: str, *, chunker_version: str) -> list[str]:
         with self._connect() as conn:
             rows = conn.execute(

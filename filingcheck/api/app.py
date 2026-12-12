@@ -19,17 +19,22 @@ from collections import deque
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from contextlib import asynccontextmanager
-from typing import Any
+from datetime import UTC, datetime
+from typing import Any, Literal, TypeVar
 
 import anyio
-from fastapi import Depends, FastAPI, HTTPException, Security
+from fastapi import Depends, FastAPI, HTTPException, Query, Security
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, field_validator
 
+from filingcheck.application.ask import MAX_QUESTION_CHARS, Answer, FilingAsker
 from filingcheck.application.split_draft import split_draft
 from filingcheck.domain.accounts import (
+    HistoryEntry,
+    HistoryItem,
+    Usage,
     User,
     hash_password,
     hash_token,
@@ -37,9 +42,9 @@ from filingcheck.domain.accounts import (
     normalize_email,
     verify_password,
 )
-from filingcheck.domain.errors import EmailTakenError, FilingCheckError
+from filingcheck.domain.errors import EmailTakenError, FilingCheckError, ToolInputError
 from filingcheck.domain.models import Claim, Label, Prediction
-from filingcheck.domain.ports import UserStore, Verifier
+from filingcheck.domain.ports import HistoryStore, UserStore, Verifier
 
 log = logging.getLogger(__name__)
 
@@ -49,11 +54,17 @@ ORIGINS = ["http://localhost:3001", "http://127.0.0.1:3001"]
 WINDOW_S = 60.0
 SESSION_TTL_S = 7 * 24 * 3600
 _DUMMY_HASH = hash_password("timing-equaliser")  # unknown email costs the same as a wrong pw
+T = TypeVar("T")
 _bearer = HTTPBearer(auto_error=False)  # login session: `Authorization: Bearer <token>`
 
 
 class CheckRequest(BaseModel):
     draft: str = Field(min_length=1, max_length=MAX_DRAFT_CHARS)
+
+
+class AskRequest(BaseModel):
+    ticker: str = Field(min_length=1, max_length=10)
+    question: str = Field(min_length=1, max_length=MAX_QUESTION_CHARS)
 
 
 class Credentials(BaseModel):
@@ -64,6 +75,15 @@ class Credentials(BaseModel):
     @classmethod
     def _email(cls, v: str) -> str:
         return normalize_email(v)
+
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class PasswordConfirm(BaseModel):
+    password: str = Field(max_length=128)
 
 
 class Session(BaseModel):
@@ -181,10 +201,14 @@ def create_app(
     warm: bool = False,
     users: UserStore | None = None,
     login_per_min: int = 5,
+    asker: Callable[[], FilingAsker] | None = None,
+    history: HistoryStore | None = None,
 ) -> FastAPI:
     """`warm` builds the verifier at startup (models loaded, Postgres checked) so the first
     request does not pay for it; startup then fails if a dependency is down.
-    `users` turns on accounts: /v1/auth/* routes, and checks need a login session."""
+    `users` turns on accounts: /v1/auth/* routes, and checks need a login session.
+    `asker` adds /v1/ask (filing Q&A), built on first use, gated like checks.
+    `history` (with `users`) saves each user's checks and questions: /v1/history, usage."""
     keys = [k.encode() for k in api_keys if k]  # empty list: every check is refused
     limiter = RateLimiter(rate_per_min, clock)
     login_limiter = RateLimiter(login_per_min, clock)
@@ -196,6 +220,8 @@ def create_app(
     async def lifespan(_: FastAPI):  # type: ignore[no-untyped-def]
         if users is not None:
             await anyio.to_thread.run_sync(users.create_schema)
+        if users is not None and history is not None:  # history rows reference users
+            await anyio.to_thread.run_sync(history.create_schema)
         if warm:
             await anyio.to_thread.run_sync(verifier)
         yield
@@ -203,10 +229,12 @@ def create_app(
 
     app = FastAPI(title="FilingCheck API", lifespan=lifespan)
     app.add_middleware(
-        CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST"], allow_headers=["*"]
+        CORSMiddleware,
+        allow_origins=ORIGINS,
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["*"],
     )
-    lock = threading.Lock()
-    built: list[Verifier] = []
+    verifier = _lazy(provider)
     header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
     def service(key: str | None = Security(header)) -> str:
@@ -233,16 +261,27 @@ def create_app(
     def authorised(
         key: str = Depends(service),
         cred: HTTPAuthorizationCredentials | None = Security(_bearer),
-    ) -> None:
+    ) -> User | None:
         # with accounts, the shared web key is not a budget: every user gets their own
-        bucket = key if users is None else f"user:{current_user(cred, key).id}"
-        limited(limiter, bucket)
+        user = None if users is None else current_user(cred, key)
+        limited(limiter, key if user is None else f"user:{user.id}")
+        return user
 
-    def verifier() -> Verifier:
-        with lock:
-            if not built:
-                built.append(provider())
-            return built[0]
+    def record(user: User | None, kind: Literal["check", "ask"], **entry: Any) -> None:
+        """Saves to the user's history. A failure is logged, never fails the request."""
+        if user is None or history is None or users is None:
+            return
+        try:
+            history.add(user.id, kind, **entry)
+        except FilingCheckError as e:
+            log.warning("history not saved for user %s: %s", user.id, e)
+
+    def record_check(user: User | None, draft: str, response: CheckResponse) -> None:
+        record(
+            user, "check", title=_title(draft), summary=_check_summary(response.totals),
+            request={"draft": draft}, result=response.model_dump(mode="json"),
+            cost_usd=response.totals.cost_usd,
+        )  # fmt: skip
 
     @app.get("/v1/health")
     def health() -> dict[str, str]:
@@ -250,6 +289,8 @@ def create_app(
 
     if users is not None:
         _add_auth_routes(app, users, service, current_user, lambda b: limited(login_limiter, b))
+        if history is not None:
+            _add_history_routes(app, history, current_user)
 
     def claims_for(req: CheckRequest) -> tuple[list[Claim], int]:
         if not req.draft.strip():
@@ -259,18 +300,45 @@ def create_app(
             raise HTTPException(422, "no checkable sentences found in the draft")
         return claims[:MAX_CLAIMS], max(0, len(claims) - MAX_CLAIMS)
 
+    if asker is not None:
+        get_asker = _lazy(asker)
+
+        @app.post("/v1/ask")
+        def ask(req: AskRequest, user: User | None = Depends(authorised)) -> Answer:
+            question, ticker = req.question.strip(), req.ticker.strip()
+            if not question or not ticker:
+                raise HTTPException(422, "ticker and question are required")
+            try:
+                answer = get_asker().ask(ticker, question)
+            except ToolInputError as e:
+                raise HTTPException(422, str(e)) from None
+            except FilingCheckError as e:
+                log.warning("ask failed: %s", e)
+                raise HTTPException(503, "could not answer right now; try again") from None
+            record(
+                user, "ask", title=_title(f"{ticker.upper()}: {question}"),
+                summary="Answered" if answer.grounded else "Not found in the filing",
+                request={"ticker": ticker, "question": question},
+                result=answer.model_dump(mode="json"), cost_usd=answer.cost_usd,
+            )  # fmt: skip
+            return answer
+
     # Sync endpoints: FastAPI runs them in a worker thread; claims run on `pool`, whose
     # threads each give the agent's anyio.run a fresh event loop.
-    @app.post("/v1/check", dependencies=[Depends(authorised)])
-    def check(req: CheckRequest) -> CheckResponse:
+    @app.post("/v1/check")
+    def check(req: CheckRequest, user: User | None = Depends(authorised)) -> CheckResponse:
         start = time.perf_counter()
         claims, skipped = claims_for(req)
         v = verifier()
         results = list(pool.map(lambda c: _result(c, v), claims))  # keeps document order
-        return CheckResponse(claims=results, skipped=skipped, totals=_totals(results, start))
+        response = CheckResponse(claims=results, skipped=skipped, totals=_totals(results, start))
+        record_check(user, req.draft, response)
+        return response
 
-    @app.post("/v1/check/stream", dependencies=[Depends(authorised)])
-    def check_stream(req: CheckRequest) -> StreamingResponse:
+    @app.post("/v1/check/stream")
+    def check_stream(
+        req: CheckRequest, user: User | None = Depends(authorised)
+    ) -> StreamingResponse:
         """NDJSON events: start (the claims), claim (one per verdict, in finish order,
         with its document index), done (totals)."""
         start = time.perf_counter()
@@ -285,12 +353,17 @@ def create_app(
                 yield _line(type="start", skipped=skipped, claims=[
                     {"index": i, "id": c.id, "text": c.text} for i, c in enumerate(claims)
                 ])  # fmt: skip
-                results: list[ClaimResult] = []
+                done: dict[int, ClaimResult] = {}
                 for f in as_completed(futures):
-                    results.append(f.result())
-                    yield _line(type="claim", index=futures[f], result=results[-1].model_dump())
-                totals = _totals(results, start).model_dump()
-                yield _line(type="done", skipped=skipped, totals=totals)
+                    i = futures[f]
+                    done[i] = f.result()
+                    yield _line(type="claim", index=i, result=done[i].model_dump())
+                results = [done[i] for i in sorted(done)]  # back in document order
+                totals = _totals(results, start)
+                yield _line(type="done", skipped=skipped, totals=totals.model_dump())
+                record_check(
+                    user, req.draft, CheckResponse(claims=results, totals=totals, skipped=skipped)
+                )
             finally:
                 # client went away: drop claims not yet started so they cost nothing
                 for f in futures:
@@ -339,6 +412,88 @@ def _add_auth_routes(
     def me(user: User = Depends(current_user)) -> User:
         return user
 
+    def confirm(user: User, password: str) -> None:
+        login_limit(f"password:{user.id}")  # a stolen session cannot guess the password fast
+        found = users.get_credentials(user.email)
+        if not (found and verify_password(password, found[1])):
+            raise HTTPException(403, "password is wrong")
+
+    @app.post("/v1/auth/logout-all", status_code=204)
+    def logout_all(user: User = Depends(current_user)) -> None:
+        users.delete_sessions(user.id)
+
+    @app.post("/v1/account/password", status_code=204)
+    def change_password(
+        body: PasswordChange,
+        user: User = Depends(current_user),
+        cred: HTTPAuthorizationCredentials | None = Security(_bearer),
+    ) -> None:
+        assert cred is not None
+        confirm(user, body.current_password)
+        users.set_password(user.id, hash_password(body.new_password))
+        users.delete_sessions(user.id, keep=hash_token(cred.credentials))  # others signed out
+
+    @app.post("/v1/account/delete", status_code=204)
+    def delete_account(body: PasswordConfirm, user: User = Depends(current_user)) -> None:
+        confirm(user, body.password)
+        users.delete_user(user.id)  # sessions and history go with it
+
+
+def _add_history_routes(
+    app: FastAPI, history: HistoryStore, current_user: Callable[..., User]
+) -> None:
+    @app.get("/v1/history")
+    def recent(
+        limit: int = Query(50, ge=1, le=200), user: User = Depends(current_user)
+    ) -> list[HistoryItem]:
+        return history.recent(user.id, limit=limit)
+
+    @app.get("/v1/history/{entry_id}")
+    def entry(entry_id: int, user: User = Depends(current_user)) -> HistoryEntry:
+        found = history.get(user.id, entry_id)
+        if found is None:
+            raise HTTPException(404, "no such history entry")
+        return found
+
+    @app.delete("/v1/history/{entry_id}", status_code=204)
+    def delete(entry_id: int, user: User = Depends(current_user)) -> None:
+        if not history.delete(user.id, entry_id):
+            raise HTTPException(404, "no such history entry")
+
+    @app.delete("/v1/history")
+    def clear(user: User = Depends(current_user)) -> dict[str, int]:
+        return {"deleted": history.clear(user.id)}
+
+    @app.get("/v1/account/usage")
+    def usage(user: User = Depends(current_user)) -> Usage:
+        return history.usage(user.id, since=datetime.now(UTC).date().replace(day=1))
+
+
+def _title(text: str, limit: int = 80) -> str:
+    flat = " ".join(text.split())
+    return flat if len(flat) <= limit else flat[: limit - 1] + "…"
+
+
+def _check_summary(t: Totals) -> str:
+    counts = ((t.supported, "supported"), (t.refuted, "refuted"),
+              (t.not_enough_info, "not enough info"))  # fmt: skip
+    parts = [f"{n} {name}" for n, name in counts if n]
+    return f"{t.claims} claim{'s' * (t.claims != 1)}: " + ", ".join(parts)
+
+
+def _lazy(build: Callable[[], T]) -> Callable[[], T]:
+    """Build on first call, once, thread-safe."""
+    lock = threading.Lock()
+    built: list[T] = []
+
+    def get() -> T:
+        with lock:
+            if not built:
+                built.append(build())
+            return built[0]
+
+    return get
+
 
 def _line(**event: Any) -> str:
     return json.dumps(event, default=str) + "\n"
@@ -357,6 +512,8 @@ def _default_verifier() -> Verifier:
 
 
 def _default_app() -> FastAPI:
+    from filingcheck import bootstrap
+    from filingcheck.adapters.storage.history import PostgresHistoryStore
     from filingcheck.adapters.storage.users import PostgresUserStore
     from filingcheck.config import get_settings
 
@@ -370,6 +527,8 @@ def _default_app() -> FastAPI:
         warm=True,
         # ponytail: a connection per auth lookup; share the verifier's pool if logins grow
         users=PostgresUserStore(s.database_url),
+        asker=lambda: bootstrap.build_asker(s),
+        history=PostgresHistoryStore(s.database_url),
     )
 
 

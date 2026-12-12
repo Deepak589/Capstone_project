@@ -35,6 +35,7 @@ if TYPE_CHECKING:
 
     from filingcheck.adapters.storage.chunk_store import PgVectorChunkStore
     from filingcheck.agents.claim_agent import ClaimAgent
+    from filingcheck.application.ask import FilingAsker
 
 T = TypeVar("T")
 Builder = Callable[[Settings], T]
@@ -209,6 +210,27 @@ def _build_agent(settings: Settings, cls: type[ClaimAgent]) -> Verifier:
         price_per_mtok=llm_price_per_mtok(settings.llm_model),
         max_cost_usd=settings.max_cost_per_claim_usd,
         meter=meter,
+    )
+
+
+def build_asker(settings: Settings) -> FilingAsker:
+    """Filing Q&A over the same stores as the agent. No HyDE: the question is already a
+    natural-language query, and HyDE adds an LLM call per question."""
+    from filingcheck.adapters.sec.company_resolver import SecCompanyResolver
+    from filingcheck.adapters.storage.postgres import PostgresFactRepository
+    from filingcheck.application.ask import FilingAsker
+
+    llm = build_llm(settings, tracer=build_tracer(settings), cache=build_cache(settings))
+    pool = build_db_pool(settings)
+    store = build_chunk_store(settings, build_embedder(settings), pool=pool)
+    return FilingAsker(
+        llm,
+        SecCompanyResolver(build_sec_fetcher(settings)),
+        build_retriever(settings, store),
+        store,
+        PostgresFactRepository(settings.database_url, pool=pool),
+        price_per_mtok=llm_price_per_mtok(settings.llm_model),
+        as_of=settings.facts_as_of,
     )
 
 

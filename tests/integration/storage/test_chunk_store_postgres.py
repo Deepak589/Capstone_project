@@ -330,3 +330,30 @@ def test_failed_refresh_rolls_back_and_keeps_old_chunks(store: PgVectorChunkStor
     ]
     rec = store.get_filing("acc", chunker_version="v1")
     assert rec is not None and (rec.parse_hash, rec.n_chunks) == ("p1", 3)
+
+
+def test_latest_filing_is_newest_with_chunks_and_respects_as_of(store: PgVectorChunkStore) -> None:
+    from filingcheck.domain.ports import FilingIndex
+
+    assert isinstance(store, FilingIndex)
+    assert store.latest_filing(AAPL) is None
+    k = _chunk("annual", accession="k", filed=date(2025, 10, 31), fy=2025)
+    q = _chunk(
+        "q1", accession="q", filed=date(2026, 1, 30), fy=2026, fp=FiscalPeriod.Q1, form="10-Q"
+    )
+    for acc, c in (("k", k), ("q", q)):
+        rec = _record(acc).model_copy(update={
+            "form": c.metadata.form, "filed": c.metadata.filed,
+            "fiscal_year": c.metadata.fiscal_year, "fiscal_period": c.metadata.fiscal_period,
+        })  # fmt: skip
+        store.save_filing(rec, [c], _vecs(c))
+    empty = _record("empty").model_copy(update={"filed": date(2026, 5, 1)})
+    store.save_filing(empty, [], [])  # newest, but no chunks: skipped
+    msft = _record("msft").model_copy(update={"cik": MSFT, "filed": date(2026, 6, 1)})
+    m = _chunk("other company", accession="msft", cik=MSFT)
+    store.save_filing(msft, [m], _vecs(m))
+
+    latest = store.latest_filing(AAPL)
+    assert latest is not None and (latest.accession, latest.fiscal_period) == ("q", FiscalPeriod.Q1)
+    before = store.latest_filing(AAPL, as_of=date(2025, 12, 31))
+    assert before is not None and before.accession == "k"

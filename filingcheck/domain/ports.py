@@ -8,11 +8,11 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from datetime import date
-from typing import Any, Protocol, runtime_checkable
+from typing import Any, Literal, Protocol, runtime_checkable
 
 from pydantic import BaseModel
 
-from filingcheck.domain.accounts import User
+from filingcheck.domain.accounts import HistoryEntry, HistoryItem, Usage, User
 from filingcheck.domain.llm import LLMResult, Message
 from filingcheck.domain.models import Claim, Company, Fact, Metric, Prediction
 from filingcheck.domain.retrieval import (
@@ -114,6 +114,13 @@ class ChunkReader(Protocol):
 
 
 @runtime_checkable
+class FilingIndex(Protocol):
+    def latest_filing(self, cik: str, *, as_of: date | None = None) -> FilingRecord | None:
+        """The most recently filed stored 10-K or 10-Q with chunks (filed <= as_of)."""
+        ...
+
+
+@runtime_checkable
 class FilingSource(Protocol):
     def list_filings(self, cik: str, *, since: date, ticker: str | None = None) -> list[Filing]:
         """10-K / 10-Q filings filed on or after `since`, newest first, with fiscal period."""
@@ -203,3 +210,44 @@ class UserStore(Protocol):
         ...
 
     def delete_session(self, token_hash: str) -> None: ...
+
+    def delete_sessions(self, user_id: int, *, keep: str | None = None) -> None:
+        """Every session of the user except the one whose hash is `keep`."""
+        ...
+
+    def set_password(self, user_id: int, password_hash: str) -> None: ...
+
+    def delete_user(self, user_id: int) -> None:
+        """Also deletes the user's sessions and history (ON DELETE CASCADE)."""
+        ...
+
+
+@runtime_checkable
+class HistoryStore(Protocol):
+    """Each user's past checks and questions. Every read and delete is scoped to one user."""
+
+    def create_schema(self) -> None: ...
+
+    def add(
+        self,
+        user_id: int,
+        kind: Literal["check", "ask"],
+        *,
+        title: str,
+        summary: str,
+        request: dict[str, Any],
+        result: dict[str, Any],
+        cost_usd: float,
+    ) -> int: ...
+
+    def recent(self, user_id: int, *, limit: int) -> list[HistoryItem]:
+        """Newest first."""
+        ...
+
+    def get(self, user_id: int, entry_id: int) -> HistoryEntry | None: ...
+
+    def delete(self, user_id: int, entry_id: int) -> bool: ...
+
+    def clear(self, user_id: int) -> int: ...
+
+    def usage(self, user_id: int, *, since: date) -> Usage: ...

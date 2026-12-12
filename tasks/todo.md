@@ -28,7 +28,7 @@
 - [ ] S2: recruit 3–5 reviewers for the timed test and fix dates (by 23 Nov). Start now: needs lead time.
 - [ ] S2: claim extractor, period resolver + calculator (tests first), tool registry, numeric verdict path + guard chain, evidence-based confidence (PLAN.md Sprint 2).
 - [ ] S4 (moved 15 Nov, T10): real-claim set v1 (50–100 hand-labelled claims from articles, with `as_of`).
-- [x] S2: paraphrase layer (`filingcheck paraphrase`, 15 Nov). Hand-check CSV still needs Deepak.
+- [x] S2: paraphrase layer (`filingcheck paraphrase`, 15 Nov). Hand-check CSV done by Deepak (55/55).
 - [ ] S2: evidence-based confidence; number tolerance rule.
 - [ ] S3: chunk index append-only by accession; `chunk_hash`/`chunker_version`/`embed_model` columns; daily + on-demand ingest (PLAN.md section 5, decided 8 Nov).
 - [ ] S3: 8-K Exhibit 99.1 ingestion with `source_kind` on chunks and citations.
@@ -57,7 +57,7 @@
 3. [x] `filingcheck paraphrase` CLI, frozen output, manifest, 10% hand-check CSV (2 smoke) → `make check` green, 244 tests, 97.5%
 4. [x] Sonnet 5.5 run on 562 claims → 542 kept; first pass kept 491, checker missed "EPS", "more/less than a year earlier", "McDonald's"; fixed with tests, rerun from cache
 5. [x] Plain-LLM Haiku eval → `filingcheck/eval/results/2026-11-15_plain_llm_haiku_paraphrase.json`
-6. [ ] Deepak hand-checks `data/testsets/paraphrase/*.handcheck.csv` (55 rows, fill `label_still_correct`)
+6. [x] Deepak hand-checks `data/testsets/paraphrase/*.handcheck.csv` (55/55 `label_still_correct` filled)
 
 ### Review
 - Plain LLM on the same 542 claims: template FSR 5.4% (CI 3.2–7.6), F1 0.51; paraphrase FSR 5.4% (CI 3.2–7.8), F1 0.49. No real change: the plain LLM never relied on template wording. The set exists for the FilingCheck extractor, which is the part a template could flatter.
@@ -69,7 +69,7 @@
 2. [x] `application/check_numeric.py` `NumericVerifier` (`filingcheck`): text screens, 1 LLM extraction, code grounding, resolver, facts ≤ as_of, value/direction verdicts with XBRL citations, typed `NeiReason` (30 unit tests)
 3. [x] Wiring: `FACTS_AS_OF` setting, factory entry (calls `create_schema()` first), `eval --as-of` required for filingcheck → factory unit, Postgres integration (oracle extractor reproduces every template label), CLI smoke; `make check` green, 304 tests, 98%
 4. [x] Full evals (Haiku 5.5, as_of 2026-11-03) → `filingcheck/eval/results/2026-11-15_filingcheck_haiku_{template,paraphrase}_2.json`
-5. [ ] Hand-check the paraphrase CSV (Deepak)
+5. [x] Hand-check the paraphrase CSV (Deepak, 55/55)
 6. [ ] Prompt caching for the extraction system prompt (most of the ~1.5k input tokens per claim)
 7. [ ] S3: RAG + agents (qualitative claims), 8-K source
 
@@ -130,8 +130,8 @@
 2. [x] Re-measure, same flags as 17 Nov: pilot 46/46 (was 45/46), silent 19/19, false Supported 0; gold-0a440dd100-r now Refuted 0.93 -> `docs/agent.md`
 3. [x] Ingest state: 34/41 tickers indexed (116,309 chunks). Missing INTC, GE, NFLX, T, VZ, TSLA, F; DIS 1 filing; MCD has no 10-Ks. Both 16 and 17 Nov runs died on "Postgres connection refused".
 4. [x] `build-goldset --with-numeric --exclude`: XBRL rows via `build_test_set` + `pick_numeric`, `validate_gold` against stores (chunk `has_span`, stored facts), nothing written on failure; unit + integration + smoke
-5. [x] Built `data/testsets/gold/gold_candidates_seed2026_pc2_asof2026-11-03.*`: 252 rows (116 qualitative, 136 numeric), 34 companies, 0 validation problems, 0 pilot overlap. **Unsigned**: Deepak fills `label_correct` in the `.handcheck.csv`.
-6. [ ] Deepak signs the candidate CSV; only then call it gold
+5. [x] Built `data/testsets/gold/gold_candidates_seed2026_pc2_asof2026-11-03.*`: 252 rows (116 qualitative, 136 numeric), 34 companies, 0 validation problems, 0 pilot overlap. Signed: Deepak filled `label_correct` (252/252).
+6. [x] Deepak signs the candidate CSV; only then call it gold (252/252)
 7. [ ] Re-ingest missing tickers (background, see report); then extend the set to autos/telecom
    - [x] 19 Nov run: NFLX, T, VZ, TSLA, F, DIS indexed; INTC, GE, MCD 10-Ks gave 0 chunks with no error
    - [x] 20 Nov root cause: no "Item" heading line (cross-reference index filers) -> `split_sections` returned []; 0 chunks counted as success. Fixed test-first; 0-chunk filing now in `failed` + exit 1 (docs/decisions.md)
