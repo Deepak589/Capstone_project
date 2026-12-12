@@ -30,6 +30,7 @@ from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBea
 from pydantic import BaseModel, Field, field_validator
 
 from filingcheck.application.ask import MAX_QUESTION_CHARS, Answer, FilingAsker
+from filingcheck.application.claim_filter import ClaimFilter
 from filingcheck.application.split_draft import split_draft
 from filingcheck.domain.accounts import (
     HistoryEntry,
@@ -96,7 +97,7 @@ class ClaimResult(BaseModel):
     text: str
     char_start: int | None
     char_end: int | None
-    label: Label
+    label: Label | Literal["not_a_claim"]
     confidence: float
     rationale: str
     citations: list[dict[str, Any]]
@@ -112,6 +113,7 @@ class Totals(BaseModel):
     supported: int
     refuted: int
     not_enough_info: int
+    not_a_claim: int  # sentences with no checkable statement: shown, never verified
     cost_usd: float
     latency_s: float  # wall time for the whole document (claims run in parallel)
 
@@ -156,14 +158,24 @@ def _result(claim: Claim, verifier: Verifier) -> ClaimResult:
     )
 
 
-def _totals(results: Sequence[ClaimResult], start: float) -> Totals:
+def _not_a_claim(claim: Claim) -> ClaimResult:
+    return ClaimResult(
+        id=claim.id, text=claim.text, char_start=claim.char_start, char_end=claim.char_end,
+        label="not_a_claim", confidence=0.0, rationale="", citations=[], cost_usd=0.0,
+        steps=0, tool_calls=0, latency_s=0.0,
+    )  # fmt: skip
+
+
+def _totals(results: Sequence[ClaimResult], start: float, extra_cost: float = 0.0) -> Totals:
     count = {k: sum(r.label is k for r in results) for k in Label}
+    not_claims = sum(r.label == "not_a_claim" for r in results)
     return Totals(
-        claims=len(results),
+        claims=len(results) - not_claims,
         supported=count[Label.SUPPORTED],
         refuted=count[Label.REFUTED],
         not_enough_info=count[Label.NOT_ENOUGH_INFO],
-        cost_usd=sum(r.cost_usd for r in results),
+        not_a_claim=not_claims,
+        cost_usd=extra_cost + sum(r.cost_usd for r in results),
         latency_s=round(time.perf_counter() - start, 3),
     )
 
@@ -203,12 +215,15 @@ def create_app(
     login_per_min: int = 5,
     asker: Callable[[], FilingAsker] | None = None,
     history: HistoryStore | None = None,
+    claim_filter: Callable[[], ClaimFilter] | None = None,
 ) -> FastAPI:
     """`warm` builds the verifier at startup (models loaded, Postgres checked) so the first
     request does not pay for it; startup then fails if a dependency is down.
     `users` turns on accounts: /v1/auth/* routes, and checks need a login session.
     `asker` adds /v1/ask (filing Q&A), built on first use, gated like checks.
-    `history` (with `users`) saves each user's checks and questions: /v1/history, usage."""
+    `history` (with `users`) saves each user's checks and questions: /v1/history, usage.
+    `claim_filter` marks sentences with no checkable statement as not_a_claim; without it
+    every sentence is checked."""
     keys = [k.encode() for k in api_keys if k]  # empty list: every check is refused
     limiter = RateLimiter(rate_per_min, clock)
     login_limiter = RateLimiter(login_per_min, clock)
@@ -235,6 +250,7 @@ def create_app(
         allow_headers=["*"],
     )
     verifier = _lazy(provider)
+    get_filter = _lazy(claim_filter) if claim_filter else None
     header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
     def service(key: str | None = Security(header)) -> str:
@@ -292,13 +308,25 @@ def create_app(
         if history is not None:
             _add_history_routes(app, history, current_user)
 
-    def claims_for(req: CheckRequest) -> tuple[list[Claim], int]:
+    def claims_for(req: CheckRequest) -> tuple[list[Claim], set[str], int, float]:
+        """Sentences to show in document order, the ids of those that are not claims, how
+        many claims were dropped by the cap, and the filter's cost."""
         if not req.draft.strip():
             raise HTTPException(422, "draft is empty")
         claims = split_draft(req.draft)
         if not claims:
             raise HTTPException(422, "no checkable sentences found in the draft")
-        return claims[:MAX_CLAIMS], max(0, len(claims) - MAX_CLAIMS)
+        if get_filter is None:
+            return claims[:MAX_CLAIMS], set(), max(0, len(claims) - MAX_CLAIMS), 0.0
+        t = get_filter().triage(claims)
+        keep = {c.id for c in t.checkable[:MAX_CLAIMS]} | {c.id for c in t.not_claims}
+        skipped = max(0, len(t.checkable) - MAX_CLAIMS)
+        return (
+            [c for c in claims if c.id in keep],
+            {c.id for c in t.not_claims},
+            skipped,
+            t.cost_usd,
+        )
 
     if asker is not None:
         get_asker = _lazy(asker)
@@ -328,10 +356,15 @@ def create_app(
     @app.post("/v1/check")
     def check(req: CheckRequest, user: User | None = Depends(authorised)) -> CheckResponse:
         start = time.perf_counter()
-        claims, skipped = claims_for(req)
+        claims, not_claims, skipped, filter_cost = claims_for(req)
         v = verifier()
-        results = list(pool.map(lambda c: _result(c, v), claims))  # keeps document order
-        response = CheckResponse(claims=results, skipped=skipped, totals=_totals(results, start))
+
+        def one(c: Claim) -> ClaimResult:
+            return _not_a_claim(c) if c.id in not_claims else _result(c, v)
+
+        results = list(pool.map(one, claims))  # keeps document order
+        totals = _totals(results, start, filter_cost)
+        response = CheckResponse(claims=results, skipped=skipped, totals=totals)
         record_check(user, req.draft, response)
         return response
 
@@ -342,24 +375,30 @@ def create_app(
         """NDJSON events: start (the claims), claim (one per verdict, in finish order,
         with its document index), done (totals)."""
         start = time.perf_counter()
-        claims, skipped = claims_for(req)
+        claims, not_claims, skipped, filter_cost = claims_for(req)
         v = verifier()
 
         def events() -> Iterator[str]:
             futures: dict[Future[ClaimResult], int] = {
-                pool.submit(_result, c, v): i for i, c in enumerate(claims)
+                pool.submit(_result, c, v): i
+                for i, c in enumerate(claims)
+                if c.id not in not_claims
             }
             try:
                 yield _line(type="start", skipped=skipped, claims=[
                     {"index": i, "id": c.id, "text": c.text} for i, c in enumerate(claims)
                 ])  # fmt: skip
                 done: dict[int, ClaimResult] = {}
+                for i, c in enumerate(claims):
+                    if c.id in not_claims:
+                        done[i] = _not_a_claim(c)
+                        yield _line(type="claim", index=i, result=done[i].model_dump())
                 for f in as_completed(futures):
                     i = futures[f]
                     done[i] = f.result()
                     yield _line(type="claim", index=i, result=done[i].model_dump())
                 results = [done[i] for i in sorted(done)]  # back in document order
-                totals = _totals(results, start)
+                totals = _totals(results, start, filter_cost)
                 yield _line(type="done", skipped=skipped, totals=totals.model_dump())
                 record_check(
                     user, req.draft, CheckResponse(claims=results, totals=totals, skipped=skipped)
@@ -476,7 +515,7 @@ def _title(text: str, limit: int = 80) -> str:
 
 def _check_summary(t: Totals) -> str:
     counts = ((t.supported, "supported"), (t.refuted, "refuted"),
-              (t.not_enough_info, "not enough info"))  # fmt: skip
+              (t.not_enough_info, "not enough info"), (t.not_a_claim, "not a claim"))  # fmt: skip
     parts = [f"{n} {name}" for n, name in counts if n]
     return f"{t.claims} claim{'s' * (t.claims != 1)}: " + ", ".join(parts)
 
@@ -529,6 +568,7 @@ def _default_app() -> FastAPI:
         users=PostgresUserStore(s.database_url),
         asker=lambda: bootstrap.build_asker(s),
         history=PostgresHistoryStore(s.database_url),
+        claim_filter=lambda: bootstrap.build_claim_filter(s),
     )
 
 

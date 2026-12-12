@@ -64,6 +64,7 @@ def test_check_returns_a_verdict_per_claim_with_citation() -> None:
         "supported": 2,
         "refuted": 0,
         "not_enough_info": 0,
+        "not_a_claim": 0,
         "cost_usd": pytest.approx(0.02),
         "latency_s": pytest.approx(0, abs=1.0),
     }
@@ -291,3 +292,73 @@ def test_default_verifier_warms_the_shared_embedder(monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr(boot, "build_embedder", lambda settings: Emb())
     api._default_verifier()
     assert len(embedded) == 1
+
+
+# not a claim -----------------------------------------------------------------------------
+
+OPINION_DRAFT = (
+    "Apple reported revenue of $94.9 billion in fiscal 2024. "
+    "We think the stock is a buy. "
+    "Apple faces supply chain risk in China."
+)
+
+
+def filter_flagging(*ids: str):  # type: ignore[no-untyped-def]
+    from filingcheck.application.claim_filter import ClaimFilter
+    from tests.fakes import QueuedLLM
+
+    reply = json.dumps({"not_claims": list(ids)})
+    return lambda: ClaimFilter(QueuedLLM([reply] * 5), price_per_mtok=(1e6, 0.0))
+
+
+def test_not_a_claim_sentences_are_shown_but_never_verified_or_counted() -> None:
+    v = StubVerifier(lambda c: pred(c, Label.SUPPORTED, (XBRL,), cost_usd=0.01))
+    c = client_for(v, claim_filter=filter_flagging("c2"))
+    body = c.post("/v1/check", json={"draft": OPINION_DRAFT}).json()
+    assert [r["label"] for r in body["claims"]] == ["supported", "not_a_claim", "supported"]
+    assert [x.id for x in v.seen] == ["c1", "c3"]
+    t = body["totals"]
+    assert (t["claims"], t["supported"], t["not_a_claim"]) == (2, 2, 1)
+    # filter call: 7 input tokens at $1 each (price set per million) plus the two claims
+    assert t["cost_usd"] == pytest.approx(7 + 0.02)
+
+
+def test_cap_counts_only_checkable_sentences() -> None:
+    v = StubVerifier(lambda c: pred(c, Label.NOT_ENOUGH_INFO))
+    numbered = [f"Company number {i} reported revenue of ${i} million." for i in range(MAX_CLAIMS)]
+    draft = " ".join(["We like this sector a lot.", *numbered])
+    body = (
+        client_for(v, claim_filter=filter_flagging("c1"))
+        .post("/v1/check", json={"draft": draft})
+        .json()
+    )
+    assert len(v.seen) == MAX_CLAIMS
+    assert body["skipped"] == 0
+    assert len(body["claims"]) == MAX_CLAIMS + 1
+
+
+def test_draft_of_only_opinions_returns_greyed_rows_not_an_error() -> None:
+    v = StubVerifier(lambda c: pred(c, Label.NOT_ENOUGH_INFO))
+    c = client_for(v, claim_filter=filter_flagging("c1", "c2"))
+    r = c.post("/v1/check", json={"draft": "We like this sector. Buy the stock now please."})
+    assert r.status_code == 200
+    assert {x["label"] for x in r.json()["claims"]} == {"not_a_claim"}
+    assert v.seen == []
+
+
+def test_history_summary_counts_not_a_claim_sentences() -> None:
+    from filingcheck.api.app import Totals, _check_summary
+
+    t = Totals(claims=0, supported=0, refuted=0, not_enough_info=0, not_a_claim=2,
+               cost_usd=0.0, latency_s=0.0)  # fmt: skip
+    assert _check_summary(t) == "0 claims: 2 not a claim"
+
+
+def test_stream_sends_not_a_claim_rows_too() -> None:
+    v = StubVerifier(lambda c: pred(c, Label.SUPPORTED, (XBRL,)))
+    events = _events(client_for(v, claim_filter=filter_flagging("c2")), OPINION_DRAFT)
+    start, *claims, done = events
+    assert len(start["claims"]) == 3  # type: ignore[arg-type]
+    labels = {e["index"]: e["result"]["label"] for e in claims}  # type: ignore[index]
+    assert labels == {0: "supported", 1: "not_a_claim", 2: "supported"}
+    assert done["totals"]["not_a_claim"] == 1  # type: ignore[index]

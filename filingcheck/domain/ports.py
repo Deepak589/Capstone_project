@@ -119,6 +119,13 @@ class FilingIndex(Protocol):
         """The most recently filed stored 10-K or 10-Q with chunks (filed <= as_of)."""
         ...
 
+    def filings(
+        self, cik: str, *, fiscal_years: tuple[int, ...], as_of: date | None = None
+    ) -> list[FilingRecord]:
+        """Stored 10-K and 10-Q filings for those fiscal years, one per accession, newest
+        first (filed <= as_of)."""
+        ...
+
 
 @runtime_checkable
 class FilingSource(Protocol):

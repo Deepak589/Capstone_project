@@ -22,7 +22,7 @@ def test_server_lists_the_read_only_tools() -> None:
         async with Client(build_mcp_server(tools)) as client:
             return sorted(t.name for t in (await client.list_tools()).tools)
 
-    assert _run(go) == ["filing_search", "section_reader", "xbrl_lookup"]
+    assert _run(go) == ["filing_metadata", "filing_search", "section_reader", "xbrl_lookup"]
 
 
 def test_filing_search_round_trips_structured_hits() -> None:

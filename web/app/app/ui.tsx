@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { neiReason } from "./reasons";
 
 // Shared look and result cards for the signed-in app. Same paper-and-ink palette as the
 // landing page. No hooks here: used by client components and server pages alike.
@@ -29,7 +30,7 @@ export function ErrorNote({ children }: { children: ReactNode }) {
   );
 }
 
-export type Label = "supported" | "refuted" | "not_enough_info";
+export type Label = "supported" | "refuted" | "not_enough_info" | "not_a_claim";
 export type Citation = {
   kind: "xbrl" | "filing";
   accession: string;
@@ -52,7 +53,8 @@ export type ClaimResult = {
   tool_calls: number;
   error?: string | null;
 };
-export type Totals = { claims: number; supported: number; refuted: number; not_enough_info: number; cost_usd: number };
+// not_a_claim is missing from checks saved before it existed
+export type Totals = { claims: number; supported: number; refuted: number; not_enough_info: number; not_a_claim?: number; cost_usd: number };
 export type CheckResponse = { claims: ClaimResult[]; totals: Totals; skipped: number };
 
 export type Source = {
@@ -72,6 +74,7 @@ const BADGE: Record<Label | "pending" | "notfound", { text: string; cls: string 
   supported: { text: "Supported", cls: "border-supported text-supported bg-supported/5" },
   refuted: { text: "Refuted", cls: "border-refuted text-refuted bg-refuted/5" },
   not_enough_info: { text: "Not enough info", cls: "border-review text-review bg-review/5" },
+  not_a_claim: { text: "Not a claim", cls: "border-rule text-ink/50" },
   notfound: { text: "Not found in the filing", cls: "border-review text-review bg-review/5" },
   pending: { text: "Checking…", cls: "border-rule text-ink/60" },
 };
@@ -114,6 +117,15 @@ function SourceLine({ children, accession, url }: { children: ReactNode; accessi
 }
 
 export function ClaimCard({ text, result: c }: { text: string; result?: ClaimResult }) {
+  if (c?.label === "not_a_claim") {
+    return (
+      <li className="rounded-sm border border-dashed border-rule p-4 text-ink/50">
+        <Badge kind="not_a_claim" />
+        <p className="mt-2 text-sm">{text}</p>
+        <p className="mt-1 text-xs">No factual statement to check against filings.</p>
+      </li>
+    );
+  }
   return (
     <li className={`${card} p-4`}>
       <div className="flex items-center gap-2">
@@ -122,7 +134,11 @@ export function ClaimCard({ text, result: c }: { text: string; result?: ClaimRes
         {c?.error && <span className="text-xs text-refuted">error: {c.error}</span>}
       </div>
       <p className="mt-2 text-sm">{text}</p>
-      {c?.rationale && <p className="mt-2 text-sm text-ink/70">{c.rationale}</p>}
+      {c?.rationale && (
+        <p className="mt-2 text-sm text-ink/70">
+          {c.label === "not_enough_info" ? <>Why: {neiReason(c.rationale)}</> : c.rationale}
+        </p>
+      )}
       {c?.citations.map((ct, i) => (
         <SourceLine key={i} accession={ct.accession} url={ct.url}>
           {ct.kind === "xbrl" ? (
@@ -147,7 +163,8 @@ export function ClaimCard({ text, result: c }: { text: string; result?: ClaimRes
 }
 
 export function totalsLine(t: Totals) {
-  return `${t.claims} claims · ${t.supported} supported · ${t.refuted} refuted · ${t.not_enough_info} not enough info · $${t.cost_usd.toFixed(4)}`;
+  const skipped = t.not_a_claim ? ` · ${t.not_a_claim} not a claim` : "";
+  return `${t.claims} claims · ${t.supported} supported · ${t.refuted} refuted · ${t.not_enough_info} not enough info${skipped} · $${t.cost_usd.toFixed(4)}`;
 }
 
 export function AnswerCard({ ticker, result }: { ticker: string; result: Answer }) {

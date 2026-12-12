@@ -300,3 +300,14 @@ transaction as its chunks, with `parse_hash`, `n_blocks`, `n_chunks` (recounted 
   page's light palette with a sidebar (Check, Ask, History, Account) instead of the system dark theme.
   Next 16: each page checks the session and blocks (`instant = false`); the layout only streams the
   email inside Suspense, because a blocking fetch in the layout still failed instant validation.
+- **2026-12-12: Not a claim, filing_metadata tool, plain NEI reasons.** (1) One LLM call per draft
+  marks sentences with no checkable statement (opinions, questions, transitions) as Not a claim:
+  greyed out, never verified, outside the totals and the 10-claim cap. Two code rules limit a wrong
+  call, since a hidden real claim is as bad as a false Supported: a sentence with a digit, "$" or "%"
+  is never sent and always checked; any LLM failure checks every sentence. Test-set evals do not use
+  the draft splitter, so they are unchanged. (2) `filing_metadata` reads form, fiscal period, period
+  end and filing date from the `filings` table (one row per accession). Each row has a chunk id and
+  a text line, so the agent cites it like a passage and the existing quote guard checks it. The
+  agent prompt changed, so cached agent eval runs no longer replay for free; numbers reported so far
+  predate this tool. (3) The web app maps each Not enough info code to a plain sentence
+  (`web/app/app/reasons.ts`); a pytest fails if a backend code has no entry.

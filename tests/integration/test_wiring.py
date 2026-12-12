@@ -33,3 +33,12 @@ def test_plain_llm_baseline_wires_real_anthropic_adapter_without_network() -> No
     v = default_verifier_factory().create("plain_llm", settings)
     assert isinstance(v, PlainLLMVerifier)
     assert isinstance(_provider(v._llm), AnthropicLLM)
+
+
+def test_claim_filter_wires_real_anthropic_adapter_without_network() -> None:
+    from filingcheck.application.claim_filter import ClaimFilter
+    from filingcheck.bootstrap import build_claim_filter
+
+    f = build_claim_filter(Settings(llm_provider="anthropic", anthropic_api_key="sk-test"))
+    assert isinstance(f, ClaimFilter)
+    assert isinstance(_provider(f._llm), AnthropicLLM)

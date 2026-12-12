@@ -1,4 +1,5 @@
-"""FilingCheck MCP server: the agent's tools (filing search, section reader, XBRL lookup)
+"""FilingCheck MCP server: the agent's tools (filing search, section reader, XBRL lookup,
+filing metadata)
 over the Model Context Protocol, so any MCP client can use them, not only our agent.
 
 Thin wrapper: all rules live in `FilingTools`. Read-only; a bad call comes back as a tool
@@ -14,7 +15,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
 from filingcheck.domain.errors import ExternalServiceError, ToolInputError
-from filingcheck.tools.filing_tools import FactResult, FilingTools, SearchHit
+from filingcheck.tools.filing_tools import FactResult, FilingInfo, FilingTools, SearchHit
 
 _T = TypeVar("_T")
 
@@ -67,5 +68,12 @@ def build_mcp_server(tools: FilingTools) -> MCPServer:
         operating_income, eps_basic, eps_diluted, total_assets, total_liabilities, cash,
         operating_cash_flow, rnd_expense. fiscal_period: FY, Q1, Q2, Q3 or Q4."""
         return _call(lambda: tools.xbrl_lookup(ticker, metric, fiscal_year, fiscal_period))
+
+    @server.tool()
+    def filing_metadata(ticker: str, fiscal_years: list[int]) -> list[FilingInfo]:
+        """Exact details of one company's 10-K and 10-Q filings for 1-3 fiscal years: form,
+        fiscal period, period end date, filing date, accession. Use for claims about when a
+        filing was made or when a fiscal period ended. Cite chunk_id and quote the whole text."""
+        return _call(lambda: tools.filing_metadata(ticker, fiscal_years))
 
     return server

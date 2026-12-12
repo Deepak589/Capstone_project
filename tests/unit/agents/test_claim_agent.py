@@ -356,3 +356,56 @@ def test_concurrent_claims_on_one_agent_each_count_only_their_own_tool_tokens() 
     assert {(p.input_tokens, p.output_tokens, p.cost_usd) for p in together} == {
         (alone.input_tokens, alone.output_tokens, alone.cost_usd)
     }
+
+
+def test_filing_date_claim_is_checked_against_the_filings_table() -> None:
+    claim = Claim(
+        id="c1", text="Apple filed its fiscal 2025 annual report on October 31, 2025.",
+        claim_type=ClaimType.NUMERIC,
+    )  # fmt: skip
+    tools, retriever = _tools()
+    (row,) = tools.filing_metadata("AAPL", [2025])
+    llm = QueuedLLM([
+        _step("filing_metadata", ticker="AAPL", fiscal_years=[2025]),
+        _step("answer", label="supported", confidence=0.9, rationale="filing date matches",
+              citations=[{"chunk_id": row.chunk_id, "quote": row.text}]),
+        SUPPORTS,
+    ])  # fmt: skip
+    # production quote threshold (20 chars), not the lowered one the other tests use
+    agent = ClaimAgent(
+        llm, _Numeric(Label.NOT_ENOUGH_INFO, "metric_unknown"), tools,
+        price_per_mtok=(0.1, 0.5), max_cost_usd=1.0,
+    )  # fmt: skip
+    p = agent.verify(claim)
+    assert p.label is Label.SUPPORTED
+    (cite,) = p.citations
+    assert (cite.kind, cite.accession, cite.section, cite.text_span) == (
+        CitationKind.FILING, "0000320193-25-000079", "filing_metadata", row.text,
+    )  # fmt: skip
+    assert retriever.calls == []  # exact lookup, no search
+    assert "filing_metadata" in llm.calls[0][0].content  # the model is told the tool exists
+
+
+def test_filing_date_claim_leaves_the_real_numeric_path_for_research() -> None:
+    from filingcheck.application.check_numeric import NumericVerifier
+    from tests.fakes import InMemoryFactRepository
+    from tests.unit.tools.test_filing_tools import _Resolver
+
+    claim = Claim(
+        id="c1", text="Apple filed its fiscal 2025 annual report on October 31, 2025.",
+        claim_type=ClaimType.NUMERIC,
+    )  # fmt: skip
+    tools, _ = _tools()
+    (row,) = tools.filing_metadata("AAPL", [2025])
+    llm = QueuedLLM([
+        json.dumps({"company": "Apple", "ticker": "AAPL", "metric": None}),  # numeric extraction
+        _step("filing_metadata", ticker="AAPL", fiscal_years=[2025]),
+        _step("answer", label="supported", confidence=0.9,
+              citations=[{"chunk_id": row.chunk_id, "quote": row.text}]),
+        SUPPORTS,
+    ])  # fmt: skip
+    numeric = NumericVerifier(llm, _Resolver(), InMemoryFactRepository(), as_of=None)
+    agent = ClaimAgent(llm, numeric, tools, price_per_mtok=(0.1, 0.5), max_cost_usd=1.0)
+    p = agent.verify(claim)
+    assert p.label is Label.SUPPORTED
+    assert p.citations[0].section == "filing_metadata"

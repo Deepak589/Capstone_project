@@ -15,10 +15,16 @@ from pydantic import BaseModel
 
 from filingcheck.domain.errors import ToolInputError
 from filingcheck.domain.models import Company, FiscalPeriod, Metric
-from filingcheck.domain.ports import ChunkReader, CompanyResolver, FactSource, Retriever
+from filingcheck.domain.ports import (
+    ChunkReader,
+    CompanyResolver,
+    FactSource,
+    FilingIndex,
+    Retriever,
+)
 from filingcheck.domain.retrieval import Chunk, RetrievalFilter, Section
 
-__all__ = ["FactResult", "FilingTools", "SearchHit", "ToolInputError"]
+__all__ = ["FactResult", "FilingInfo", "FilingTools", "SearchHit", "ToolInputError"]
 
 MAX_YEARS = 3
 MAX_K = 10
@@ -49,6 +55,22 @@ class FactResult(BaseModel):
     accession: str | None = None
     period_end: date | None = None
     filed: date | None = None
+
+
+class FilingInfo(BaseModel):
+    """One stored 10-K/10-Q's details. The agent cites it like a passage: `chunk_id` plus a
+    quote from `text`, which the verdict guard checks word for word."""
+
+    chunk_id: str
+    company: str
+    form: str
+    accession: str
+    section: str = "filing_metadata"
+    fiscal_year: int
+    fiscal_period: str
+    period_end: date
+    filed: date
+    text: str
 
 
 def _hit(c: Chunk) -> SearchHit:
@@ -83,12 +105,14 @@ class FilingTools:
         chunks: ChunkReader,
         facts: FactSource,
         *,
+        filings: FilingIndex,
         as_of: date | None,
     ) -> None:
         self._resolver = resolver
         self._retriever = retriever
         self._chunks = chunks
         self._facts = facts
+        self._filings = filings
         self._as_of = as_of
 
     def _company(self, ticker: str) -> Company:
@@ -151,3 +175,36 @@ class FilingTools:
                     period_end=f.period.end, filed=f.filed,
                 )  # fmt: skip
         return FactResult(found=False, metric=m.value, fiscal_year=fiscal_year, fiscal_period=fp)
+
+    def filing_metadata(self, ticker: str, fiscal_years: list[int]) -> list[FilingInfo]:
+        """Form, fiscal period, period end and filing date of one company's stored 10-K and
+        10-Q filings. Exact values from the filings table, no search."""
+        if not 1 <= len(fiscal_years) <= MAX_YEARS:
+            raise ToolInputError(f"give 1 to {MAX_YEARS} fiscal years")
+        company = self._company(ticker)
+        rows = self._filings.filings(
+            company.cik, fiscal_years=tuple(fiscal_years), as_of=self._as_of
+        )
+        out = []
+        for r in rows:
+            name = r.ticker or company.ticker or company.cik
+            # one self-contained sentence: the quote check sees only the claim and the quote
+            text = (
+                f"{name} filed its {r.form} for fiscal year {r.fiscal_year} (fiscal period "
+                f"{r.fiscal_period.value}, period ended {r.period_end.isoformat()}) with the SEC "
+                f"on {r.filed.isoformat()}, accession {r.accession}."
+            )
+            out.append(
+                FilingInfo(
+                    chunk_id=f"filing:{r.accession}",
+                    company=name,
+                    form=r.form,
+                    accession=r.accession,
+                    fiscal_year=r.fiscal_year,
+                    fiscal_period=r.fiscal_period.value,
+                    period_end=r.period_end,
+                    filed=r.filed,
+                    text=text,
+                )  # fmt: skip
+            )
+        return out

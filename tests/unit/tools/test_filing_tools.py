@@ -7,6 +7,7 @@ from filingcheck.domain.models import Company, Fact, FiscalPeriod, Metric, Perio
 from filingcheck.domain.retrieval import (
     Chunk,
     ChunkMetadata,
+    FilingRecord,
     RetrievalFilter,
     RetrievedChunk,
     Section,
@@ -63,6 +64,28 @@ class _Chunks:
         return sorted(window, key=lambda x: x.metadata.chunk_index)
 
 
+K2025 = FilingRecord(
+    accession="0000320193-25-000079", cik=APPLE.cik, ticker="AAPL", form="10-K",
+    filed=date(2025, 10, 31), fiscal_year=2025, fiscal_period=FiscalPeriod.FY,
+    period_end=date(2025, 9, 27), chunker_version="v1",
+)  # fmt: skip
+
+
+class _Filings:
+    def __init__(self, records: list[FilingRecord]) -> None:
+        self.records = records
+        self.calls: list[tuple[str, tuple[int, ...], date | None]] = []
+
+    def latest_filing(self, cik: str, *, as_of: date | None = None) -> FilingRecord | None:
+        raise AssertionError("not used by the tools")
+
+    def filings(
+        self, cik: str, *, fiscal_years: tuple[int, ...], as_of: date | None = None
+    ) -> list[FilingRecord]:
+        self.calls.append((cik, fiscal_years, as_of))
+        return [r for r in self.records if r.cik == cik and r.fiscal_year in fiscal_years]
+
+
 def _tools(chunks: list[Chunk] | None = None) -> tuple[FilingTools, _Retriever]:
     retriever = _Retriever()
     repo = InMemoryFactRepository()
@@ -83,7 +106,9 @@ def _tools(chunks: list[Chunk] | None = None) -> tuple[FilingTools, _Retriever]:
             )
         ]
     )
-    tools = FilingTools(_Resolver(), retriever, _Chunks(chunks or []), repo, as_of=AS_OF)
+    tools = FilingTools(
+        _Resolver(), retriever, _Chunks(chunks or []), repo, filings=_Filings([K2025]), as_of=AS_OF
+    )
     return tools, retriever
 
 
@@ -153,3 +178,30 @@ def test_xbrl_lookup_returns_the_fact_with_its_source() -> None:
     assert not tools.xbrl_lookup("AAPL", "revenue", 2026, "FY").found
     with pytest.raises(ToolInputError):
         tools.xbrl_lookup("AAPL", "ebitda", 2025, "FY")
+
+
+# filing_metadata -----------------------------------------------------------------------
+
+
+def test_filing_metadata_returns_citable_rows_from_the_filings_table() -> None:
+    tools, _ = _tools()
+    (row,) = tools.filing_metadata("Apple", [2025, 2024])
+    assert (row.chunk_id, row.accession, row.section) == (
+        "filing:0000320193-25-000079", "0000320193-25-000079", "filing_metadata",
+    )  # fmt: skip
+    assert (row.form, row.fiscal_year, row.fiscal_period) == ("10-K", 2025, "FY")
+    assert (row.period_end, row.filed) == (date(2025, 9, 27), date(2025, 10, 31))
+    # the text is what the agent quotes; the guard checks the quote against it
+    assert row.text == (
+        "AAPL filed its 10-K for fiscal year 2025 (fiscal period FY, period ended 2025-09-27) "
+        "with the SEC on 2025-10-31, accession 0000320193-25-000079."
+    )
+    assert tools._filings.calls == [(APPLE.cik, (2025, 2024), AS_OF)]  # type: ignore[attr-defined]
+
+
+def test_filing_metadata_rejects_bad_input() -> None:
+    tools, _ = _tools()
+    with pytest.raises(ToolInputError, match="1 to 3 fiscal years"):
+        tools.filing_metadata("AAPL", [2022, 2023, 2024, 2025])
+    with pytest.raises(ToolInputError, match="unknown company"):
+        tools.filing_metadata("NOPE", [2025])

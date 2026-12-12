@@ -36,6 +36,7 @@ if TYPE_CHECKING:
     from filingcheck.adapters.storage.chunk_store import PgVectorChunkStore
     from filingcheck.agents.claim_agent import ClaimAgent
     from filingcheck.application.ask import FilingAsker
+    from filingcheck.application.claim_filter import ClaimFilter
 
 T = TypeVar("T")
 Builder = Callable[[Settings], T]
@@ -201,6 +202,7 @@ def _build_agent(settings: Settings, cls: type[ClaimAgent]) -> Verifier:
         with_hyde(build_retriever(settings, store), settings, MeteredLLM(llm, meter)),
         store,
         facts,
+        filings=store,
         as_of=as_of,
     )
     return cls(
@@ -232,6 +234,14 @@ def build_asker(settings: Settings) -> FilingAsker:
         price_per_mtok=llm_price_per_mtok(settings.llm_model),
         as_of=settings.facts_as_of,
     )
+
+
+def build_claim_filter(settings: Settings) -> ClaimFilter:
+    """Marks draft sentences with no checkable statement before any claim is verified."""
+    from filingcheck.application.claim_filter import ClaimFilter
+
+    llm = build_llm(settings, tracer=build_tracer(settings), cache=build_cache(settings))
+    return ClaimFilter(llm, price_per_mtok=llm_price_per_mtok(settings.llm_model))
 
 
 def default_verifier_factory() -> ProviderFactory[Verifier]:

@@ -68,6 +68,11 @@ class _Filings:
         self.as_of.append(as_of)
         return self.record if self.record and cik == self.record.cik else None
 
+    def filings(
+        self, cik: str, *, fiscal_years: tuple[int, ...], as_of: date | None = None
+    ) -> list[FilingRecord]:
+        return []
+
 
 def _reply(answer: str, *cites: tuple[str, str]) -> str:
     return json.dumps(

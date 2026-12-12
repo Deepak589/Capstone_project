@@ -357,3 +357,22 @@ def test_latest_filing_is_newest_with_chunks_and_respects_as_of(store: PgVectorC
     assert latest is not None and (latest.accession, latest.fiscal_period) == ("q", FiscalPeriod.Q1)
     before = store.latest_filing(AAPL, as_of=date(2025, 12, 31))
     assert before is not None and before.accession == "k"
+
+
+def test_filings_lists_one_row_per_accession_for_the_years_asked(store: PgVectorChunkStore) -> None:
+    def save(acc: str, fy: int, filed: date, *, version: str = "v1", cik: str = AAPL) -> None:
+        rec = _record(acc).model_copy(update={
+            "fiscal_year": fy, "filed": filed, "chunker_version": version, "cik": cik,
+        })  # fmt: skip
+        store.save_filing(rec, [], [])
+
+    save("k24", 2024, date(2024, 11, 1))
+    save("k24", 2024, date(2024, 11, 1), version="v2")  # re-chunked: still one filing
+    save("k25", 2025, date(2025, 10, 31))
+    save("k23", 2023, date(2023, 11, 3))  # year not asked
+    save("m25", 2025, date(2025, 7, 30), cik=MSFT)  # other company
+
+    rows = store.filings(AAPL, fiscal_years=(2024, 2025))
+    assert [r.accession for r in rows] == ["k25", "k24"]  # newest first
+    later = store.filings(AAPL, fiscal_years=(2024, 2025), as_of=date(2025, 1, 1))
+    assert [r.accession for r in later] == ["k24"]

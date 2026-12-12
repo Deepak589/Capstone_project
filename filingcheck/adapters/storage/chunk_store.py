@@ -287,6 +287,22 @@ class PgVectorChunkStore:
             return None
         return FilingRecord(**dict(zip(_FILING_COLS.split(", "), row, strict=True)))
 
+    def filings(
+        self, cik: str, *, fiscal_years: tuple[int, ...], as_of: date | None = None
+    ) -> list[FilingRecord]:
+        # an accession has a row per chunker version; its filing details are the same in each
+        with self._connect() as conn:
+            rows = conn.execute(
+                f"SELECT DISTINCT ON (accession) {_FILING_COLS} FROM filings"
+                " WHERE cik = %s AND form IN ('10-K', '10-Q') AND fiscal_year = ANY(%s)"
+                " AND (%s::date IS NULL OR filed <= %s) ORDER BY accession, ingested_at DESC",
+                (cik, list(fiscal_years), as_of, as_of),
+            ).fetchall()
+        records = [
+            FilingRecord(**dict(zip(_FILING_COLS.split(", "), r, strict=True))) for r in rows
+        ]
+        return sorted(records, key=lambda r: (r.filed, r.accession), reverse=True)
+
     def stored_chunk_hashes(self, accession: str, *, chunker_version: str) -> list[str]:
         with self._connect() as conn:
             rows = conn.execute(
